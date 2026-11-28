@@ -98,14 +98,6 @@
    "seen_at": "2026-11-27T13:37:33Z"
   },
   {
-   "a": "Adam Cullen",
-   "b": "Jefferson Andre",
-   "a_odds": -300,
-   "b_odds": 245,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
    "a": "Branden Guest",
    "b": "Owen Cartridge",
    "a_odds": -163,
@@ -130,50 +122,10 @@
    "seen_at": "2026-11-28T13:55:43Z"
   },
   {
-   "a": "Ieuan Davies",
-   "b": "Jordan Vucenic",
-   "a_odds": 102,
-   "b_odds": -130,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
-  },
-  {
-   "a": "Jack Humphries",
-   "b": "Joao Antonio",
-   "a_odds": -2000,
-   "b_odds": 1041,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-28T01:00:37Z"
-  },
-  {
    "a": "Jack McCloughlin",
    "b": "Jack Corr",
    "a_odds": -338,
    "b_odds": 256,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
-  },
-  {
-   "a": "Joe Fields",
-   "b": "Samir Faiddine",
-   "a_odds": -292,
-   "b_odds": 227,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
-  },
-  {
-   "a": "Nathan Fletcher",
-   "b": "Danilo Adreani",
-   "a_odds": -238,
-   "b_odds": 187,
-   "commence_time": "2026-11-28T18:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
-  },
-  {
-   "a": "Shay Ingram",
-   "b": "Steffen Rossevatn",
-   "a_odds": -515,
-   "b_odds": 360,
    "commence_time": "2026-11-28T18:00:00Z",
    "seen_at": "2026-11-28T13:55:43Z"
   },
@@ -194,6 +146,54 @@
    "seen_at": "2026-11-28T13:55:43Z"
   },
   {
+   "a": "Adam Cullen",
+   "b": "Jefferson Andre",
+   "a_odds": -300,
+   "b_odds": 245,
+   "commence_time": "2026-11-28T20:30:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
+   "a": "Jack Humphries",
+   "b": "Joao Antonio",
+   "a_odds": -2000,
+   "b_odds": 1041,
+   "commence_time": "2026-11-28T20:30:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
+   "a": "Nathan Fletcher",
+   "b": "Danilo Adreani",
+   "a_odds": -240,
+   "b_odds": 188,
+   "commence_time": "2026-11-28T20:30:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
+   "a": "Shay Ingram",
+   "b": "Steffen Rossevatn",
+   "a_odds": -525,
+   "b_odds": 366,
+   "commence_time": "2026-11-28T20:30:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
+   "a": "Joe Fields",
+   "b": "Samir Faiddine",
+   "a_odds": -400,
+   "b_odds": 302,
+   "commence_time": "2026-11-28T20:40:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
+   "a": "Ieuan Davies",
+   "b": "Jordan Vucenic",
+   "a_odds": -104,
+   "b_odds": -122,
+   "commence_time": "2026-11-28T21:30:00Z",
+   "seen_at": "2026-11-28T20:35:40Z"
+  },
+  {
    "a": "Arman Tsarukyan",
    "b": "Anthony Pettis",
    "a_odds": -15000,
@@ -204,18 +204,18 @@
   {
    "a": "Henry Cejudo",
    "b": "Song Yadong",
-   "a_odds": -600,
-   "b_odds": 446,
+   "a_odds": -1000,
+   "b_odds": 661,
    "commence_time": "2026-11-29T01:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Sergio Pettis",
    "b": "Cody Garbrandt",
-   "a_odds": 400,
-   "b_odds": -550,
+   "a_odds": 383,
+   "b_odds": -500,
    "commence_time": "2026-11-29T01:00:00Z",
-   "seen_at": "2026-11-28T01:00:37Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Akbar Abdullaev",
@@ -244,10 +244,10 @@
   {
    "a": "Gabriel Santos",
    "b": "Luke Riley",
-   "a_odds": 115,
-   "b_odds": -142,
+   "a_odds": 114,
+   "b_odds": -140,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Ion Cutelaba",
@@ -268,10 +268,10 @@
   {
    "a": "Ivan Gnizditskiy",
    "b": "Uran Satybaldiev",
-   "a_odds": 103,
-   "b_odds": -127,
+   "a_odds": 108,
+   "b_odds": -133,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Jafel Filho",
@@ -292,10 +292,10 @@
   {
    "a": "Mario Pinto",
    "b": "Sergey Spivak",
-   "a_odds": -323,
-   "b_odds": 253,
+   "a_odds": -322,
+   "b_odds": 252,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-28T07:25:26Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Matthieu Duclos",
@@ -308,10 +308,10 @@
   {
    "a": "Mehemmedeli Osmanli",
    "b": "Pavel Andrusca",
-   "a_odds": 113,
-   "b_odds": -139,
+   "a_odds": 115,
+   "b_odds": -141,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-28T13:55:43Z"
+   "seen_at": "2026-11-28T20:35:40Z"
   },
   {
    "a": "Modestino Rodrigues",
