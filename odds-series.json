@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T20:50:51Z",
+  "generated_at": "2026-11-29T21:55:46Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24161,7 +24161,7 @@
           "f1": "Ian Machado Garry",
           "f2": "Yaroslav Amosov",
           "lbl": "Co-Main",
-          "points": 16,
+          "points": 17,
           "series": [
             {
               "at": "2026-11-10T07:15:45Z",
@@ -24242,6 +24242,11 @@
               "at": "2026-11-27T13:38:13Z",
               "f1_odds": -177,
               "f2_odds": 142
+            },
+            {
+              "at": "2026-11-29T21:55:46Z",
+              "f1_odds": -174,
+              "f2_odds": 140
             }
           ],
           "open": {
@@ -24401,7 +24406,7 @@
           "f1": "Marco Tulio",
           "f2": "Park Jun-yong",
           "lbl": "Prelim",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24421,6 +24426,11 @@
             {
               "at": "2026-11-27T13:38:13Z",
               "f1_odds": -176,
+              "f2_odds": 141
+            },
+            {
+              "at": "2026-11-29T21:55:46Z",
+              "f1_odds": -175,
               "f2_odds": 141
             }
           ],
@@ -24516,7 +24526,7 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24532,6 +24542,11 @@
               "at": "2026-11-28T20:36:41Z",
               "f1_odds": -133,
               "f2_odds": 108
+            },
+            {
+              "at": "2026-11-29T21:55:46Z",
+              "f1_odds": -135,
+              "f2_odds": 110
             }
           ],
           "open": {
@@ -28111,7 +28126,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Yaroslav Amosov",
         "side": "f1",
-        "points": 16,
+        "points": 17,
         "open": -169,
         "close": null,
         "clv": null
@@ -31959,7 +31974,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Ian Machado Garry",
         "side": "f2",
-        "points": 16,
+        "points": 17,
         "open": 142,
         "close": null,
         "clv": null
@@ -32025,7 +32040,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Park Jun-yong",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -175,
         "close": null,
         "clv": null
@@ -32036,7 +32051,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Marco Tulio",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 149,
         "close": null,
         "clv": null
@@ -32080,7 +32095,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": -116,
         "close": null,
         "clv": null
@@ -32091,7 +32106,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": -106,
         "close": null,
         "clv": null
