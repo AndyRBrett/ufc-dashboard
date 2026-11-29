@@ -1,11 +1,18 @@
 {
-  "generated_at": "2026-11-29T01:06:12Z",
+  "generated_at": "2026-11-29T02:11:01Z",
   "summary": {
     "events": 11,
     "block": 0,
-    "warn": 5
+    "warn": 6
   },
   "findings": [
+    {
+      "severity": "WARN",
+      "check": "card-shrink",
+      "message": "UFC 335: Oliveira vs. Lopes dropped from 8 bouts to 7 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12"
+    },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
@@ -17,7 +24,7 @@
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC 335: Oliveira vs. Lopes (13d out): 6 of 8 bouts have no odds",
+      "message": "UFC 335: Oliveira vs. Lopes (13d out): 5 of 7 bouts have no odds",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
       "days_out": 13
