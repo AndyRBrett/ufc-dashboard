@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T02:11:01Z",
+  "generated_at": "2026-11-29T03:05:53Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24476,7 +24476,7 @@
           "f1": "Luke Riley",
           "f2": "Gabriel Santos",
           "lbl": "Prelim",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24497,6 +24497,11 @@
               "at": "2026-11-28T20:36:41Z",
               "f1_odds": -140,
               "f2_odds": 114
+            },
+            {
+              "at": "2026-11-29T03:05:53Z",
+              "f1_odds": -142,
+              "f2_odds": 115
             }
           ],
           "open": {
@@ -24924,7 +24929,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -24955,6 +24960,11 @@
               "at": "2026-11-28T07:26:09Z",
               "f1_odds": -183,
               "f2_odds": 147
+            },
+            {
+              "at": "2026-11-29T03:05:53Z",
+              "f1_odds": -179,
+              "f2_odds": 144
             }
           ],
           "open": {
@@ -27126,7 +27136,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Gabriel Santos",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -152,
         "close": null,
         "clv": null
@@ -32059,7 +32069,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Luke Riley",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 125,
         "close": null,
         "clv": null
@@ -32147,7 +32157,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -173,
         "close": null,
         "clv": null
@@ -32158,7 +32168,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": 138,
         "close": null,
         "clv": null

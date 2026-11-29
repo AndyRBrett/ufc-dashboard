@@ -1,18 +1,11 @@
 {
-  "generated_at": "2026-11-29T02:11:01Z",
+  "generated_at": "2026-11-29T03:05:53Z",
   "summary": {
     "events": 11,
     "block": 0,
-    "warn": 6
+    "warn": 5
   },
   "findings": [
-    {
-      "severity": "WARN",
-      "check": "card-shrink",
-      "message": "UFC 335: Oliveira vs. Lopes dropped from 8 bouts to 7 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12"
-    },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
@@ -32,7 +25,7 @@
     {
       "severity": "WARN",
       "check": "odds-primary-spent",
-      "message": "primary Odds API key is down (HTTP 401, remaining 0) \u2014 backup the-odds-api-backup is pricing cards, 362 requests left"
+      "message": "primary Odds API key is down (HTTP 401, remaining 0) \u2014 backup the-odds-api-backup is pricing cards, 361 requests left"
     },
     {
       "severity": "WARN",
