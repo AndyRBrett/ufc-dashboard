@@ -1,18 +1,11 @@
 {
-  "generated_at": "2026-11-30T02:40:46Z",
+  "generated_at": "2026-11-30T03:40:14Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 6
+    "warn": 5
   },
   "findings": [
-    {
-      "severity": "WARN",
-      "check": "card-shrink",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov dropped from 14 bouts to 13 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
-      "event": "UFC Fight Night: Adesanya vs. Magomedov",
-      "date": "2026-12-05"
-    },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
