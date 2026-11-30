@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T10:31:09Z",
+  "generated_at": "2026-11-30T11:36:23Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24296,7 +24296,7 @@
           "f1": "Mairon Santos",
           "f2": "Akbar Abdullaev",
           "lbl": "Main Card",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24322,6 +24322,11 @@
               "at": "2026-11-28T01:01:20Z",
               "f1_odds": 240,
               "f2_odds": -313
+            },
+            {
+              "at": "2026-11-30T11:36:23Z",
+              "f1_odds": 237,
+              "f2_odds": -308
             }
           ],
           "open": {
@@ -24446,7 +24451,7 @@
           "f1": "Abdul Hussein",
           "f2": "Hecher Sosa",
           "lbl": "Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24477,6 +24482,11 @@
               "at": "2026-11-30T04:40:57Z",
               "f1_odds": -181,
               "f2_odds": 145
+            },
+            {
+              "at": "2026-11-30T11:36:23Z",
+              "f1_odds": -177,
+              "f2_odds": 142
             }
           ],
           "open": {
@@ -24536,7 +24546,7 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24557,6 +24567,11 @@
               "at": "2026-11-29T21:55:46Z",
               "f1_odds": -135,
               "f2_odds": 110
+            },
+            {
+              "at": "2026-11-30T11:36:23Z",
+              "f1_odds": -140,
+              "f2_odds": 114
             }
           ],
           "open": {
@@ -24571,7 +24586,7 @@
           "f1": "Pavel Andrusca",
           "f2": "Mehemmedeli Osmanli",
           "lbl": "Prelim",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24592,6 +24607,11 @@
               "at": "2026-11-28T20:36:41Z",
               "f1_odds": -141,
               "f2_odds": 115
+            },
+            {
+              "at": "2026-11-30T11:36:23Z",
+              "f1_odds": -139,
+              "f2_odds": 113
             }
           ],
           "open": {
@@ -24606,7 +24626,7 @@
           "f1": "Modestino Rodrigues",
           "f2": "Matthieu Letho Duclos",
           "lbl": "Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24637,6 +24657,11 @@
               "at": "2026-11-30T04:40:57Z",
               "f1_odds": 113,
               "f2_odds": -136
+            },
+            {
+              "at": "2026-11-30T11:36:23Z",
+              "f1_odds": 116,
+              "f2_odds": -141
             }
           ],
           "open": {
@@ -29143,7 +29168,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Modestino Rodrigues",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -144,
         "close": null,
         "clv": null
@@ -29207,7 +29232,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Mehemmedeli Osmanli",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -138,
         "close": null,
         "clv": null
@@ -29979,7 +30004,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Pavel Andrusca",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 113,
         "close": null,
         "clv": null
@@ -32016,7 +32041,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Akbar Abdullaev",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": 196,
         "close": null,
         "clv": null
@@ -32027,7 +32052,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Mairon Santos",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": -245,
         "close": null,
         "clv": null
@@ -32082,7 +32107,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Hecher Sosa",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -170,
         "close": null,
         "clv": null
@@ -32093,7 +32118,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Abdul Hussein",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": 145,
         "close": null,
         "clv": null
@@ -32115,7 +32140,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -116,
         "close": null,
         "clv": null
@@ -32126,7 +32151,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": -106,
         "close": null,
         "clv": null
@@ -32137,7 +32162,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Matthieu Letho Duclos",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": 119,
         "close": null,
         "clv": null
