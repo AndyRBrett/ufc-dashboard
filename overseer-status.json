@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T03:40:15Z",
+  "generated_at": "2026-11-30T04:40:57Z",
   "events_tracked": 10,
   "stale_events": 2,
   "parse_failure_events": 0,
@@ -89,7 +89,7 @@
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "status": "ok",
-      "last_changed_at": "2026-11-29T21:55:46Z",
+      "last_changed_at": "2026-11-30T04:40:57Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 13,
@@ -109,7 +109,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-11-30T03:40:15Z",
+      "last_changed_at": "2026-11-30T04:40:57Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -129,7 +129,7 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-11-29T03:05:53Z",
+      "last_changed_at": "2026-11-30T04:40:57Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
@@ -149,7 +149,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-11-30T03:40:15Z",
+      "last_changed_at": "2026-11-30T04:40:57Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T03:40:15Z",
+  "generated_at": "2026-11-30T04:40:57Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24446,7 +24446,7 @@
           "f1": "Abdul Hussein",
           "f2": "Hecher Sosa",
           "lbl": "Prelim",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24472,6 +24472,11 @@
               "at": "2026-11-28T13:57:06Z",
               "f1_odds": -180,
               "f2_odds": 143
+            },
+            {
+              "at": "2026-11-30T04:40:57Z",
+              "f1_odds": -181,
+              "f2_odds": 145
             }
           ],
           "open": {
@@ -24486,7 +24491,7 @@
           "f1": "Luke Riley",
           "f2": "Gabriel Santos",
           "lbl": "Prelim",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24512,6 +24517,11 @@
               "at": "2026-11-29T03:05:53Z",
               "f1_odds": -142,
               "f2_odds": 115
+            },
+            {
+              "at": "2026-11-30T04:40:57Z",
+              "f1_odds": -138,
+              "f2_odds": 112
             }
           ],
           "open": {
@@ -24596,7 +24606,7 @@
           "f1": "Modestino Rodrigues",
           "f2": "Matthieu Letho Duclos",
           "lbl": "Prelim",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24622,6 +24632,11 @@
               "at": "2026-11-28T07:26:09Z",
               "f1_odds": 113,
               "f2_odds": -137
+            },
+            {
+              "at": "2026-11-30T04:40:57Z",
+              "f1_odds": 113,
+              "f2_odds": -136
             }
           ],
           "open": {
@@ -24944,7 +24959,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -24980,6 +24995,11 @@
               "at": "2026-11-29T03:05:53Z",
               "f1_odds": -179,
               "f2_odds": 144
+            },
+            {
+              "at": "2026-11-30T04:40:57Z",
+              "f1_odds": -177,
+              "f2_odds": 142
             }
           ],
           "open": {
@@ -27151,7 +27171,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Gabriel Santos",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": -152,
         "close": null,
         "clv": null
@@ -29123,7 +29143,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Modestino Rodrigues",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": -144,
         "close": null,
         "clv": null
@@ -32062,7 +32082,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Hecher Sosa",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": -170,
         "close": null,
         "clv": null
@@ -32073,7 +32093,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Abdul Hussein",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": 145,
         "close": null,
         "clv": null
@@ -32084,7 +32104,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Luke Riley",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": 125,
         "close": null,
         "clv": null
@@ -32117,7 +32137,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Matthieu Letho Duclos",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": 119,
         "close": null,
         "clv": null
@@ -32172,7 +32192,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -173,
         "close": null,
         "clv": null
@@ -32183,7 +32203,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 138,
         "close": null,
         "clv": null
