@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T23:31:07Z",
+  "generated_at": "2026-11-30T00:36:20Z",
   "summary": {
-    "events": 11,
+    "events": 10,
     "block": 0,
     "warn": 5
   },
@@ -9,18 +9,18 @@
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (6d out): 2 of 14 bouts have no odds",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): 2 of 14 bouts have no odds",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 6
+      "days_out": 5
     },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC 335: Oliveira vs. Lopes (13d out): 5 of 7 bouts have no odds",
+      "message": "UFC 335: Oliveira vs. Lopes (12d out): 5 of 7 bouts have no odds",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
-      "days_out": 13
+      "days_out": 12
     },
     {
       "severity": "WARN",
@@ -30,18 +30,18 @@
     {
       "severity": "WARN",
       "check": "time-unconfirmed",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (6d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 6
+      "days_out": 5
     },
     {
       "severity": "WARN",
       "check": "time-unconfirmed",
-      "message": "UFC 335: Oliveira vs. Lopes (13d out): UFC.com reading has no prelims time, so it is unchecked",
+      "message": "UFC 335: Oliveira vs. Lopes (12d out): UFC.com reading has no prelims time, so it is unchecked",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
-      "days_out": 13,
+      "days_out": 12,
       "segment": "prelim"
     }
   ]
