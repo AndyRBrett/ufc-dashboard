@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-11-30T22:19:54Z",
+  "generated_at": "2026-11-30T23:21:00Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 5
+    "warn": 7
   },
   "findings": [
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): 1 of 13 bouts have no odds",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): 2 of 14 bouts have no odds",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
       "days_out": 5
@@ -21,6 +21,24 @@
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
       "days_out": 12
+    },
+    {
+      "severity": "WARN",
+      "check": "record-blank",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): Anvarbek Daniyalbekov has no record",
+      "fighter": "Anvarbek Daniyalbekov",
+      "event": "UFC Fight Night: Adesanya vs. Magomedov",
+      "date": "2026-12-05",
+      "days_out": 5
+    },
+    {
+      "severity": "WARN",
+      "check": "stats-fetch-failed",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (5d out): Anvarbek Daniyalbekov stats lookup failed (2026-11-30)",
+      "fighter": "Anvarbek Daniyalbekov",
+      "event": "UFC Fight Night: Adesanya vs. Magomedov",
+      "date": "2026-12-05",
+      "days_out": 5
     },
     {
       "severity": "WARN",
