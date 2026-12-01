@@ -2,54 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Alexander Loof",
-   "b": "Oscar Ownsworth",
-   "a_odds": -145,
-   "b_odds": 125,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
-   "a": "Chasen Blair",
-   "b": "Nathan Jones",
-   "a_odds": -265,
-   "b_odds": 219,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
-   "a": "Jordan O'Neill",
-   "b": "Christopher Bajo",
-   "a_odds": 105,
-   "b_odds": -125,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
-   "a": "Michael Pagani",
-   "b": "Ali Taleb",
-   "a_odds": -375,
-   "b_odds": 299,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
-   "a": "Tanio Pagliariccio",
-   "b": "Igor Wojtas",
-   "a_odds": -195,
-   "b_odds": 170,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
-   "a": "Victor Yeo",
-   "b": "Charlie Boulton",
-   "a_odds": -170,
-   "b_odds": 149,
-   "commence_time": "2026-11-27T20:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
-  },
-  {
    "a": "Branden Guest",
    "b": "Owen Cartridge",
    "a_odds": -163,
@@ -212,10 +164,10 @@
   {
    "a": "Islam Dulatov",
    "b": "Levan Chokheli",
-   "a_odds": -185,
-   "b_odds": 147,
+   "a_odds": -177,
+   "b_odds": 142,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-27T13:37:33Z"
+   "seen_at": "2026-12-01T00:25:30Z"
   },
   {
    "a": "Ivan Gnizditskiy",
@@ -236,10 +188,10 @@
   {
    "a": "Jun Yong Park",
    "b": "Marco Tulio Silva",
-   "a_odds": 141,
-   "b_odds": -175,
+   "a_odds": 145,
+   "b_odds": -181,
    "commence_time": "2026-12-05T15:00:00Z",
-   "seen_at": "2026-11-29T21:55:25Z"
+   "seen_at": "2026-12-01T00:25:30Z"
   },
   {
    "a": "Matthieu Duclos",
@@ -269,9 +221,9 @@
    "a": "Sergey Spivak",
    "b": "Mario Pinto",
    "a_odds": 260,
-   "b_odds": -335,
+   "b_odds": -342,
    "commence_time": "2026-12-05T19:15:00Z",
-   "seen_at": "2026-11-30T11:35:43Z"
+   "seen_at": "2026-12-01T00:25:30Z"
   },
   {
    "a": "Ian Garry",

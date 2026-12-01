@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:21:00Z",
+  "generated_at": "2026-12-01T00:26:43Z",
   "events_tracked": 10,
   "stale_events": 3,
   "parse_failure_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 1,
+    "resets_in_days": 0,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -64,7 +64,7 @@
       "has_data": true,
       "bout_count": 14,
       "line_movement": 15,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
@@ -74,7 +74,7 @@
       "has_data": true,
       "bout_count": 13,
       "line_movement": 54,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
@@ -84,12 +84,12 @@
       "has_data": true,
       "bout_count": 12,
       "line_movement": -27,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "status": "ok",
-      "last_changed_at": "2026-11-30T18:01:25Z",
+      "last_changed_at": "2026-12-01T00:26:43Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 14,
@@ -109,12 +109,12 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-11-30T23:21:00Z",
+      "last_changed_at": "2026-12-01T00:26:43Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
       "line_movement": 0,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
@@ -144,17 +144,17 @@
       "has_data": true,
       "bout_count": 5,
       "line_movement": -63,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-11-30T23:21:00Z",
+      "last_changed_at": "2026-12-01T00:26:43Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,
       "line_movement": 0,
-      "odds_market_priced": null
+      "odds_market_priced": false
     }
   ],
   "alerts": [
@@ -306,17 +306,17 @@
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "f1": "Levan Chokheli",
       "f2": "Islam Dulatov",
-      "f1_movement": -63,
-      "f2_movement": 85,
-      "magnitude": 85,
+      "f1_movement": -68,
+      "f2_movement": 93,
+      "magnitude": 93,
       "main_event": false,
       "tier": "main-card",
       "threshold": 55,
       "low_confidence": false,
       "wc": "Welterweight",
-      "f1_prob_shift": 8.2,
-      "f2_prob_shift": -8.1,
-      "priority": 119.0
+      "f1_prob_shift": 9.1,
+      "f2_prob_shift": -9.1,
+      "priority": 130.2
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",

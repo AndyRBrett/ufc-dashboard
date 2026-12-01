@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:21:00Z",
+  "generated_at": "2026-12-01T00:26:43Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24261,7 +24261,7 @@
           "f1": "Levan Chokheli",
           "f2": "Islam Dulatov",
           "lbl": "Main Card",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24282,6 +24282,11 @@
               "at": "2026-11-27T13:38:13Z",
               "f1_odds": 147,
               "f2_odds": -185
+            },
+            {
+              "at": "2026-12-01T00:26:43Z",
+              "f1_odds": 142,
+              "f2_odds": -177
             }
           ],
           "open": {
@@ -24411,7 +24416,7 @@
           "f1": "Marco Tulio",
           "f2": "Park Jun-yong",
           "lbl": "Prelim",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24437,6 +24442,11 @@
               "at": "2026-11-29T21:55:46Z",
               "f1_odds": -175,
               "f2_odds": 141
+            },
+            {
+              "at": "2026-12-01T00:26:43Z",
+              "f1_odds": -181,
+              "f2_odds": 145
             }
           ],
           "open": {
@@ -26480,7 +26490,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Islam Dulatov",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": 210,
         "close": null,
         "clv": null
@@ -32045,7 +32055,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Levan Chokheli",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": -270,
         "close": null,
         "clv": null
@@ -32100,7 +32110,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Park Jun-yong",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": -175,
         "close": null,
         "clv": null
@@ -32111,7 +32121,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Marco Tulio",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": 149,
         "close": null,
         "clv": null
