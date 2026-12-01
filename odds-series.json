@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:41:53Z",
+  "generated_at": "2026-12-01T06:45:58Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24076,7 +24076,7 @@
           "f1": "Israel Adesanya",
           "f2": "Sharabutdin Magomedov",
           "lbl": "Main Event",
-          "points": 14,
+          "points": 15,
           "series": [
             {
               "at": "2026-11-10T02:01:44Z",
@@ -24147,6 +24147,11 @@
               "at": "2026-11-27T13:38:13Z",
               "f1_odds": -167,
               "f2_odds": 134
+            },
+            {
+              "at": "2026-12-01T06:45:58Z",
+              "f1_odds": -170,
+              "f2_odds": 136
             }
           ],
           "open": {
@@ -24261,7 +24266,7 @@
           "f1": "Levan Chokheli",
           "f2": "Islam Dulatov",
           "lbl": "Main Card",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24287,6 +24292,11 @@
               "at": "2026-12-01T00:26:43Z",
               "f1_odds": 142,
               "f2_odds": -177
+            },
+            {
+              "at": "2026-12-01T06:45:58Z",
+              "f1_odds": 139,
+              "f2_odds": -172
             }
           ],
           "open": {
@@ -24561,7 +24571,7 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24592,6 +24602,11 @@
               "at": "2026-11-30T18:01:25Z",
               "f1_odds": -138,
               "f2_odds": 112
+            },
+            {
+              "at": "2026-12-01T06:45:58Z",
+              "f1_odds": -144,
+              "f2_odds": 116
             }
           ],
           "open": {
@@ -24737,7 +24752,7 @@
           "f1": "Charles Oliveira",
           "f2": "Diego Lopes",
           "lbl": "Main Event",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-10-06T03:01:07Z",
@@ -24783,6 +24798,11 @@
               "at": "2026-10-19T20:40:39Z",
               "f1_odds": -155,
               "f2_odds": 124
+            },
+            {
+              "at": "2026-12-01T06:45:58Z",
+              "f1_odds": -153,
+              "f2_odds": 123
             }
           ],
           "open": {
@@ -26106,7 +26126,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Oliveira",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": 137,
         "close": null,
         "clv": null
@@ -26490,7 +26510,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Islam Dulatov",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": 210,
         "close": null,
         "clv": null
@@ -26594,7 +26614,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Israel Adesanya",
         "side": "f2",
-        "points": 14,
+        "points": 15,
         "open": 126,
         "close": null,
         "clv": null
@@ -32033,7 +32053,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Sharabutdin Magomedov",
         "side": "f1",
-        "points": 14,
+        "points": 15,
         "open": -150,
         "close": null,
         "clv": null
@@ -32055,7 +32075,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Levan Chokheli",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": -270,
         "close": null,
         "clv": null
@@ -32165,7 +32185,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -116,
         "close": null,
         "clv": null
@@ -32176,7 +32196,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -106,
         "close": null,
         "clv": null
@@ -32220,7 +32240,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Diego Lopes",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": -166,
         "close": null,
         "clv": null
