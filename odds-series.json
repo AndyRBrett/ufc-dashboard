@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T18:36:47Z",
+  "generated_at": "2026-12-01T19:42:03Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24321,7 +24321,7 @@
           "f1": "Mairon Santos",
           "f2": "Akbar Abdullaev",
           "lbl": "Main Card",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24352,6 +24352,11 @@
               "at": "2026-11-30T11:36:23Z",
               "f1_odds": 237,
               "f2_odds": -308
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": 245,
+              "f2_odds": -318
             }
           ],
           "open": {
@@ -24446,7 +24451,7 @@
           "f1": "Marco Tulio",
           "f2": "Park Jun-yong",
           "lbl": "Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-22T21:33:25Z",
@@ -24477,6 +24482,11 @@
               "at": "2026-12-01T00:26:43Z",
               "f1_odds": -181,
               "f2_odds": 145
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": -180,
+              "f2_odds": 144
             }
           ],
           "open": {
@@ -24546,7 +24556,7 @@
           "f1": "Luke Riley",
           "f2": "Gabriel Santos",
           "lbl": "Main Card",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24582,6 +24592,11 @@
               "at": "2026-12-01T13:16:34Z",
               "f1_odds": -132,
               "f2_odds": 107
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": -134,
+              "f2_odds": 109
             }
           ],
           "open": {
@@ -24691,7 +24706,7 @@
           "f1": "Modestino Rodrigues",
           "f2": "Matthieu Letho Duclos",
           "lbl": "Prelim",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-11-24T20:07:02Z",
@@ -24737,6 +24752,11 @@
               "at": "2026-12-01T13:16:34Z",
               "f1_odds": 109,
               "f2_odds": -133
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": 110,
+              "f2_odds": -134
             }
           ],
           "open": {
@@ -24852,7 +24872,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 21,
+          "points": 22,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -24958,6 +24978,11 @@
               "at": "2026-11-22T21:33:25Z",
               "f1_odds": -200,
               "f2_odds": 169
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": -201,
+              "f2_odds": 161
             }
           ],
           "open": {
@@ -25013,7 +25038,7 @@
           "f1": "Gabriel Bonfim",
           "f2": "Sean Brady",
           "lbl": "Main Event",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-11-26T07:41:05Z",
@@ -25029,6 +25054,11 @@
               "at": "2026-12-01T13:16:34Z",
               "f1_odds": -155,
               "f2_odds": 131
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": -155,
+              "f2_odds": 130
             }
           ],
           "open": {
@@ -25049,11 +25079,16 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
               "f1_odds": -123,
+              "f2_odds": -103
+            },
+            {
+              "at": "2026-12-01T19:42:03Z",
+              "f1_odds": -124,
               "f2_odds": -103
             }
           ],
@@ -25301,7 +25336,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 21,
+        "points": 22,
         "open": -166,
         "close": null,
         "clv": null
@@ -26053,7 +26088,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 21,
+        "points": 22,
         "open": 140,
         "close": null,
         "clv": null
@@ -26197,7 +26232,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -103,
         "close": null,
         "clv": null
@@ -27281,7 +27316,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Gabriel Santos",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -152,
         "close": null,
         "clv": null
@@ -29253,7 +29288,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Modestino Rodrigues",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": -144,
         "close": null,
         "clv": null
@@ -29659,7 +29694,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -123,
         "close": null,
         "clv": null
@@ -31655,7 +31690,7 @@
         "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
         "opponent": "Sean Brady",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": -152,
         "close": null,
         "clv": null
@@ -31675,7 +31710,7 @@
         "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
         "opponent": "Gabriel Bonfim",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": 130,
         "close": null,
         "clv": null
@@ -32126,7 +32161,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Akbar Abdullaev",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": 196,
         "close": null,
         "clv": null
@@ -32137,7 +32172,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Mairon Santos",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -245,
         "close": null,
         "clv": null
@@ -32170,7 +32205,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Park Jun-yong",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -175,
         "close": null,
         "clv": null
@@ -32181,7 +32216,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Marco Tulio",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": 149,
         "close": null,
         "clv": null
@@ -32214,7 +32249,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Luke Riley",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 125,
         "close": null,
         "clv": null
@@ -32247,7 +32282,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Matthieu Letho Duclos",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": 119,
         "close": null,
         "clv": null
