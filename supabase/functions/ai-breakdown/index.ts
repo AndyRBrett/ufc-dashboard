@@ -1113,6 +1113,7 @@ HOME SCREEN
 - ⚡ Activity strip: pick lock-ins, hot streaks, belt changes and challenges as they happen, spoiler-free.
 - Per event: 🤖 Ask FightBot (the shared MMA assistant: pick recommendations, best value, who to fade, prior meetings, general MMA and app help, with source links for researched facts), 🎰 Parlay Picks (AI parlay ideas, plus a calculator that prices a parlay you build and warns about legs that aren't independent), and Quick Pick (opens FN Mode on that card). In the days before a card, Fight Week Intel under the event lists curated interviews and breakdowns, linking to the source.
 - FN Mode: a live fight-night view of the card in running order, for quick picking and following results. After you pick a fighter there, "How:" sets the method (KO/TKO, Sub, Dec) and 🔓 Lock it spends a lock, the same as on the card; Next → moves to the next bout. Before you pick, each bout shows its odds (with the win chance they imply, the line's move since it opened and any underdog bonus) and a Tale of the Tape: the model's win %, rank, age, last 5 results, height, reach, stance and finish stats where known.
+- 📝 Your scorecard: on fight night, FN Mode's live view has a scorecard under the bout in progress. Tap a fighter's name to give them the round 10-9, tap again for 10-8, a third time to clear; Even is 10-10. Main events and title fights have 5 rounds, others 3. When the result is in the card locks and says whether you agreed with the judges (a KO or submission has no scorecards); with a room selected on Ranks it also lists the cards that room's members kept (email accounts only). It is just for fun: no points.
 - Per bout: tap a fighter to pick him or her. After picking, "How:" sets the method (KO/TKO, Sub, Dec). ⚡ AI gives a short AI breakdown of the fight. Compare Fighters (main card bouts) shows the two side by side. Once a bout locks, a bar shows how the group split.
 - Bonus Pick: one per card, choose the fighter you think wins a Performance/Fight of the Night bonus.
 
@@ -1192,7 +1193,7 @@ export const GUIDE_UI_LABELS = [
   "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Watch Party", "Hub",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "👀 Show picks before lock",
-  "🏟️ Fantasy league", "🏟️ Fantasy",
+  "🏟️ Fantasy league", "🏟️ Fantasy", "📝 Your scorecard",
 ];
 
 export const GUIDE_MAX_TURNS = 6, GUIDE_MAX_TURN = 600, GUIDE_MAX_SCREEN = 40;

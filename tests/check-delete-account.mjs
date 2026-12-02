@@ -53,7 +53,7 @@ await db.exec(`
   create table public.picks_backup_2026_09_24 as select * from public.picks;
 `);
 for (const m of ["0003_challenges.sql", "0004_user_prefs.sql", "0006_rooms.sql", "0008_rooms_codes_throttle.sql",
-  "0009_ai_quota.sql", "0010_picks_lock.sql", "0013_safety.sql", "0014_delete_account.sql", "0016_roast_inbox.sql", "0022_apns_devices.sql", "0025_room_fantasy.sql"]) await db.exec(mig(m));
+  "0009_ai_quota.sql", "0010_picks_lock.sql", "0013_safety.sql", "0014_delete_account.sql", "0016_roast_inbox.sql", "0022_apns_devices.sql", "0025_room_fantasy.sql", "0026_round_scores.sql"]) await db.exec(mig(m));
 await db.exec(mig("0014_delete_account.sql"));   // re-runnable
 
 // Two players with a bit of everything. Alice's pick on a long-past card is
@@ -70,6 +70,7 @@ for (const [u, n] of [[A, "Alice"], [B, "Bob"]]) {
   await db.query(`insert into ai_usage (user_id, day, bucket, n) values ($1, current_date, 'all', 3)`, [u]);
   await db.query(`insert into room_join_misses (user_id) values ($1)`, [u]);
   await db.query(`insert into roast_inbox (recipient_id, title, body) values ($1, 'x', 'a roast')`, [u]);
+  await db.query(`insert into round_scores (user_id, event_date, f1, f2, round, s1, s2) values ($1, '2026-12-05', 'Jon Jones', 'Tom Aspinall', 1, 10, 9)`, [u]);
   await db.query(`insert into rooms (name, code, owner_id) values ($1, $2, $3)`, [n + "'s room", n.toUpperCase() + "CODE", u]);
 }
 // A fantasy draft for each in the other's room: Alice's lives in a room she
@@ -108,6 +109,7 @@ const holdings = async (u) => ({
   challenges: await count(`select count(*)::int n from challenges where challenger_id = '${u}' or target_id = '${u}'`),
   blocks: await count(`select count(*)::int n from user_blocks where blocker_id = '${u}' or blocked_id = '${u}'`),
   fantasy: await count(`select count(*)::int n from fantasy_picks where user_id = '${u}'`),
+  rounds: await count(`select count(*)::int n from round_scores where user_id = '${u}'`),
 });
 
 check("the anon key can't call it", await refused(as("anon", "", `select public.delete_my_account()`)));

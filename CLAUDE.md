@@ -67,6 +67,7 @@ other.
 | `npm run check:sports` | the sport switcher showing with nothing to pick, a PFL pick saved untagged or after its lock, another sport scored on the UFC board, or its board drifting from `pickPts` (method, 🔒, underdog) |
 | `npm run check:rooms` | a room's board scoring differently from the main board, an anonymous device joining a room, or an invite link re-joining / re-prompting |
 | `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the database's fighter key drifting from `fantasyKey`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
+| `npm run check:rounds` | a fight-night scorecard written by an anonymous session, off fight night, with a score no judge gives or past the per-card cap; a room's cards reaching a non-member; a card losing its bout when the scrape flips the fighters; the judges' comparison saying the wrong thing; or the scorecard sending anything before 0026 is applied |
 | `npm run check:bundle` | send-reminders running last release's Lab code (a stale `_shared/lab-bundle.js`), or `parseDataJs` reading data.js differently from running it |
 | `npm run check:picklock` | the database accepting a pick, a changed pick or a deleted pick after its bout locked, or from an anonymous session; send-reminders writing lock times off the app's rule; anyone else's pick readable before its bout locks |
 | `npm run check:pushauth` | a push sent with text or an audience the server didn't build, a user sending as someone else, or the anon key sending anything but the rebuilt backups |
@@ -1320,6 +1321,22 @@ last season's final table one tap away after the draft rolls over. The sheet
 (`// fantasy:start` in index.html) reads "not switched on yet" until 0025 is
 applied, and renders names with `textContent`. 0025 is applied by hand; the
 table is in 0014's delete list and `privacy.html`.
+## Live round scoring (0026)
+
+On fight night the live view (`#fnl-score`, the `// round-score:start` block)
+has a scorecard for the bout in progress: tap a name for 10-9, again for 10-8,
+a third time to clear; Even is 10-10. 5 rounds for a main event or title fight,
+else 3. The card is kept on the device (`ufc_round_scores`, last few cards) and,
+for an email account, in `public.round_scores` through `score_round` (fight
+night only: the card's Eastern date today or yesterday; real ten-point-must
+scores; 150 rounds per player per card). A bout is keyed by its two names in
+either order, so a scrape flip keeps the card. Once the result lands the card
+locks and `rsVerdict` sets it against the decision (a finish has no scorecards).
+With a room selected on Ranks, `room_round_scores(room, date)` (members only)
+lists the members' cards after each result. No points: it never touches
+scoring.js. Before 0026 is applied the card stays on the device and the room
+line says it isn't switched on yet. Applied by hand; in 0014's lists and
+`privacy.html`.
 
 ## The engine migration moves code, never numbers
 
@@ -1362,7 +1379,8 @@ select m, ok from (values
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
-  ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft'))
+  ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
+  ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round'))
 ) t(m, ok);
 ```
 

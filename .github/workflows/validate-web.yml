@@ -29,6 +29,7 @@
 #   check:parity    — board, belt, recaps and Wrapped are byte-identical to the pre-migration golden
 #   check:rooms     — a room's board is the main board filtered; only email accounts join; invites work
 #   check:fantasy   — a room's fantasy draft holds in the database, scores from scoring.js, and fails closed until 0025
+#   check:rounds    — fight-night scorecards hold in the database, compare with the judges and the room, and fail closed until 0026
 #   check:promotion — every UFC picks query is scoped to promotion=eq.ufc (other sports never reach the UFC board)
 #   check:sports    — the sport switcher: hidden with nothing to pick, PFL picks tagged pfl, its own board and locks
 #   check:bundle    — send-reminders' bundled Lab code matches lab/, scoring.js and index.html
@@ -208,6 +209,9 @@ jobs:
       - name: Room fantasy league
         if: inputs.scope != 'data'
         run: npm run check:fantasy
+      - name: Live round scoring
+        if: inputs.scope != 'data'
+        run: npm run check:rounds
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion
