@@ -11262,12 +11262,30 @@ function rsTap(round,side){
   fnRenderScore(f);
   if(navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
   if(!_rsOn())return;
-  _roomRpc("score_round",{p_date:fnEv.date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:round,
-    p_s1:next?next[0]:null,p_s2:next?next[1]:null,p_nick:userName||""}).catch(function(err){
-    var m=(err&&err.message)||"";
-    if(/score_round|does not exist|schema cache|rooms 404/i.test(m)){_rs.off=true;return;}
-    if(!_rs.warned){_rs.warned=true;toast("Your card is saved on this phone, but couldn't reach your room");}
-  });
+  _rsPush(fnEv.date,f,round);
+}
+// One write at a time per round, and always the round's latest score: two
+// quick taps (10-9 then 10-8) can't land in the database out of order. A tap
+// while a write is in flight only marks the round to send again once it ends,
+// with whatever the card says then.
+function _rsPush(date,f,round){
+  var q=_rs.q||(_rs.q={}),k=date+"|"+_rsBoutKey(f.f1.n,f.f2.n)+"|"+round;
+  if(q[k]){q[k].again=true;return;}
+  var job=q[k]={again:false};
+  var send=function(){
+    job.again=false;
+    var s=rsCard(date,f)[round]||null;
+    return _roomRpc("score_round",{p_date:date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:round,
+      p_s1:s?s[0]:null,p_s2:s?s[1]:null,p_nick:userName||""}).catch(function(err){
+      var m=(err&&err.message)||"";
+      if(/score_round|does not exist|schema cache|rooms 404/i.test(m)){_rs.off=true;return;}
+      if(!_rs.warned){_rs.warned=true;toast("Your card is saved on this phone, but couldn't reach your room");}
+    }).then(function(){
+      if(job.again&&!_rs.off)return send();
+      delete q[k];
+    });
+  };
+  send();
 }
 // The selected room's cards for this card date, read once per result.
 function rsLoadRoom(force){
@@ -11294,7 +11312,9 @@ function rsRoomCards(rows,f,me){
   var k=_rsBoutKey(f.f1.n,f.f2.n),by={},a1=String(f.f1.n||"").trim().toLowerCase();
   (rows||[]).forEach(function(x){
     if(!x||x.user_id===me||_rsBoutKey(x.f1,x.f2)!==k)return;
-    var u=by[x.user_id]||(by[x.user_id]={nick:x.nickname||"",t1:0,t2:0,scored:0});
+    var u=by[x.user_id]||(by[x.user_id]={nick:x.nickname||"",t1:0,t2:0,scored:0,rounds:{}});
+    if(u.rounds[x.round])return;   // one score per round, whichever way the names were stored
+    u.rounds[x.round]=true;
     var same=String(x.f1||"").trim().toLowerCase()===a1;
     u.t1+=same?x.s1:x.s2;u.t2+=same?x.s2:x.s1;u.scored++;
     if(x.nickname)u.nick=x.nickname;
@@ -11353,6 +11373,9 @@ function fnRenderScore(f){
   var room=typeof _curRoom==="function"?_curRoom():null;
   if(!room)return;
   if(!_sessEmail()){el.appendChild(mk("div","rs-note","Rooms compare cards for email accounts."));return;}
+  // The cards held are for one room and card; another room selected since (or
+  // another card) reads afresh rather than showing the old room's members.
+  if(_rs.room.key!==room.id+"|"+(fnEv&&fnEv.date)){rsLoadRoom();return;}
   if(_rs.room.state==="off"){el.appendChild(mk("div","rs-note","Comparing cards with your room isn't switched on yet."));return;}
   if(_rs.room.state==="error"){el.appendChild(mk("div","rs-note","Couldn't load your room's cards."));return;}
   if(_rs.room.state!=="ok"){rsLoadRoom();return;}

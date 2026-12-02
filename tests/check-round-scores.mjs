@@ -113,6 +113,14 @@ check("the RPCs aren't callable with the anon key", /permission denied/.test(awa
   check("a card holds at most 150 rounds per player", /too many/.test(await err(score(C, 10, 9, 1, TODAY, "One More", "Bout Here"))));
   check("…but a round already on it can still change", !(await err(score(C, 9, 10, 1, TODAY, "Fighter 0", "Other 0"))));
 }
+check("a round scored with the names the other way round updates the same round", !(await err(score(A, 10, 9, 1, TODAY, "Bea Kowal", "Ana Lima"))) &&
+  !(await err(score(A, 10, 8, 1, TODAY, "Ana Lima", "Bea Kowal"))) &&
+  JSON.stringify((await as(A, `select f1, s1, s2 from round_scores where event_date = $1 and lower(f1) in ('ana lima', 'bea kowal')`, [TODAY])).rows) ===
+  JSON.stringify([{ f1: "Ana Lima", s1: 10, s2: 8 }]));
+check("…and clearing it the other way round clears it", !(await err(score(A, null, null, 1, TODAY, "Bea Kowal", "Ana Lima"))) &&
+  (await as(A, `select count(*)::int n from round_scores where lower(f1) in ('ana lima', 'bea kowal')`)).rows[0].n === 0);
+check("the stored scores swap with the names (Kowal 10-9 stored as Lima 9-10)", !(await err(score(A, 10, 9, 2, TODAY, "Bea Kowal", "Ana Lima"))) &&
+  JSON.stringify((await as(A, `select f1, f2, s1, s2 from round_scores where lower(f1) = 'ana lima'`)).rows[0]) === JSON.stringify({ f1: "Ana Lima", f2: "Bea Kowal", s1: 9, s2: 10 }));
 const left = async (uid) => (await db.query(`select count(*)::int n from round_scores where user_id = $1`, [uid])).rows[0].n;
 check("Delete my account removes the account's cards", (await as(B, `select public.delete_my_account() r`)).rows[0].r["round_scores.user_id"] === 1 && (await left(B)) === 0);
 check("…and nobody else's", (await left(A)) > 0);
@@ -189,7 +197,10 @@ const btns = (ctx) => all(ctx.__els["fnl-score"], (n) => n.tag === "button");
   const sent = ctx.__calls.filter((c) => /score_round/.test(c.url)).map((c) => c.body);
   check("each tap goes to score_round with the card date, the bout and the round",
     sent.length === 6 && sent[0].p_date === "2026-12-05" && sent[0].p_f1 === "Jon Jones" && sent[0].p_f2 === "Tom Aspinall" &&
-    sent[0].p_round === 1 && sent[0].p_s1 === 10 && sent[0].p_s2 === 9 && sent[2].p_s1 === 8 && sent[2].p_s2 === 10);
+    sent[0].p_round === 1 && sent[0].p_s1 === 10 && sent[0].p_s2 === 9);
+  const r2 = sent.filter((b) => b.p_round === 2);
+  check("two quick taps on one round: the second write waits for the first, and the last one sent is the latest score",
+    r2.length === 2 && sent.indexOf(r2[1]) === 5 && r2[1].p_s1 === 8 && r2[1].p_s2 === 10);
   const flipped = bout("Tom Aspinall", "Jon Jones", { state: "in" });
   check("the card survives the scrape flipping the fighters' order", JSON.stringify(ctx.rsCard("2026-12-05", flipped)) === JSON.stringify({ 1: [9, 10], 2: [10, 8], 3: [9, 10], 4: [10, 10], 5: [9, 10] }));
   check("it is kept on the device", /2026-12-05/.test(ctx.__store.get("ufc_round_scores") || ""));
@@ -234,6 +245,26 @@ const btns = (ctx) => all(ctx.__els["fnl-score"], (n) => n.tag === "button");
   check("nothing but clearing is written as HTML", ctx.__inner.every((v) => v === ""));
   check("a card you didn't keep says so", texts(ctx.__els["fnl-score"]).includes("You didn't score this one."));
 }
+{
+  const f = bout("Jon Jones", "Tom Aspinall", { state: "post", winner: "Tom Aspinall", method: "Decision (Unanimous)", round: 3 });
+  const ctx = makeCtx({ fights: [f], room: true, replies: { "/rest/v1/rpc/room_round_scores": (b) => ({ status: 200, json: b.p_room === "r1"
+    ? [{ user_id: "u-jp", nickname: "Room One", f1: "Jon Jones", f2: "Tom Aspinall", round: 1, s1: 9, s2: 10 }]
+    : [{ user_id: "u-zz", nickname: "Room Two", f1: "Jon Jones", f2: "Tom Aspinall", round: 1, s1: 10, s2: 9 }] }) } });
+  ctx.fnRenderScore(f); await settle();
+  ctx._curRoom = () => ({ id: "r2", name: "Other" });
+  ctx.fnRenderScore(f); await settle();
+  const t = texts(ctx.__els["fnl-score"]);
+  check("switching rooms reads the new room's cards, never the old room's", t.includes("Room Two") && !t.includes("Room One") &&
+    ctx.__calls.filter((c) => /room_round_scores/.test(c.url)).map((c) => c.body.p_room).join() === "r1,r2");
+}
+check("a member's card counts each round once, however the names were stored", (() => {
+  const ctx = makeCtx({ fights: [] });
+  const rc = ctx.rsRoomCards([
+    { user_id: "u-jp", nickname: "JP", f1: "Jon Jones", f2: "Tom Aspinall", round: 1, s1: 10, s2: 9 },
+    { user_id: "u-jp", nickname: "JP", f1: "Tom Aspinall", f2: "Jon Jones", round: 1, s1: 9, s2: 10 },
+  ], bout("Jon Jones", "Tom Aspinall"), "u-me");
+  return rc.length === 1 && rc[0].scored === 1 && rc[0].t1 === 10 && rc[0].t2 === 9;
+})());
 {
   const f = bout("Jon Jones", "Tom Aspinall", { state: "post", winner: "Tom Aspinall", method: "Decision (Unanimous)", round: 3 });
   const ctx = makeCtx({ fights: [f], room: true, replies: { "/rest/v1/rpc/room_round_scores": { status: 404, json: { message: "Could not find the function public.room_round_scores in the schema cache" } } } });

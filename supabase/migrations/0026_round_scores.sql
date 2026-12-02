@@ -64,6 +64,10 @@ declare
   today date := (now() at time zone 'America/New_York')::date;
   a text := btrim(coalesce(p_f1, ''));
   b text := btrim(coalesce(p_f2, ''));
+  v1 integer := p_s1;
+  v2 integer := p_s2;
+  t text;
+  n integer;
 begin
   if me is null then raise exception 'not signed in'; end if;
   if not public.is_account() then raise exception 'link an email first'; end if;
@@ -74,13 +78,21 @@ begin
   if char_length(a) < 2 or char_length(a) > 60 or char_length(b) < 2 or char_length(b) > 60 or lower(a) = lower(b) then
     raise exception 'no such bout';
   end if;
+  -- One row per round whichever order the scrape lists the fighters in: the
+  -- names are stored alphabetically (case-insensitive) and the scores swapped
+  -- with them, so a flip after round 1 updates round 1 rather than adding a
+  -- second copy of it.
+  if lower(a) collate "C" > lower(b) collate "C" then
+    t := a; a := b; b := t;
+    n := v1; v1 := v2; v2 := n;
+  end if;
   if p_round is null or p_round < 1 or p_round > 5 then raise exception 'no such round'; end if;
-  if p_s1 is null and p_s2 is null then
+  if v1 is null and v2 is null then
     delete from round_scores where user_id = me and event_date = p_date and f1 = a and f2 = b and round = p_round;
     return true;
   end if;
-  if p_s1 is null or p_s2 is null
-     or not ((p_s1 = 10 and p_s2 between 7 and 10) or (p_s2 = 10 and p_s1 between 7 and 9)) then
+  if v1 is null or v2 is null
+     or not ((v1 = 10 and v2 between 7 and 10) or (v2 = 10 and v1 between 7 and 9)) then
     raise exception 'not a round score';
   end if;
   perform pg_advisory_xact_lock(hashtext('rounds:' || me || ':' || p_date));
@@ -89,7 +101,7 @@ begin
     raise exception 'too many rounds';
   end if;
   insert into round_scores (user_id, event_date, f1, f2, round, s1, s2, nickname, updated_at)
-  values (me, p_date, a, b, p_round, p_s1, p_s2, nullif(left(btrim(coalesce(p_nick, '')), 60), ''), now())
+  values (me, p_date, a, b, p_round, v1, v2, nullif(left(btrim(coalesce(p_nick, '')), 60), ''), now())
   on conflict (user_id, event_date, f1, f2, round)
   do update set s1 = excluded.s1, s2 = excluded.s2, nickname = excluded.nickname, updated_at = now();
   return true;
