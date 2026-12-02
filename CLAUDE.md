@@ -1379,7 +1379,7 @@ select m, ok from (values
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
-  ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft'))
+  ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round'))
 ) t(m, ok);
 ```
