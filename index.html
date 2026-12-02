@@ -1173,6 +1173,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-split-bar .s2{background:var(--gold);transition:width .4s}
 .fnl-split-odds{text-align:center;font-size:10px;color:rgba(255,255,255,.4);margin-top:6px;letter-spacing:.04em}
 .fnl-stakes{margin:2px 16px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px}
+.fnl-score{margin:2px 16px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px}.fnl-score[hidden]{display:none}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.rs-title{font-weight:700;color:rgba(255,255,255,.8)}.rs-total{color:rgba(255,255,255,.55)}.rs-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rs-rd{flex:0 0 24px;font-size:11px;color:rgba(255,255,255,.45)}.rs-btn{flex:1 1 0;min-width:0;min-height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.rs-btn:disabled{opacity:.7}.rs-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.rs-verdict{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}.rs-room{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.rs-room-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.rs-room-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.rs-room-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnl-stakes-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
 .fnl-stake-row.mine .fnl-stake-out{color:#fff}
@@ -1933,6 +1934,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       </div>
       <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-result" id="fnl-result"></div>
+      <div class="fnl-score" id="fnl-score" hidden></div>
       <div class="fnl-nav">
         <button class="fn-nb" onclick="fnLiveNav(-1)">← Prev</button>
         <button class="fn-nb" onclick="fnLiveNav(1)">Next →</button>
@@ -6720,6 +6722,7 @@ function updateFNLive(){
   var jump=document.getElementById("fnl-jump");
   if(jump)jump.classList.toggle("show",!fnAutoFollow&&liveIdx>=0&&liveIdx!==fnIdx);
   fnRenderStandings();
+  if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -6765,6 +6768,7 @@ function fnOnResult(){
   // Snapshot current standings (rank by user) before recompute, for ▲/▼ deltas.
   _fnStandSnapshot={};(_lbSorted||[]).forEach(function(u,i){_fnStandSnapshot[u.user_id||u.nickname]=i+1;});
   loadLeaderboard(true);  // refreshes _lbSorted + _fnPicksByFight
+  if(typeof rsLoadRoom==="function")rsLoadRoom(true);  // the room's round cards, for the bout that just ended
   var f=fnFights[fnIdx];
   if(f&&f.winner&&!_fnRevealed[pk(fnEv,f)]){_fnRevealed[pk(fnEv,f)]=true;fnRevealResult(f);}
   updateFNLive();
@@ -7874,6 +7878,8 @@ var WHATS_NEW=[
    desc:"FightBot can now answer questions about your group's scores: who's leading all-time, everyone's best night, and how each player did on recent cards. It uses the same numbers as Ranks."}
   ,{id:"2026-12-02-fantasy-league",emoji:"🏟️",title:"Fantasy league in your room",
    desc:"Every room now has a fantasy league. Draft up to 5 fighters for the season: a win is 3 points, a KO/TKO or submission win 5. Pick a room on Ranks and tap 🏟️ Fantasy, or tap 🏟️ Fantasy league in 👥 Rooms."}
+  ,{id:"2026-12-02-live-scoring",emoji:"📝",title:"Score each round on fight night",
+   desc:"In the live view on fight night, tap who won each round (twice for a 10-8). When the result is in, see your card against the judges, and with a room selected on Ranks, against your room's cards."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11171,6 +11177,196 @@ function _syncFantasyBtn(){
   b.hidden=!_curRoom();
 }
 // fantasy:end
+// round-score:start
+// Live scoring: on fight night each player scores every round of the bout in
+// the live view (tap a name for 10-9, again for 10-8, Even for 10-10). The
+// card is kept on the device, and for an email account also in round_scores
+// (0026) so a room can compare. Once the result lands the card locks and is
+// set against the official decision and, with a room selected on Ranks,
+// against the cards the room's members kept. No points: a scorecard, not a pick.
+var RS_KEY="ufc_round_scores",_rs={cards:null,off:false,warned:false,room:{key:"",rows:null,state:""}};
+// One bout's key, whichever order the scrape lists the fighters in.
+function _rsPair(a,b){var x=String(a||"").trim(),y=String(b||"").trim();return x.toLowerCase()<=y.toLowerCase()?[x,y]:[y,x];}
+function _rsBoutKey(a,b){var p=_rsPair(a,b);return p[0].toLowerCase()+"|"+p[1].toLowerCase();}
+function _rsLoad(){
+  if(_rs.cards)return _rs.cards;
+  var c=null;try{c=JSON.parse(localStorage.getItem(RS_KEY)||"null");}catch(e){}
+  _rs.cards=c&&typeof c==="object"?c:{};
+  return _rs.cards;
+}
+function _rsSave(){
+  var c=_rsLoad(),dates=Object.keys(c).sort();
+  while(dates.length>4)delete c[dates.shift()];   // keep the last few cards only
+  try{localStorage.setItem(RS_KEY,JSON.stringify(c));}catch(e){}
+}
+// Rounds scheduled: 5 for a title fight or a main event, else 3 (or more if
+// the result says the bout went further).
+function roundCount(f){
+  var n=f&&(f.title||/main event/i.test(f.lbl||""))?5:3;
+  return Math.max(n,Math.min(5,Number(f&&f.round)||0));
+}
+// The player's card for a bout as {round: [score for f.f1, score for f.f2]}.
+function rsCard(date,f){
+  var b=(_rsLoad()[date]||{})[_rsBoutKey(f.f1.n,f.f2.n)]||{},out={},flip=_rsPair(f.f1.n,f.f2.n)[0]!==String(f.f1.n||"").trim();
+  for(var r in b)if(Object.prototype.hasOwnProperty.call(b,r)&&b[r]&&b[r].length===2)out[r]=flip?[b[r][1],b[r][0]]:[b[r][0],b[r][1]];
+  return out;
+}
+function _rsSetLocal(date,f,round,s){
+  var c=_rsLoad(),d=c[date]||(c[date]={}),k=_rsBoutKey(f.f1.n,f.f2.n),b=d[k]||(d[k]={});
+  var flip=_rsPair(f.f1.n,f.f2.n)[0]!==String(f.f1.n||"").trim();
+  if(s)b[round]=flip?[s[1],s[0]]:[s[0],s[1]];else delete b[round];
+  _rsSave();
+}
+// Totals of a card over the rounds scored so far.
+function rsTotals(card,n){
+  var t1=0,t2=0,scored=0;
+  for(var r=1;r<=n;r++){var s=card[r];if(!s)continue;t1+=s[0];t2+=s[1];scored++;}
+  return {t1:t1,t2:t2,scored:scored};
+}
+// What a tap does to a round: a name gives it 10-9, the same name again 10-8,
+// a third time clears it; Even gives 10-10, again clears it.
+function rsNext(cur,side){
+  if(side===2)return cur&&cur[0]===10&&cur[1]===10?null:[10,10];
+  var me=side===0?0:1,them=1-me;
+  if(cur&&cur[me]===10&&cur[them]===9){var a=[10,10];a[them]=8;return a;}
+  if(cur&&cur[me]===10&&cur[them]===8)return null;
+  var b=[10,10];b[them]=9;return b;
+}
+// The card against the official result: {kind, mine, agree}.
+//   decision: mine is "f1" / "f2" / "even" from the totals; agree when it
+//             matches the winner. draw: agree when the card is even.
+//   finish:   no scorecards; mine is who led on the rounds scored.
+//   none:     no contest / no result yet.
+function rsVerdict(f,card){
+  var n=roundCount(f),t=rsTotals(card,n);
+  var mine=!t.scored?"":(t.t1>t.t2?"f1":t.t2>t.t1?"f2":"even");
+  if(!boutDecided(f))return {kind:"none",mine:mine,agree:null,t:t};
+  var m=String(f.method||"");
+  if(/draw/i.test(m))return {kind:"draw",mine:mine,agree:t.scored?mine==="even":null,t:t};
+  if(/decision/i.test(m)&&f.winner){
+    var w=f.winner===f.f1.n?"f1":f.winner===f.f2.n?"f2":"";
+    return {kind:"decision",mine:mine,agree:t.scored&&w?mine===w:null,t:t,split:/split|majority/i.test(m)};
+  }
+  if(f.winner)return {kind:"finish",mine:mine,agree:null,t:t};
+  return {kind:"none",mine:mine,agree:null,t:t};
+}
+function _rsOn(){return !!_sessEmail()&&!_rs.off;}
+// A tap on a round. Saved on the device at once; for an account also sent to
+// the database, which keeps the room's copy.
+function rsTap(round,side){
+  if(!fnEv||!fnFights.length)return;
+  var f=fnFights[fnIdx];
+  if(!f||boutDecided(f)||!fightLocked(fnEv,f))return;
+  var cur=rsCard(fnEv.date,f)[round]||null,next=rsNext(cur,side);
+  _rsSetLocal(fnEv.date,f,round,next);
+  fnRenderScore(f);
+  if(navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
+  if(!_rsOn())return;
+  _roomRpc("score_round",{p_date:fnEv.date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:round,
+    p_s1:next?next[0]:null,p_s2:next?next[1]:null,p_nick:userName||""}).catch(function(err){
+    var m=(err&&err.message)||"";
+    if(/score_round|does not exist|schema cache|rooms 404/i.test(m)){_rs.off=true;return;}
+    if(!_rs.warned){_rs.warned=true;toast("Your card is saved on this phone, but couldn't reach your room");}
+  });
+}
+// The selected room's cards for this card date, read once per result.
+function rsLoadRoom(force){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!fnEv||!_rsOn()){_rs.room={key:"",rows:null,state:""};return Promise.resolve(null);}
+  var key=r.id+"|"+fnEv.date;
+  if(!force&&_rs.room.key===key&&(_rs.room.state==="ok"||_rs.room.state==="loading"))return Promise.resolve(_rs.room.rows);
+  _rs.room={key:key,rows:_rs.room.key===key?_rs.room.rows:null,state:"loading"};
+  return _roomRpc("room_round_scores",{p_room:r.id,p_date:fnEv.date}).then(function(rows){
+    if(_rs.room.key!==key)return null;
+    _rs.room.rows=Array.isArray(rows)?rows:[];_rs.room.state="ok";
+    if(fnLive&&fnModeOpen())fnRenderScore(fnFights[fnIdx]);
+    return _rs.room.rows;
+  }).catch(function(err){
+    if(_rs.room.key!==key)return null;
+    _rs.room.state=/room_round_scores|does not exist|schema cache|rooms 404/i.test((err&&err.message)||"")?"off":"error";
+    if(fnLive&&fnModeOpen())fnRenderScore(fnFights[fnIdx]);
+    return null;
+  });
+}
+// Each member's card for one bout from the room's rows (everyone but me):
+// [{nick, t1, t2, scored}] in f.f1 / f.f2 order.
+function rsRoomCards(rows,f,me){
+  var k=_rsBoutKey(f.f1.n,f.f2.n),by={},a1=String(f.f1.n||"").trim().toLowerCase();
+  (rows||[]).forEach(function(x){
+    if(!x||x.user_id===me||_rsBoutKey(x.f1,x.f2)!==k)return;
+    var u=by[x.user_id]||(by[x.user_id]={nick:x.nickname||"",t1:0,t2:0,scored:0});
+    var same=String(x.f1||"").trim().toLowerCase()===a1;
+    u.t1+=same?x.s1:x.s2;u.t2+=same?x.s2:x.s1;u.scored++;
+    if(x.nickname)u.nick=x.nickname;
+  });
+  return Object.keys(by).map(function(id){return by[id];})
+    .sort(function(a,b){return String(a.nick).localeCompare(String(b.nick));});
+}
+function _rsCardLine(f,t){
+  if(!t.scored)return "";
+  if(t.t1===t.t2)return "Even "+t.t1+"-"+t.t2;
+  return (t.t1>t.t2?_psSurname(f.f1.n):_psSurname(f.f2.n))+" "+Math.max(t.t1,t.t2)+"-"+Math.min(t.t1,t.t2);
+}
+function _rsVerdictText(f,v){
+  var who=function(s){return s==="f1"?_psSurname(f.f1.n):s==="f2"?_psSurname(f.f2.n):"it even";};
+  if(v.kind==="decision"){
+    var line="Judges: "+_psSurname(f.winner)+" by "+(v.split?String(f.method).replace(/^decision\s*\(?/i,"").replace(/\)$/,"").toLowerCase()+" decision":"decision")+".";
+    if(v.agree===null)return line;
+    return line+(v.agree?" You agreed.":" You had "+who(v.mine)+".");
+  }
+  if(v.kind==="draw")return "Judges: a draw."+(v.agree===null?"":v.agree?" You had it even too.":" You had "+who(v.mine)+".");
+  if(v.kind==="finish"){
+    var end="Ended by "+(f.method||"stoppage")+(f.round?" in round "+f.round:"")+", so no scorecards.";
+    if(!v.t.scored)return end;
+    return end+(v.mine==="even"?" You had it even going in.":" You had "+who(v.mine)+" ahead going in.");
+  }
+  return "No scorecards for this one.";
+}
+function fnRenderScore(f){
+  var el=document.getElementById("fnl-score");if(!el)return;
+  el.innerHTML="";
+  if(!f||!fnEv||!(fightLocked(fnEv,f)||boutDecided(f))){el.hidden=true;return;}
+  el.hidden=false;
+  var decided=boutDecided(f),n=roundCount(f),card=rsCard(fnEv.date,f),t=rsTotals(card,n);
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  var hd=mk("div","rs-hd");hd.appendChild(mk("span","rs-title","📝 Your scorecard"));
+  hd.appendChild(mk("span","rs-total",_rsCardLine(f,t)||(decided?"":"Tap who won each round")));
+  el.appendChild(hd);
+  if(decided&&!t.scored){
+    el.appendChild(mk("div","rs-note","You didn't score this one."));
+  }else{
+    for(var r=1;r<=n;r++){
+      var s=card[r]||null,row=mk("div","rs-row");row.appendChild(mk("span","rs-rd","R"+r));
+      [[0,_psSurname(f.f1.n)],[2,"Even"],[1,_psSurname(f.f2.n)]].forEach(function(o){
+        var on=s&&(o[0]===2?s[0]===10&&s[1]===10:s[o[0]]===10&&s[1-o[0]]<10);
+        var b=mk("button","rs-btn"+(on?" on":""),on?(o[0]===2?"10-10":o[1]+" "+s[o[0]]+"-"+s[1-o[0]]):o[1]);
+        b.type="button";b.disabled=decided;
+        if(!decided)b.onclick=(function(rd,side){return function(){rsTap(rd,side);};})(r,o[0]);
+        row.appendChild(b);
+      });
+      el.appendChild(row);
+    }
+    if(!decided)el.appendChild(mk("div","rs-note","Tap a name for 10-9, twice for 10-8, three times to clear."));
+  }
+  if(!decided)return;
+  el.appendChild(mk("div","rs-verdict",_rsVerdictText(f,rsVerdict(f,card))));
+  var room=typeof _curRoom==="function"?_curRoom():null;
+  if(!room)return;
+  if(!_sessEmail()){el.appendChild(mk("div","rs-note","Rooms compare cards for email accounts."));return;}
+  if(_rs.room.state==="off"){el.appendChild(mk("div","rs-note","Comparing cards with your room isn't switched on yet."));return;}
+  if(_rs.room.state==="error"){el.appendChild(mk("div","rs-note","Couldn't load your room's cards."));return;}
+  if(_rs.room.state!=="ok"){rsLoadRoom();return;}
+  var others=rsRoomCards(_rs.room.rows,f,USER_ID);
+  var box=mk("div","rs-room");box.appendChild(mk("div","rs-room-hd",others.length?"Your room's cards":"Nobody else in your room scored this one."));
+  others.forEach(function(u){
+    var line=mk("div","rs-room-row");
+    line.appendChild(mk("span","rs-room-nm",_fnNameShort(u.nick)||"Someone"));
+    line.appendChild(mk("span","rs-room-sc",_rsCardLine(f,u)));
+    box.appendChild(line);
+  });
+  el.appendChild(box);
+}
+// round-score:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:
