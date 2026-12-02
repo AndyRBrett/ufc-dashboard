@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T23:55:55Z",
+  "generated_at": "2026-12-02T01:01:59Z",
   "summary": {
     "events": 10,
     "block": 0,
@@ -9,52 +9,52 @@
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (4d out): 2 of 14 bouts have no odds",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (3d out): 2 of 14 bouts have no odds",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 4
+      "days_out": 3
     },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC 335: Oliveira vs. Lopes (11d out): 5 of 7 bouts have no odds",
+      "message": "UFC 335: Oliveira vs. Lopes (10d out): 5 of 7 bouts have no odds",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
-      "days_out": 11
+      "days_out": 10
     },
     {
       "severity": "WARN",
       "check": "record-blank",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (4d out): Anvarbek Daniyalbekov has no record",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (3d out): Anvarbek Daniyalbekov has no record",
       "fighter": "Anvarbek Daniyalbekov",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 4
+      "days_out": 3
     },
     {
       "severity": "WARN",
       "check": "stats-fetch-failed",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (4d out): Anvarbek Daniyalbekov stats lookup failed (2026-12-01)",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (3d out): Anvarbek Daniyalbekov stats lookup failed (2026-12-02)",
       "fighter": "Anvarbek Daniyalbekov",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 4
+      "days_out": 3
     },
     {
       "severity": "WARN",
       "check": "time-unconfirmed",
-      "message": "UFC Fight Night: Adesanya vs. Magomedov (4d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
+      "message": "UFC Fight Night: Adesanya vs. Magomedov (3d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
-      "days_out": 4
+      "days_out": 3
     },
     {
       "severity": "WARN",
       "check": "time-unconfirmed",
-      "message": "UFC 335: Oliveira vs. Lopes (11d out): UFC.com reading has no prelims time, so it is unchecked",
+      "message": "UFC 335: Oliveira vs. Lopes (10d out): UFC.com reading has no prelims time, so it is unchecked",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
-      "days_out": 11,
+      "days_out": 10,
       "segment": "prelim"
     }
   ]
