@@ -66,6 +66,7 @@ other.
 | `npm run check:promotion` | a picks query without `promotion=eq.ufc`, letting another sport's picks onto the UFC board, Belt, restore or result pushes |
 | `npm run check:sports` | the sport switcher showing with nothing to pick, a PFL pick saved untagged or after its lock, another sport scored on the UFC board, or its board drifting from `pickPts` (method, 🔒, underdog) |
 | `npm run check:rooms` | a room's board scoring differently from the main board, an anonymous device joining a room, or an invite link re-joining / re-prompting |
+| `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the database's fighter key drifting from `fantasyKey`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
 | `npm run check:bundle` | send-reminders running last release's Lab code (a stale `_shared/lab-bundle.js`), or `parseDataJs` reading data.js differently from running it |
 | `npm run check:picklock` | the database accepting a pick, a changed pick or a deleted pick after its bout locked, or from an anonymous session; send-reminders writing lock times off the app's rule; anyone else's pick readable before its bout locks |
 | `npm run check:pushauth` | a push sent with text or an audience the server didn't build, a user sending as someone else, or the anon key sending anything but the rebuilt backups |
@@ -1299,6 +1300,27 @@ merges them into **that board's rows only** (`_mergePickRows`; challenges and
 the belt keep the rows everyone reads). The main board, the Lab and every other
 room still hide them. `check:rooms` runs it in PGlite. Applied by hand.
 
+## A room's fantasy league (0025)
+
+Each room has a season-long draft: every member drafts up to 5 UFC fighters
+for the calendar year (`fantasySeason()` moves to next year once the year's
+last card is done), and a fighter can be on one roster per room. Scoring lives
+in `scoring.js` (`fantasyStandings`, `FANTASY_WIN` 3, `FANTASY_FINISH` +2 for a
+KO/TKO or submission), read from EVENTS over RESULTS_ARCHIVE, counting only
+cards after the day the fighter was drafted. The draft is
+`public.fantasy_picks`, written only through `fantasy_draft` /
+`fantasy_release` (security definer: email accounts, members, roster cap and
+the duplicate check under an advisory lock, `drafted_on` set by the database,
+Undo only within 24 hours). `fantasy_key` in SQL and `fantasyKey` in JS must
+fold names the same way; `check:fantasy` holds them equal. The database keys a draft by spelling, so the app reads a fighter by
+identity (`nmKey`, FIGHTER_ALIASES): the pool lists the current spelling once,
+an old spelling of a drafted fighter is taken, and `fantasyStandings` scores
+only the first draft of one fighter (a later one shows at 0). The sheet keeps
+last season's final table one tap away after the draft rolls over. The sheet
+(`// fantasy:start` in index.html) reads "not switched on yet" until 0025 is
+applied, and renders names with `textContent`. 0025 is applied by hand; the
+table is in 0014's delete list and `privacy.html`.
+
 ## The engine migration moves code, never numbers
 
 `index.html` is being moved onto the Pick Engine in stages (`docs/MIGRATION.md`).
@@ -1339,7 +1361,8 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
-  ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks'))
+  ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
+  ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft'))
 ) t(m, ok);
 ```
 

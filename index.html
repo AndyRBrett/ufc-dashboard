@@ -715,6 +715,8 @@ body.sport-other .ps-all{display:none}
 .lb-ctl-row .sport-bar{flex:1;min-width:0}
 .lb-room-btn{flex:0 1 auto;max-width:48%;margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:0 12px;height:40px;font:600 13px var(--font-body);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-room-btn::after{content:" ▾";color:var(--muted);font-size:11px}
+#lbFantasyBtn{flex:0 0 auto;margin-left:6px}.fz-tabs{display:flex;gap:6px;margin:0 0 8px}.fz-tab{flex:0 0 auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.15));background:transparent;color:inherit;font:inherit;font-size:13px}.fz-tab.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}
+#lbFantasyBtn::after{content:none}
 .lb-ctl-row .sport-bar:not([hidden])+.lb-room-btn{max-width:44%}
 .lb-ctl-row .sport-bar[hidden]+.lb-room-btn{margin:0 auto}
 .lb-seg{display:flex;flex:1;gap:3px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:12px}
@@ -750,6 +752,19 @@ body.sport-other .ps-all{display:none}
 .room-act-quiet{color:var(--muted)}
 .room-act-danger{color:var(--loss);border-color:var(--loss-border)}
 .room-form{display:flex;gap:8px;margin-top:10px}
+.fz-box{max-width:380px;max-height:86vh;overflow-y:auto}
+.fz-rules,.fz-note{font-size:12px!important;margin-bottom:10px!important}
+.fz-table{display:flex;flex-direction:column;gap:6px}
+.fz-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 11px}
+.fz-row.me{border-color:var(--red)}
+.fz-hd{display:flex;align-items:baseline;gap:8px;font:600 14px var(--font-body);color:var(--text)}
+.fz-rank{color:var(--muted);min-width:16px}
+.fz-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-pts{font-weight:700}
+.fz-roster{font:500 11.5px var(--font-body);color:var(--muted);margin-top:3px}
+.fz-sec{font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.fz-mine{display:flex;align-items:center;gap:8px;justify-content:space-between;font:500 12.5px var(--font-body);color:var(--text);padding:4px 0}
+.fz-mine-n{flex:1;min-width:0}
 .room-form .nm-input{flex:1;margin:0;min-width:0}
 .room-form .nm-btn{width:auto;padding:0 16px;flex-shrink:0}
 .lb-modebar .ftab{white-space:nowrap}
@@ -2051,6 +2066,13 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
   </div>
 </div>
+<div class="nm-bg" id="fantasyBg" onclick="if(event.target===this)closeFantasy()">
+  <div class="nm-box fz-box" role="dialog" aria-modal="true" aria-labelledby="fantasyTitle">
+    <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
+    <div id="fantasyBody"></div>
+    <datalist id="fantasyPool"></datalist>
+  </div>
+</div>
 <div class="nm-bg" id="delBg">
   <div class="nm-box" style="max-width:300px">
     <div class="nm-top"><h3>Delete account?</h3></div>
@@ -2347,7 +2369,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-11-15-1"></script>
+<script src="scoring.js?v=2026-12-02-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -2372,7 +2394,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-11-15-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-02-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -7850,6 +7872,8 @@ var WHATS_NEW=[
    desc:"A room’s owner can now tap 👀 Show picks before lock in 👥 Rooms. Inside that room, members see each other’s picks before each fight locks. Everywhere else, picks stay hidden until the fight locks, as before."}
   ,{id:"2026-11-15-fightbot-league",emoji:"🤖",title:"Ask FightBot about the league",
    desc:"FightBot can now answer questions about your group's scores: who's leading all-time, everyone's best night, and how each player did on recent cards. It uses the same numbers as Ranks."}
+  ,{id:"2026-12-02-fantasy-league",emoji:"🏟️",title:"Fantasy league in your room",
+   desc:"Every room now has a fantasy league. Draft up to 5 fighters for the season: a win is 3 points, a KO/TKO or submission win 5. Pick a room on Ranks and tap 🏟️ Fantasy, or tap 🏟️ Fantasy league in 👥 Rooms."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -10469,6 +10493,7 @@ function _syncRoomBtn(){
   b.textContent="👥 "+(r?r.name:"Everyone");
   b.classList.toggle("active",!!r);
   b.setAttribute("aria-label","Board: "+(r?r.name:"Everyone")+". Change room");
+  if(typeof _syncFantasyBtn==="function")_syncFantasyBtn();
 }
 function selectRoom(id){
   lbRoom=id||null;
@@ -10624,6 +10649,7 @@ function renderRoomSheet(){
       var sp2=_rmEl("button","room-act",r.show_picks?"🙈 Hide picks until lock":"👀 Show picks before lock");
       sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
     }
+    if(typeof openFantasy==="function"){var fz=_rmEl("button","room-act","🏟️ Fantasy league");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};acts.appendChild(fz);}
     var lv=_rmEl("button","room-act room-act-danger",r.owner_id===USER_ID?"🗑️ Delete room":"🚪 Leave room");lv.onclick=function(){leaveRoom(r.id).then(renderRoomSheet);};
     acts.appendChild(lv);
     // A room's name is its owner's words: anyone else in it can report it.
@@ -10954,6 +10980,197 @@ function roomTapeEl(rows,room,belt,ev){
   catch(e){console.warn("[tape]",e);return null;}
 }
 // rooms:end
+// fantasy:start
+// Fantasy league (supabase/migrations/0025_room_fantasy.sql): inside a room,
+// every member drafts up to FANTASY_ROSTER fighters for the season, and the
+// sheet ranks the room by what those fighters win. Every point comes from
+// scoring.js's fantasyStandings (the same EVENTS / RESULTS_ARCHIVE results the
+// board reads); this block only reads and writes the draft.
+//
+// The draft table is the database's: fantasy_draft() / fantasy_release() hold
+// the roster cap, one roster per fighter, the season and the 24-hour undo, so
+// two phones can't beat them. Until 0025 is applied the read fails, and the
+// sheet says the league isn't on yet rather than offering a draft that can't
+// save. Names (players' and fighters') render with textContent only.
+var _fz={room:null,season:0,rows:[],state:"idle",busy:false,at:0};
+// Today in Eastern time, as YYYY-MM-DD (cards are dated in Eastern).
+function _fzTodayET(){
+  try{return new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});}
+  catch(e){return new Date().toISOString().slice(0,10);}
+}
+// The season to draft for: this year, unless no UFC card is left in it, then
+// next year (in December, once the last card is done, the draft moves on).
+function fantasySeason(){
+  var today=_fzTodayET(),y=Number(today.slice(0,4));
+  var left=(typeof EVENTS!=="undefined"&&EVENTS||[]).some(function(ev){
+    return ev&&ev.date&&ev.date.slice(0,4)===String(y)&&ev.date>=today&&(ev.fights||[]).some(function(f){return !f.winner;});
+  });
+  return left?y:y+1;
+}
+// Who can be drafted: fighters on the upcoming UFC cards first (by card date),
+// then everyone the stats file knows. One name per fighter: keyed by nmKey,
+// which reads every spelling FIGHTER_ALIASES knows as one fighter, and the
+// current spelling (not an old one listed in FIGHTER_ALIASES) is the one kept.
+function _fzOldSpelling(n){return typeof FIGHTER_ALIASES!=="undefined"&&!!FIGHTER_ALIASES&&Object.prototype.hasOwnProperty.call(FIGHTER_ALIASES,n);}
+function fantasyPool(){
+  var seen=Object.create(null),out=[],today=_fzTodayET();
+  var add=function(n){
+    var k=nmKey(n);if(fantasyKey(n).length<2||!k)return;
+    if(seen[k]===undefined){seen[k]=out.length;out.push(n);}
+    else if(_fzOldSpelling(out[seen[k]])&&!_fzOldSpelling(n))out[seen[k]]=n;
+  };
+  (typeof EVENTS!=="undefined"&&EVENTS||[]).filter(function(ev){return ev&&ev.date>=today;})
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})
+    .forEach(function(ev){(ev.fights||[]).forEach(function(f){if(f.f1&&f.f1.n)add(f.f1.n);if(f.f2&&f.f2.n)add(f.f2.n);});});
+  if(typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS)Object.keys(FIGHTER_STATS).sort().forEach(add);
+  return out;
+}
+// A player's name: the board's newest nickname for them, else the one they
+// drafted under, else a placeholder. Never their user id.
+function _fzNick(uid,fallback){
+  var rows=(typeof _lbRows!=="undefined"&&_lbRows)||(typeof _commRows!=="undefined"&&_commRows)||[];
+  for(var i=0;i<rows.length;i++)if(rows[i]&&rows[i].user_id===uid&&rows[i].nickname)return rows[i].nickname;
+  return fallback||(uid===USER_ID&&typeof userName!=="undefined"&&userName)||"A member";
+}
+function _fzMine(){return _fz.rows.filter(function(r){return r.user_id===USER_ID;});}
+// Drafted fighters by identity (nmKey), so another spelling of one reads as taken.
+function _fzTaken(){var t=Object.create(null);_fz.rows.forEach(function(r){t[nmKey(r.fighter)]=r;});return t;}
+// A draft can be undone for 24 hours (the database's rule; this only decides
+// whether to offer the button).
+function _fzCanRelease(r){return !!(r&&r.created_at&&Date.now()-Date.parse(r.created_at)<24*3600000);}
+// Read the room's draft for the season. "off" = the table isn't there yet
+// (0025 not applied): any error that names the table or a missing relation.
+function fantasyLoad(roomId,season){
+  _fz.room=roomId;_fz.season=season||fantasySeason();
+  var who=USER_ID,room=_fz.room,yr=_fz.season;
+  if(!_sessEmail()){_fz.rows=[];_fz.state="noacct";renderFantasy();return Promise.resolve(_fz.rows);}
+  _fz.state=_fz.rows.length&&_fz.at?"ok":"loading";renderFantasy();
+  return _authReady.then(function(){
+    return _roomApi("/rest/v1/fantasy_picks?room_id=eq."+encodeURIComponent(room)+"&season=eq."+encodeURIComponent(yr)+
+      "&select=user_id,nickname,fighter,season,drafted_on,created_at&order=created_at.asc");
+  }).then(function(rows){
+    if(who!==USER_ID||room!==_fz.room||yr!==_fz.season)return _fz.rows;
+    _fz.rows=Array.isArray(rows)?rows:[];_fz.state="ok";_fz.at=Date.now();
+    renderFantasy();return _fz.rows;
+  }).catch(function(e){
+    if(room!==_fz.room||yr!==_fz.season)return _fz.rows;
+    var m=(e&&e.message)||"";
+    _fz.rows=[];_fz.state=/fantasy_picks|does not exist|schema cache|rooms 404/i.test(m)?"off":"error";
+    renderFantasy();return _fz.rows;
+  });
+}
+function fantasyDraft(name){
+  name=String(name||"").trim();
+  if(_fz.season!==fantasySeason()){toast("That season's draft is closed");return Promise.resolve(null);}
+  var pool=fantasyPool(),k=fantasyKey(name),id=nmKey(name),hit=null;
+  for(var i=0;i<pool.length;i++)if(fantasyKey(pool[i])===k||(id&&nmKey(pool[i])===id)){hit=pool[i];break;}
+  if(!hit){toast("Pick a fighter from the list");return Promise.resolve(null);}
+  if(_fzTaken()[nmKey(hit)]){toast(hit+" is already on a roster");return Promise.resolve(null);}
+  if(_fzMine().length>=FANTASY_ROSTER){toast("Your roster is full ("+FANTASY_ROSTER+" fighters)");return Promise.resolve(null);}
+  if(_fz.busy)return Promise.resolve(null);
+  _fz.busy=true;
+  return _roomRpc("fantasy_draft",{p_room:_fz.room,p_season:_fz.season,p_fighter:hit,p_nick:(typeof userName!=="undefined"&&userName)||""})
+    .then(function(r){_fz.busy=false;toast("Drafted "+hit+" 🏟️");return fantasyLoad(_fz.room,_fz.season).then(function(){return r;});})
+    .catch(function(e){
+      _fz.busy=false;
+      var m=(e&&e.message)||"";
+      toast(/already drafted/i.test(m)?hit+" was just drafted by someone else":/roster full/i.test(m)?"Your roster is full ("+FANTASY_ROSTER+" fighters)":
+        /wrong season/i.test(m)?"That season's draft isn't open":/not in this room/i.test(m)?"You're not in this room any more":"Couldn't draft, try again");
+      return fantasyLoad(_fz.room,_fz.season).then(function(){return null;});
+    });
+}
+function fantasyRelease(name){
+  if(_fz.busy)return Promise.resolve(false);
+  if(!confirm("Release "+name+" from your roster?"))return Promise.resolve(false);
+  _fz.busy=true;
+  return _roomRpc("fantasy_release",{p_room:_fz.room,p_season:_fz.season,p_fighter:name})
+    .then(function(){_fz.busy=false;toast("Released "+name);return fantasyLoad(_fz.room,_fz.season).then(function(){return true;});})
+    .catch(function(e){
+      _fz.busy=false;
+      toast(/24 hours/i.test((e&&e.message)||"")?"Drafts can only be undone in the first 24 hours":"Couldn't release, try again");
+      return fantasyLoad(_fz.room,_fz.season).then(function(){return false;});
+    });
+}
+function _fzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _fzPts(n){return n+" pt"+(n===1?"":"s");}
+// Built with textContent throughout: nicknames, room and fighter names.
+function renderFantasy(){
+  var box=document.getElementById("fantasyBody");if(!box)return;
+  var r=_roomById(_fz.room);
+  box.innerHTML="";
+  document.getElementById("fantasyTitle").textContent="🏟️ "+(r?r.name:"Fantasy league");
+  // The draft is open for one season (fantasySeason); the table can show the
+  // one before it too, so a finished league's final standings stay readable
+  // after the draft moves on in December.
+  var open=fantasySeason(),past=_fz.season!==open;
+  if(open-1>=2026){
+    var tabs=_fzEl("div","fz-tabs");
+    [open-1,open].forEach(function(y){
+      var b=_fzEl("button","fz-tab"+(y===_fz.season?" on":""),String(y));b.type="button";
+      b.setAttribute("aria-pressed",y===_fz.season?"true":"false");
+      b.onclick=function(){if(y!==_fz.season){_fz.rows=[];_fz.at=0;fantasyLoad(_fz.room,y);}};
+      tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+  }
+  if(past)box.appendChild(_fzEl("p","fz-note","The "+_fz.season+" season's final table. The "+open+" draft is open."));
+  else box.appendChild(_fzEl("p","fz-rules","Draft up to "+FANTASY_ROSTER+" fighters for the "+_fz.season+" season. A win is "+FANTASY_WIN+
+    " points, a KO/TKO or submission win "+(FANTASY_WIN+FANTASY_FINISH)+". Points count from cards after the day you draft. A fighter can be on one roster per room, and a draft can be undone for 24 hours."));
+  if(!r){box.appendChild(_fzEl("p","fz-note","Pick a room in 👥 Rooms first."));return;}
+  if(_fz.state==="noacct"){box.appendChild(_fzEl("p","fz-note","Fantasy leagues are for email accounts, like rooms."));return;}
+  if(_fz.state==="off"){box.appendChild(_fzEl("p","fz-note","The fantasy league isn't switched on yet. Check back soon."));return;}
+  if(_fz.state==="error"){box.appendChild(_fzEl("p","fz-note","Couldn't load the draft. Pull to refresh or try again in a minute."));return;}
+  if(_fz.state==="loading"){box.appendChild(_fzEl("p","fz-note","Loading the draft…"));return;}
+  var table=fantasyStandings(_fz.rows,_fz.season,r.members);
+  var tb=_fzEl("div","fz-table");
+  table.forEach(function(u){
+    var row=_fzEl("div","fz-row"+(u.user_id===USER_ID?" me":""));
+    var hd=_fzEl("div","fz-hd");
+    hd.appendChild(_fzEl("span","fz-rank",String(u.rank)));
+    hd.appendChild(_fzEl("span","fz-name",_fzNick(u.user_id,u.nickname)));
+    hd.appendChild(_fzEl("span","fz-pts",_fzPts(u.pts)));
+    row.appendChild(hd);
+    row.appendChild(_fzEl("div","fz-roster",u.fighters.length?u.fighters.map(function(f){return f.fighter+" "+(f.dup?"(already drafted)":f.pts);}).join(" · "):"No fighters yet"));
+    tb.appendChild(row);
+  });
+  box.appendChild(tb);
+  if(past)return;
+  // My roster: what each fighter has done, and the undo while it's open.
+  var mine=_fzMine();
+  box.appendChild(_fzEl("div","fz-sec","Your roster · "+mine.length+" of "+FANTASY_ROSTER));
+  var me=table.filter(function(u){return u.user_id===USER_ID;})[0];
+  mine.forEach(function(d){
+    var s=me&&me.fighters.filter(function(f){return fantasyKey(f.fighter)===fantasyKey(d.fighter);})[0];
+    var line=_fzEl("div","fz-mine");
+    var txt=d.fighter+" · "+_fzPts(s?s.pts:0)+(s&&s.bouts.length?" ("+s.bouts.map(function(b){return (b.won?"W":"L")+" "+b.opp;}).join(", ")+")":" · counts from cards after "+d.drafted_on);
+    line.appendChild(_fzEl("span","fz-mine-n",txt));
+    if(_fzCanRelease(d)){var b=_fzEl("button","room-act room-act-quiet","Undo");b.type="button";b.onclick=function(){fantasyRelease(d.fighter);};line.appendChild(b);}
+    box.appendChild(line);
+  });
+  if(mine.length<FANTASY_ROSTER){
+    var taken=_fzTaken(),dl=document.getElementById("fantasyPool");
+    if(dl){dl.innerHTML="";fantasyPool().forEach(function(n){if(!taken[nmKey(n)]){var o=document.createElement("option");o.value=n;dl.appendChild(o);}});}
+    var form=_fzEl("div","room-form");
+    var inp=_fzEl("input","nm-input");inp.id="fantasyPick";inp.setAttribute("list","fantasyPool");inp.setAttribute("placeholder","Fighter to draft");
+    inp.setAttribute("aria-label","Fighter to draft");inp.setAttribute("autocomplete","off");inp.maxLength=60;
+    var go=_fzEl("button","nm-btn","Draft");go.type="button";go.onclick=function(){fantasyDraft(inp.value);};
+    form.appendChild(inp);form.appendChild(go);box.appendChild(form);
+  }
+}
+function openFantasy(roomId){
+  roomId=roomId||lbRoom;
+  if(!_roomById(roomId)){toast("Pick a room first");openRoomSheet();return;}
+  if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.at=0;}
+  document.getElementById("fantasyBg").classList.add("open");
+  fantasyLoad(roomId,fantasySeason());
+}
+function closeFantasy(){document.getElementById("fantasyBg").classList.remove("open");}
+// The 🏟️ button beside 👥 on Ranks shows only while a room is selected.
+function _syncFantasyBtn(){
+  var b=document.getElementById("lbFantasyBtn");if(!b)return;
+  b.hidden=!_curRoom();
+}
+// fantasy:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:
@@ -12930,6 +13147,7 @@ var _escClosers=[
   ["acctBg",function(){closeAcct();}],
   ["termsBg",function(){closeTermsSheet();}],
   ["notifBg",function(){closeNotifSheet();}],
+  ["fantasyBg",function(){closeFantasy();}],
   ["roomBg",function(){closeRoomSheet();}],
   ["inviteBg",function(){closeInvite();}],
   ["nmBg",function(){closeNameModal();}],
@@ -13378,6 +13596,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="lb-ctl-row">
       <div class="sport-bar lb-sport-bar" id="lbSportBar" role="tablist" aria-label="Sport" hidden></div>
       <button class="lb-room-btn" id="lbRoomBtn" onclick="openRoomSheet()" aria-haspopup="dialog">👥 Everyone</button>
+      <button class="lb-room-btn" id="lbFantasyBtn" onclick="openFantasy()" aria-haspopup="dialog" aria-label="Fantasy league" hidden>🏟️ Fantasy</button>
     </div>
     <div class="lb-modebar" data-bar="mode">
       <div class="lb-seg">

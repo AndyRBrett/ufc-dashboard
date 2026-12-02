@@ -53,7 +53,7 @@ await db.exec(`
   create table public.picks_backup_2026_09_24 as select * from public.picks;
 `);
 for (const m of ["0003_challenges.sql", "0004_user_prefs.sql", "0006_rooms.sql", "0008_rooms_codes_throttle.sql",
-  "0009_ai_quota.sql", "0010_picks_lock.sql", "0013_safety.sql", "0014_delete_account.sql", "0016_roast_inbox.sql", "0022_apns_devices.sql"]) await db.exec(mig(m));
+  "0009_ai_quota.sql", "0010_picks_lock.sql", "0013_safety.sql", "0014_delete_account.sql", "0016_roast_inbox.sql", "0022_apns_devices.sql", "0025_room_fantasy.sql"]) await db.exec(mig(m));
 await db.exec(mig("0014_delete_account.sql"));   // re-runnable
 
 // Two players with a bit of everything. Alice's pick on a long-past card is
@@ -72,12 +72,16 @@ for (const [u, n] of [[A, "Alice"], [B, "Bob"]]) {
   await db.query(`insert into roast_inbox (recipient_id, title, body) values ($1, 'x', 'a roast')`, [u]);
   await db.query(`insert into rooms (name, code, owner_id) values ($1, $2, $3)`, [n + "'s room", n.toUpperCase() + "CODE", u]);
 }
+// A fantasy draft for each in the other's room: Alice's lives in a room she
+// doesn't own, so only the account sweep removes it; Bob's goes with her room.
 await db.exec(`
   insert into room_members (room_id, user_id) select id, owner_id from rooms;
   insert into room_members (room_id, user_id) select id, '${A}' from rooms where owner_id = '${B}';
   insert into room_members (room_id, user_id) select id, '${B}' from rooms where owner_id = '${A}';
   insert into challenges (challenger_id, challenger_name, target_id, target_name, event_date, event_name) values
     ('${A}', 'Alice', '${B}', 'Bob', '2026-10-03', 'Card'), ('${B}', 'Bob', '${A}', 'Alice', '2026-10-03', 'Card');
+  insert into fantasy_picks (room_id, season, fighter_key, fighter, user_id)
+    select id, 2026, 'jonjones', 'Jon Jones', case when owner_id = '${A}' then '${B}' else '${A}' end from rooms;
   insert into user_blocks (blocker_id, blocked_id) values ('${A}', '33333333-3333-3333-3333-333333333333'), ('${B}', '${A}');
   insert into content_reports (reporter_id, reported_id, kind) values ('${A}', '${B}', 'roast'), ('${B}', '${A}', 'roast');
 `);
@@ -103,6 +107,7 @@ const holdings = async (u) => ({
   seats: await count(`select count(*)::int n from room_members where user_id = '${u}'`),
   challenges: await count(`select count(*)::int n from challenges where challenger_id = '${u}' or target_id = '${u}'`),
   blocks: await count(`select count(*)::int n from user_blocks where blocker_id = '${u}' or blocked_id = '${u}'`),
+  fantasy: await count(`select count(*)::int n from fantasy_picks where user_id = '${u}'`),
 });
 
 check("the anon key can't call it", await refused(as("anon", "", `select public.delete_my_account()`)));
@@ -113,8 +118,8 @@ const res = (await as("authenticated", A, `select public.delete_my_account() r`)
 const after = await holdings(A);
 check("it reports what it removed", res && res.picks === 1 && res.login === 1 && res.challenges === 2);
 for (const [k, v] of Object.entries(after)) check(`Alice's ${k}: all gone`, v === 0);
-check("Bob's challenges with Alice go too (they name a deleted account); nothing else of his moves",
-  JSON.stringify(await holdings(B)) === JSON.stringify({ ...before, challenges: 0, seats: 1, blocks: 0 }));
+check("Bob's challenges with Alice go too (they name a deleted account), and his draft in her room; nothing else of his moves",
+  JSON.stringify(await holdings(B)) === JSON.stringify({ ...before, challenges: 0, seats: 1, blocks: 0, fantasy: 0 }));
 check("...his own room survives, minus Alice's seat", await count(`select count(*)::int n from room_members r join rooms o on o.id = r.room_id where o.owner_id = '${B}'`) === 1);
 check("reports stay (a moderation record), both filed by and about her", await count(`select count(*)::int n from content_reports`) === 2);
 check("the RPC takes no arguments: there is no way to aim it at someone else",

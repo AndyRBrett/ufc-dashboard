@@ -28,6 +28,7 @@
 #   check:verdict   — FightBot's call on a tape/report states no number it wasn't given; the tape poster draws and shares
 #   check:parity    — board, belt, recaps and Wrapped are byte-identical to the pre-migration golden
 #   check:rooms     — a room's board is the main board filtered; only email accounts join; invites work
+#   check:fantasy   — a room's fantasy draft holds in the database, scores from scoring.js, and fails closed until 0025
 #   check:promotion — every UFC picks query is scoped to promotion=eq.ufc (other sports never reach the UFC board)
 #   check:sports    — the sport switcher: hidden with nothing to pick, PFL picks tagged pfl, its own board and locks
 #   check:bundle    — send-reminders' bundled Lab code matches lab/, scoring.js and index.html
@@ -204,6 +205,9 @@ jobs:
       - name: Watch Party rooms
         if: inputs.scope != 'data'
         run: npm run check:rooms
+      - name: Room fantasy league
+        if: inputs.scope != 'data'
+        run: npm run check:fantasy
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion

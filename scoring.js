@@ -26,7 +26,7 @@
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-11-15-1";
+var SCORING_VERSION="2026-12-02-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -637,3 +637,99 @@ function computeBeltLineage(rows,scope){
   return {holderBase:holder?holder.base:null,holderName:holder?holder.name:null,
           defenses:holder?cur.defenses:0,reigns:reigns};
 }
+
+// fantasy:start
+// Fantasy league (supabase/migrations/0025_room_fantasy.sql): each member of a
+// room drafts up to FANTASY_ROSTER fighters for a season (a calendar year), and
+// a roster scores from the results the app already has, EVENTS and
+// RESULTS_ARCHIVE, the same two sources the board reads. A win is FANTASY_WIN,
+// a KO/TKO or submission win FANTASY_FINISH more, anything else 0. Only cards
+// dated in the season AND after the day the fighter was drafted count, so a
+// result that is already in can't be drafted. The database stores the draft
+// only; every point comes from here, so the sheet, the tests and anything else
+// that shows a fantasy score can't disagree.
+var FANTASY_ROSTER=5,FANTASY_WIN=3,FANTASY_FINISH=2;
+// The draft's fighter key: what 0025's fantasy_key() computes (lower case,
+// accents folded, letters and digits only). check:fantasy holds them equal.
+function fantasyKey(n){
+  var s=String(n==null?"":n).trim().toLowerCase();
+  if(s.normalize)s=s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+  return s.replace(/ı/g,"i").replace(/ł/g,"l").replace(/ø/g,"o").replace(/[^a-z0-9]+/g,"");
+}
+function fantasyFinish(method){return /\b(?:ko|tko)\b|submission|sumbission/i.test(String(method||""));}
+// Every decided UFC bout, one card per date: a date still in EVENTS reads from
+// EVENTS (it has the newest results), an older one from RESULTS_ARCHIVE.
+function _fantasyCards(){
+  var out={},live={};
+  (typeof EVENTS!=="undefined"&&EVENTS||[]).forEach(function(ev){
+    if(!ev||!ev.date||!ev.fights)return;
+    live[ev.date]=true;
+    out[ev.date]=ev.fights.map(function(f){return {a:f.f1&&f.f1.n,b:f.f2&&f.f2.n,winner:f.winner||"",method:f.method||""};});
+  });
+  var arc=typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE||{};
+  Object.keys(arc).forEach(function(d){
+    if(live[d]||!arc[d]||!arc[d].fights)return;
+    out[d]=arc[d].fights.map(function(f){return {a:f.f1,b:f.f2,winner:f.winner||"",method:f.method||""};});
+  });
+  return out;
+}
+// One fighter's season: every decided bout on a card dated after draftedOn
+// (YYYY-MM-DD, Eastern) inside the season's year.
+function fantasyFighterScore(name,season,draftedOn,cards){
+  cards=cards||_fantasyCards();
+  var y=String(season),bouts=[],pts=0,wins=0,finishes=0;
+  Object.keys(cards).sort().forEach(function(d){
+    if(d.slice(0,4)!==y||!(d>String(draftedOn||"")))return;
+    cards[d].forEach(function(f){
+      var mine=nmEq(f.a,name)?f.a:nmEq(f.b,name)?f.b:null;
+      if(!mine||!f.winner)return;
+      var won=nmEq(f.winner,name),fin=won&&fantasyFinish(f.method);
+      var p=won?FANTASY_WIN+(fin?FANTASY_FINISH:0):0;
+      if(won)wins++;
+      if(fin)finishes++;
+      pts+=p;
+      bouts.push({date:d,opp:mine===f.a?f.b:f.a,won:won,method:f.method,pts:p});
+    });
+  });
+  return {fighter:name,pts:pts,wins:wins,finishes:finishes,bouts:bouts};
+}
+// A room's league table for one season, from its draft rows
+// ({user_id, nickname, fighter, season, drafted_on, created_at}). members
+// (user ids) adds anyone who hasn't drafted yet at 0, so the table shows the
+// whole room. Sorted by points, then wins, then name; rank is shared on a tie.
+// A fighter is one identity under every spelling FIGHTER_ALIASES knows (nmKey):
+// the database keys a draft by its spelling, so two spellings of one fighter
+// could both be on the table. Only the first drafted scores; a later one is
+// listed with dup:true and 0 points, so a single win is never counted twice.
+function fantasyStandings(rows,season,members){
+  var cards=_fantasyCards(),by=Object.create(null),order=[];
+  var seat=function(uid){
+    if(!by[uid]){by[uid]={user_id:uid,nickname:"",pts:0,wins:0,finishes:0,fighters:[]};order.push(uid);}
+    return by[uid];
+  };
+  (members||[]).forEach(seat);
+  var seen=Object.create(null),when=function(r){return String(r.created_at||r.drafted_on||"");};
+  (rows||[]).filter(function(r){return r&&Number(r.season)===Number(season)&&r.user_id&&r.fighter;})
+    .map(function(r,i){return {r:r,i:i};})
+    .sort(function(a,b){var x=when(a.r),y=when(b.r);return x<y?-1:x>y?1:a.i-b.i;})
+    .forEach(function(o){
+    var r=o.r,u=seat(r.user_id),id=nmKey(r.fighter),dup=!!seen[id];
+    seen[id]=true;
+    var s=dup?{fighter:r.fighter,pts:0,wins:0,finishes:0,bouts:[],dup:true}:fantasyFighterScore(r.fighter,season,r.drafted_on,cards);
+    if(r.nickname&&!u.nickname)u.nickname=r.nickname;
+    s.drafted_on=r.drafted_on||null;
+    u.fighters.push(s);
+    u.pts+=s.pts;u.wins+=s.wins;u.finishes+=s.finishes;
+  });
+  var list=order.map(function(k){
+    var u=by[k];
+    u.fighters.sort(function(a,b){return b.pts-a.pts||(a.fighter<b.fighter?-1:a.fighter>b.fighter?1:0);});
+    return u;
+  });
+  list.sort(function(a,b){
+    return b.pts-a.pts||b.wins-a.wins||(a.nickname||"").localeCompare(b.nickname||"")||(a.user_id<b.user_id?-1:1);
+  });
+  list.forEach(function(u,i){u.rank=i&&list[i-1].pts===u.pts&&list[i-1].wins===u.wins?list[i-1].rank:i+1;});
+  return list;
+}
+// fantasy:end
