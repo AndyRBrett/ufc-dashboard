@@ -1912,9 +1912,13 @@ function fantasyFighterScore(name,season,draftedOn,cards){
   return {fighter:name,pts:pts,wins:wins,finishes:finishes,bouts:bouts};
 }
 // A room's league table for one season, from its draft rows
-// ({user_id, nickname, fighter, season, drafted_on}). members (user ids) adds
-// anyone who hasn't drafted yet at 0, so the table shows the whole room.
-// Sorted by points, then wins, then name; rank is shared on a tie.
+// ({user_id, nickname, fighter, season, drafted_on, created_at}). members
+// (user ids) adds anyone who hasn't drafted yet at 0, so the table shows the
+// whole room. Sorted by points, then wins, then name; rank is shared on a tie.
+// A fighter is one identity under every spelling FIGHTER_ALIASES knows (nmKey):
+// the database keys a draft by its spelling, so two spellings of one fighter
+// could both be on the table. Only the first drafted scores; a later one is
+// listed with dup:true and 0 points, so a single win is never counted twice.
 function fantasyStandings(rows,season,members){
   var cards=_fantasyCards(),by=Object.create(null),order=[];
   var seat=function(uid){
@@ -1922,9 +1926,14 @@ function fantasyStandings(rows,season,members){
     return by[uid];
   };
   (members||[]).forEach(seat);
-  (rows||[]).forEach(function(r){
-    if(!r||Number(r.season)!==Number(season)||!r.user_id||!r.fighter)return;
-    var u=seat(r.user_id),s=fantasyFighterScore(r.fighter,season,r.drafted_on,cards);
+  var seen=Object.create(null),when=function(r){return String(r.created_at||r.drafted_on||"");};
+  (rows||[]).filter(function(r){return r&&Number(r.season)===Number(season)&&r.user_id&&r.fighter;})
+    .map(function(r,i){return {r:r,i:i};})
+    .sort(function(a,b){var x=when(a.r),y=when(b.r);return x<y?-1:x>y?1:a.i-b.i;})
+    .forEach(function(o){
+    var r=o.r,u=seat(r.user_id),id=nmKey(r.fighter),dup=!!seen[id];
+    seen[id]=true;
+    var s=dup?{fighter:r.fighter,pts:0,wins:0,finishes:0,bouts:[],dup:true}:fantasyFighterScore(r.fighter,season,r.drafted_on,cards);
     if(r.nickname&&!u.nickname)u.nickname=r.nickname;
     s.drafted_on=r.drafted_on||null;
     u.fighters.push(s);

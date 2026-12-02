@@ -1312,7 +1312,11 @@ cards after the day the fighter was drafted. The draft is
 `fantasy_release` (security definer: email accounts, members, roster cap and
 the duplicate check under an advisory lock, `drafted_on` set by the database,
 Undo only within 24 hours). `fantasy_key` in SQL and `fantasyKey` in JS must
-fold names the same way; `check:fantasy` holds them equal. The sheet
+fold names the same way; `check:fantasy` holds them equal. The database keys a draft by spelling, so the app reads a fighter by
+identity (`nmKey`, FIGHTER_ALIASES): the pool lists the current spelling once,
+an old spelling of a drafted fighter is taken, and `fantasyStandings` scores
+only the first draft of one fighter (a later one shows at 0). The sheet keeps
+last season's final table one tap away after the draft rolls over. The sheet
 (`// fantasy:start` in index.html) reads "not switched on yet" until 0025 is
 applied, and renders names with `textContent`. 0025 is applied by hand; the
 table is in 0014's delete list and `privacy.html`.

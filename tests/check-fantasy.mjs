@@ -131,8 +131,8 @@ check("the RPCs aren't callable with the anon key", /permission denied/.test(awa
 
 // --- 2. scoring ---------------------------------------------------------------------
 console.log("scoring.js fantasyStandings");
-function scoringCtx(EVENTS, RESULTS_ARCHIVE) {
-  const ctx = vm.createContext({ EVENTS, RESULTS_ARCHIVE, DAY_MS: 86400000 });
+function scoringCtx(EVENTS, RESULTS_ARCHIVE, FIGHTER_ALIASES) {
+  const ctx = vm.createContext({ EVENTS, RESULTS_ARCHIVE, FIGHTER_ALIASES, DAY_MS: 86400000 });
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
   return ctx;
 }
@@ -171,6 +171,17 @@ const ARCHIVE = {
   check("the table is sorted by points, with rank", t[0].user_id === "u1" && t[0].rank === 1 && t[1].user_id === "u2" && t[1].rank === 2 && u4.rank === 3);
   const tied = s.fantasyStandings([{ user_id: "a", fighter: "Ciryl Gane", season: 2027, drafted_on: "2027-02-10" }, { user_id: "b", fighter: "Jiri Prochazka", season: 2027, drafted_on: "2027-03-10" }], 2027, ["c"]);
   check("a tie shares a rank", tied[0].pts === 3 && tied[1].pts === 0 && tied[2].pts === 0 && tied[1].rank === 2 && tied[2].rank === 2);
+  {
+    const sa = scoringCtx([{ date: "2027-04-04", fights: [bout("Nicolle Caliari", "Someone Else", "Nicolle Caliari", "Submission")] }], {}, { "Nicole Caliari": "Nicolle Caliari" });
+    const t2 = sa.fantasyStandings([
+      { user_id: "a", fighter: "Nicolle Caliari", season: 2027, drafted_on: "2027-01-02", created_at: "2027-01-02T10:00:00Z" },
+      { user_id: "a", fighter: "Nicole Caliari", season: 2027, drafted_on: "2027-01-03", created_at: "2027-01-03T10:00:00Z" },
+      { user_id: "b", fighter: "nicole  caliari", season: 2027, drafted_on: "2027-01-04", created_at: "2027-01-04T10:00:00Z" },
+    ], 2027, []);
+    const a = t2.find((u) => u.user_id === "a"), b2 = t2.find((u) => u.user_id === "b");
+    check("two spellings of one fighter (FIGHTER_ALIASES) score once: the first drafted, a later one is listed at 0",
+      a.pts === 5 && a.fighters.filter((f) => f.dup).length === 1 && b2.pts === 0 && b2.fighters[0].dup === true);
+  }
   check("the draft day itself doesn't count, the next card does",
     s.fantasyFighterScore("Ciryl Gane", 2027, "2027-03-07").pts === 0 && s.fantasyFighterScore("Ciryl Gane", 2027, "2027-03-06").pts === 3);
   check("a finish is a KO/TKO or a submission, not a DQ or a decision",
@@ -199,7 +210,7 @@ function makeCtx(opts = {}) {
   const ctx = vm.createContext({
     console: { log() {}, warn() {}, error: console.error },
     String, Object, Array, JSON, Math, Date, Number, Promise, RegExp, Error, encodeURIComponent, setTimeout,
-    DAY_MS: 86400000, EVENTS: opts.EVENTS || [], RESULTS_ARCHIVE: {}, FIGHTER_STATS: opts.FIGHTER_STATS || {},
+    DAY_MS: 86400000, EVENTS: opts.EVENTS || [], RESULTS_ARCHIVE: {}, FIGHTER_STATS: opts.FIGHTER_STATS || {}, FIGHTER_ALIASES: opts.FIGHTER_ALIASES || {},
     USER_ID: "u-me", userName: "🥊 Me", _lbRows: opts.lbRows || null, _commRows: null, lbRoom: "r1",
     SUPABASE_URL: "https://sb.test", SUPABASE_ANON: "anon", _authReady: Promise.resolve(),
     _authBearer: () => "Bearer t", _sessEmail: () => (opts.noEmail ? null : "me@x.test"),
@@ -295,6 +306,36 @@ const draftRow = (uid, fighter, hoursAgo = 1, nick = "🦂 JP") => ({ user_id: u
   check("with no UFC card left this year, the season is next year", s1 === etYear + 1 && s2 === etYear + 1);
   const s3 = makeCtx({ EVENTS: [{ date: `${etYear}-12-31`, fights: [bout("A B", "C D")] }] }).fantasySeason();
   check("with a card left this year, the season is this year", s3 === etYear || new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) > `${etYear}-12-31`);
+}
+{
+  // One fighter, two spellings: the pool offers the current one, and the old
+  // spelling of a drafted fighter reads as taken.
+  const rows = [draftRow("u-jp", "Nicolle Caliari", 2)];
+  const ctx = makeCtx({ EVENTS: UPCOMING, FIGHTER_STATS: { "Nicole Caliari": {}, "Nicolle Caliari": {}, "Amanda Lemos": {} },
+    FIGHTER_ALIASES: { "Nicole Caliari": "Nicolle Caliari" }, replies: { "/rest/v1/fantasy_picks GET": { status: 200, json: rows } } });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  const pool = ctx.fantasyPool();
+  check("the pool lists one fighter once, under the current spelling", pool.includes("Nicolle Caliari") && !pool.includes("Nicole Caliari"));
+  await ctx.fantasyDraft("Nicole Caliari");
+  check("the old spelling of a drafted fighter is already on a roster", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /already on a roster/.test(ctx.__toasts.at(-1)));
+  check("…and the datalist leaves it out", !ctx.__els.fantasyPool.children.some((o) => /Caliari/.test(o.value)));
+}
+{
+  // Last season's final table stays one tap away once the draft moves on.
+  const etYear = Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }).slice(0, 4));
+  const urls = [];
+  const ctx = makeCtx({ EVENTS: [{ date: "2000-01-01", fights: [bout("A B", "C D", "A B", "KO/TKO")] }],
+    replies: { "/rest/v1/fantasy_picks GET": ({ url }) => { urls.push(url); return { status: 200, json: [] }; } } });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  const open = ctx.fantasySeason(), tabs = [];
+  const walk = (n) => { if (n.className && /fz-tab\b/.test(n.className)) tabs.push(n); (n.children || []).forEach(walk); };
+  walk(ctx.__els.fantasyBody);
+  check("the sheet offers the open season and the one before it", open === etYear + 1 && tabs.map((b) => b.textContent).join() === `${open - 1},${open}`);
+  tabs[0].onclick(); await settle();
+  check("tapping last season reads its draft", new RegExp("season=eq\\." + (open - 1)).test(urls.at(-1)) && ctx._fz.season === open - 1);
+  check("…shows its final table with no draft box", texts(ctx.__els.fantasyBody).some((t) => /final table/.test(t)) && !find(ctx.__els.fantasyBody, (n) => n.id === "fantasyPick"));
+  await ctx.fantasyDraft("A B");
+  check("…and drafts nothing into a closed season", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /closed/.test(ctx.__toasts.at(-1)));
 }
 check("Escape closes the fantasy sheet before the room sheet and Ranks",
   html.indexOf('["fantasyBg"') > 0 && html.indexOf('["fantasyBg"') < html.indexOf('["roomBg"') && html.indexOf('["fantasyBg"') < html.indexOf('["lbPanel"'));
