@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T07:51:04Z",
+  "generated_at": "2026-12-02T08:56:00Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24801,12 +24801,17 @@
           "f1": "Anvarbek Daniyalbekov",
           "f2": "Robert Bryczek",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
               "f1_odds": -235,
               "f2_odds": 189
+            },
+            {
+              "at": "2026-12-02T08:56:00Z",
+              "f1_odds": -237,
+              "f2_odds": 190
             }
           ],
           "open": {
@@ -30086,7 +30091,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Anvarbek Daniyalbekov",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 189,
         "close": null,
         "clv": null
@@ -32425,7 +32430,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
         "opponent": "Robert Bryczek",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -235,
         "close": null,
         "clv": null
