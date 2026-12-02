@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-02T22:41:21Z",
+  "generated_at": "2026-12-02T23:46:14Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 6
+    "warn": 5
   },
   "findings": [
     {
@@ -47,15 +47,6 @@
       "event": "UFC Fight Night: Adesanya vs. Magomedov",
       "date": "2026-12-05",
       "days_out": 3
-    },
-    {
-      "severity": "WARN",
-      "check": "time-unconfirmed",
-      "message": "UFC 335: Oliveira vs. Lopes (10d out): UFC.com reading has no prelims time, so it is unchecked",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 10,
-      "segment": "prelim"
     }
   ]
 }
