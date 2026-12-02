@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T20:36:05Z",
+  "generated_at": "2026-12-02T21:36:27Z",
   "summary": {
     "events": 10,
     "block": 0,
@@ -17,7 +17,7 @@
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC 335: Oliveira vs. Lopes (10d out): 3 of 7 bouts have no odds",
+      "message": "UFC 335: Oliveira vs. Lopes (10d out): 1 of 7 bouts have no odds",
       "event": "UFC 335: Oliveira vs. Lopes",
       "date": "2026-12-12",
       "days_out": 10
