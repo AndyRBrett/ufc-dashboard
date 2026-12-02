@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T01:01:59Z",
+  "generated_at": "2026-12-02T02:06:22Z",
   "events_tracked": 10,
   "stale_events": 1,
   "parse_failure_events": 0,
@@ -89,7 +89,7 @@
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "status": "ok",
-      "last_changed_at": "2026-12-01T19:42:03Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 14,
@@ -99,7 +99,7 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-01T19:42:03Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 7,
@@ -109,7 +109,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-02T01:01:59Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -119,7 +119,7 @@
     {
       "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
       "status": "ok",
-      "last_changed_at": "2026-12-01T19:42:03Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 11,
@@ -129,11 +129,11 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-12-01T19:42:03Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
-      "line_movement": -1,
+      "line_movement": 0,
       "odds_market_priced": true
     },
     {
@@ -149,7 +149,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-02T01:01:59Z",
+      "last_changed_at": "2026-12-02T02:06:22Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,
@@ -162,17 +162,17 @@
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "f1": "Uran Satybaldiev",
       "f2": "Ivan Gnizditskiy",
-      "f1_movement": -32,
-      "f2_movement": 225,
-      "magnitude": 225,
+      "f1_movement": -30,
+      "f2_movement": 224,
+      "magnitude": 224,
       "main_event": false,
       "tier": "prelim",
       "threshold": 120,
       "low_confidence": false,
       "wc": "Light Heavyweight",
-      "f1_prob_shift": 6.0,
-      "f2_prob_shift": -5.8,
-      "priority": 315.0
+      "f1_prob_shift": 5.6,
+      "f2_prob_shift": -5.6,
+      "priority": 313.6
     },
     {
       "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
@@ -290,17 +290,17 @@
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "f1": "Levan Chokheli",
       "f2": "Islam Dulatov",
-      "f1_movement": -71,
-      "f2_movement": 98,
-      "magnitude": 98,
+      "f1_movement": -73,
+      "f2_movement": 101,
+      "magnitude": 101,
       "main_event": false,
       "tier": "main-card",
       "threshold": 55,
       "low_confidence": false,
       "wc": "Welterweight",
-      "f1_prob_shift": 9.6,
-      "f2_prob_shift": -9.7,
-      "priority": 137.2
+      "f1_prob_shift": 9.9,
+      "f2_prob_shift": -10.1,
+      "priority": 141.4
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
@@ -322,17 +322,17 @@
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
       "f1": "Mairon Santos",
       "f2": "Akbar Abdullaev",
-      "f1_movement": 49,
-      "f2_movement": -73,
-      "magnitude": 73,
+      "f1_movement": 64,
+      "f2_movement": -95,
+      "magnitude": 95,
       "main_event": false,
       "tier": "main-card",
       "threshold": 55,
       "low_confidence": false,
       "wc": "Lightweight",
-      "f1_prob_shift": -4.8,
-      "f2_prob_shift": 5.1,
-      "priority": 102.2
+      "f1_prob_shift": -6.0,
+      "f2_prob_shift": 6.3,
+      "priority": 133.0
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
