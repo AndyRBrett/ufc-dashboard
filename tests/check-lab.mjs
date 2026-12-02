@@ -607,6 +607,12 @@ else {
         const ap = await ctxT.newPage(); await ap.goto(base + "/index.html", { waitUntil: "load" }); await ap.waitForTimeout(300);
         const lp = await ctxT.newPage(); await lp.goto(base + "/lab.html", { waitUntil: "load" });
         await lp.waitForFunction(() => !/Loading the lab/.test(document.getElementById("main").textContent), null, { timeout: 15000 });
+        // The theme comes from a fire-and-forget fetch of index.html that the
+        // Lab never waits on, so it can land after the Lab has loaded (seen on
+        // busy CI runners: the Lab still showed Octagon's defaults and failed
+        // the deploy). Wait for it rather than read whatever is up so far; if
+        // it never lands, the comparison below still fails and says why.
+        await lp.waitForFunction(() => (document.getElementById("appTheme").textContent || "").length > 0, null, { timeout: 15000 }).catch(() => {});
         const A = await read(ap), B = await read(lp);
         const metaA = await ap.evaluate(() => document.querySelector('meta[name="theme-color"]').getAttribute("content"));
         const metaB = await lp.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content));
