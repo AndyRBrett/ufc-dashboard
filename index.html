@@ -1197,6 +1197,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-stand-pts{color:var(--gold);font-weight:700}
 .fnl-stand-delta{font-size:10px}
 .fnl-stand-delta.up{color:#3ad07a}.fnl-stand-delta.down{color:#e8505b}
+.fnl-ticker{flex-shrink:0;max-height:96px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid rgba(255,255,255,.07);padding:6px 12px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.35;color:var(--muted2)}.fnl-ticker[hidden]{display:none}
+.fnl-tk-row.res{color:var(--text)}.fnl-tk-main{font-weight:600}.fnl-tk-sub{color:var(--muted2)}
 .fnl-react{flex-shrink:0;display:flex;justify-content:space-around;gap:4px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.4)}
 .fnl-react button{flex:1;max-width:64px;height:56px;font-size:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
@@ -1945,6 +1947,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-tape" id="fnl-tape"></div>
     </div>
     <div class="fnl-stand" id="fnl-stand"></div>
+    <div class="fnl-ticker" id="fnl-ticker" aria-live="polite" aria-label="What just happened" hidden></div>
     <div class="fnl-react">
       <button onclick="fnReact('🔥')">🔥</button>
       <button onclick="fnReact('😱')">😱</button>
@@ -6724,6 +6727,7 @@ function updateFNLive(){
   if(jump)jump.classList.toggle("show",!fnAutoFollow&&liveIdx>=0&&liveIdx!==fnIdx);
   fnRenderStandings();
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
+  if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -6786,6 +6790,7 @@ function spawnReactionFloat(emoji,by){
 }
 function fnReact(emoji){
   spawnReactionFloat(emoji,userName);          // self:false on the channel — render our own locally
+  if(typeof tkOnReaction==="function"){tkOnReaction({e:emoji,by:userName,uid:USER_ID});tkRender();}
   _rtBroadcastReaction(emoji);
   if(navigator.vibrate)try{navigator.vibrate(20);}catch(e){}
 }
@@ -7881,6 +7886,8 @@ var WHATS_NEW=[
    desc:"Every room now has a fantasy league. Draft up to 5 fighters for the season: a win is 3 points, a KO/TKO or submission win 5. Pick a room on Ranks and tap 🏟️ Fantasy, or tap 🏟️ Fantasy league in 👥 Rooms."}
   ,{id:"2026-12-02-live-scoring",emoji:"📝",title:"Score each round on fight night",
    desc:"In the live view on fight night, tap who won each round (twice for a 10-8). When the result is in, see your card against the judges, and with a room selected on Ranks, against your room's cards."}
+  ,{id:"2026-12-02-watch-party-ticker",emoji:"📣",title:"Watch-party ticker",
+   desc:"The live view on fight night now has a running feed above the reactions: each fight's result as it ends, who called it and who missed, and everyone's reactions. With a room selected on Ranks it shows just your room."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11450,6 +11457,90 @@ function roomRecapEl(date){
   return sec;
 }
 // room-recap:end
+// fn-ticker:start
+// Watch-party ticker: a running feed in the live view of what just happened
+// on the card, newest first. Each fight that ends adds its result and who
+// called it (with a room selected on Ranks, that room's members only, else
+// the whole group); each reaction (🔥 😱 👏 💀 🤣) adds a line, a burst from
+// one person folding into ×N. Nothing new is stored or sent: it reads the
+// picks the live view already has and the reactions already on the channel.
+// Text only. Opening the view mid-card starts the feed from there, rather
+// than replaying every fight already over.
+var TK_MAX=12,TK_EMOJI=["🔥","😱","👏","💀","🤣"];
+var _tk={date:"",seen:null,items:[]};
+function _tkReset(date){_tk={date:date,seen:null,items:[]};}
+function _tkRoomKeep(){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!r.members)return null;
+  var m=Object.create(null);r.members.forEach(function(u){m[u]=true;});
+  return function(uid){return !!(uid&&m[uid]);};
+}
+function _tkAdd(it){
+  _tk.items.unshift(it);
+  if(_tk.items.length>TK_MAX)_tk.items.length=TK_MAX;
+}
+// New results since the last look: one line per fight that just ended.
+function tkSync(ev,fights){
+  if(!ev||!fights)return;
+  if(_tk.date!==ev.date)_tkReset(ev.date);
+  var first=!_tk.seen;
+  if(first)_tk.seen=Object.create(null);
+  fights.forEach(function(f){
+    if(!boutDecided(f))return;
+    var k=pk(ev,f);
+    if(_tk.seen[k])return;
+    _tk.seen[k]=true;
+    if(!first)_tkAdd({kind:"result",key:k,f:f,t:Date.now()});
+  });
+}
+function tkOnReaction(p,now){
+  if(!p||TK_EMOJI.indexOf(p.e)<0)return;
+  var keep=_tkRoomKeep();
+  if(keep&&!keep(p.uid))return;
+  now=now||Date.now();
+  var top=_tk.items[0];
+  if(top&&top.kind==="react"&&top.e===p.e&&top.uid===p.uid&&now-top.t<20000){top.n++;top.t=now;return;}
+  _tkAdd({kind:"react",e:p.e,uid:p.uid||"",by:String(p.by||""),n:1,t:now});
+}
+function _tkNames(list){
+  var n=list.map(function(u){return _fnNameShort(u.nickname)||"Someone";});
+  return n.length>4?n.slice(0,4).join(", ")+" and "+(n.length-4)+" more":n.join(", ");
+}
+// The line for a finished fight, worked out when shown so it uses the picks
+// as they stand now (they finish loading after the result lands).
+function tkResultText(it){
+  var f=it.f,lines=[];
+  if(f.winner){
+    var loser=f.winner===f.f1.n?f.f2.n:f.f1.n;
+    lines.push("🏁 "+_fnNameShort(f.winner)+" def. "+_fnNameShort(loser)+(f.method?" · "+f.method:"")+(f.round?" · R"+f.round:""));
+  }else lines.push("🏁 "+_fnNameShort(f.f1.n)+" vs "+_fnNameShort(f.f2.n)+": "+(typeof _noWinnerLbl==="function"?_noWinnerLbl(f):"no winner"));
+  if(!f.winner)return lines;
+  var b=_fnPicksByFight[it.key]||{f1:[],f2:[]},keep=_tkRoomKeep();
+  var side=f.winner===f.f1.n?"f1":"f2",other=side==="f1"?"f2":"f1";
+  var inR=function(u){return !keep||keep(u.user_id);};
+  var hit=(b[side]||[]).filter(inR),miss=(b[other]||[]).filter(inR);
+  if(hit.length)lines.push("✅ Called it: "+_tkNames(hit));
+  if(miss.length)lines.push("❌ Missed: "+_tkNames(miss));
+  if(!hit.length&&miss.length)lines.push("Nobody"+(keep?" in your room":"")+" had "+_fnNameShort(f.winner)+".");
+  return lines;
+}
+function tkRender(){
+  var el=document.getElementById("fnl-ticker");
+  if(!el)return;
+  el.textContent="";
+  el.hidden=!_tk.items.length;
+  _tk.items.forEach(function(it){
+    var row=document.createElement("div");
+    row.className="fnl-tk-row"+(it.kind==="result"?" res":"");
+    if(it.kind==="result"){
+      tkResultText(it).forEach(function(t,i){var d=document.createElement("div");d.className=i?"fnl-tk-sub":"fnl-tk-main";d.textContent=t;row.appendChild(d);});
+    }else{
+      row.textContent=it.e+" "+(_fnNameShort(it.by)||"Someone")+(it.n>1?" ×"+it.n:"");
+    }
+    el.appendChild(row);
+  });
+}
+// fn-ticker:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:
@@ -13557,6 +13648,7 @@ document.addEventListener("DOMContentLoaded",function(){
     else if(fnLive&&fnModeOpen())loadLeaderboard(true);  // keep live fans/standings fresh on pick changes
   });
   _fnOnReaction(function(p){if(p&&fnLive&&fnModeOpen())spawnReactionFloat(p.e,p.by);});
+  _fnOnReaction(function(p){if(p&&fnLive&&fnModeOpen()&&typeof tkOnReaction==="function"){tkOnReaction(p);tkRender();}});
   try{if(localStorage.getItem("ufc_push")==="1")_setBellActive(true);}catch(e){}
   // Re-validate the push subscription on every load so an enabled bell can't
   // silently become a dead subscription (rotated endpoint / pruned row) that
