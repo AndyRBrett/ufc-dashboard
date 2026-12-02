@@ -321,6 +321,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .tape-acts .bot-call{margin-top:0}
 .rc-story{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--text);margin:0 0 6px}
 .rc-story-em{flex:0 0 auto}
+.rr-note:empty{display:none}.rr-note{margin-top:6px}
 .rc-sec{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
 .rc-stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);padding:5px 0;border-bottom:1px solid var(--border)}
 .rc-stat span:last-child{font-weight:600;text-align:right}
@@ -9725,6 +9726,8 @@ function renderCardRecap(rc){
     st.appendChild(r);
   });
   body.appendChild(st);
+  var rr=typeof roomRecapEl==="function"?roomRecapEl(rc.date):null;
+  if(rr)body.appendChild(rr);
   _rcPrepPoster();
   var ov=document.getElementById("recap-overlay");
   ov.setAttribute("data-date",rc.date);
@@ -11390,6 +11393,62 @@ function fnRenderScore(f){
   el.appendChild(box);
 }
 // round-score:end
+// room-recap:start
+// A room's recap of a finished card, written once by the room-recap edge
+// function (paid, switched off until Andy turns it on) and stored in
+// room_recaps (0027), so every member reads the same copy. Shown in the Card
+// Recap when a room is selected on Ranks. Hidden when the table isn't there
+// yet; "not switched on yet" when the function is off. Text only.
+var ROOM_RECAP_URL=SUPABASE_URL+"/functions/v1/room-recap";
+function _rrMsg(status,err){
+  if(err==="recaps-off")return "Room recaps aren't switched on yet.";
+  if(err==="daily-cap")return "You've used today's room recaps. Try again tomorrow.";
+  if(err==="busy")return "Room recaps are busy today. Try again tomorrow.";
+  if(err==="no-recap-yet")return "The recap comes once the card is over and someone in the room picked it.";
+  if(err==="not-a-member")return "You're not in this room any more.";
+  if(status===401)return "Sign in with your email to get the room's recap.";
+  return "Couldn't write the recap. Try again later.";
+}
+function _rrShow(box,text){
+  box.textContent="";
+  var p=document.createElement("div");p.className="rc-story rr-text";p.textContent=text;box.appendChild(p);
+}
+function roomRecapEl(date){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!date||typeof _sessEmail!=="function"||!_sessEmail())return null;
+  var sec=document.createElement("div");sec.className="rr-sec";sec.hidden=true;
+  var h=document.createElement("div");h.className="rc-sec";h.textContent="📝 "+(r.name||"Your room")+"'s recap";sec.appendChild(h);
+  var box=document.createElement("div");sec.appendChild(box);
+  var btn=document.createElement("button");btn.type="button";btn.className="bot-call-btn rr-btn";btn.textContent="📝 Write the room's recap";
+  var note=document.createElement("div");note.className="rc-sub rr-note";
+  btn.onclick=function(){
+    btn.disabled=true;btn.textContent="Writing…";note.textContent="";
+    _aiConsentGate().then(function(){
+      return Promise.resolve(_authReady).catch(function(){}).then(function(){return _ensureFreshToken();}).catch(function(){}).then(function(){
+        return fetch(ROOM_RECAP_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":_authBearer()},body:JSON.stringify({room:r.id,date:date})});
+      });
+    }).then(function(res){
+      return res.json().catch(function(){return {};}).then(function(j){
+        if(res.ok&&j&&typeof j.text==="string"&&j.text){btn.remove();note.remove();_rrShow(box,j.text);return;}
+        btn.disabled=false;btn.textContent="📝 Write the room's recap";note.textContent=_rrMsg(res.status,j&&j.error);
+        if(j&&j.error==="recaps-off")btn.remove();
+      });
+    }).catch(function(e){
+      btn.disabled=false;btn.textContent="📝 Write the room's recap";
+      if(!(e&&e.name==="AiConsentError"))note.textContent=_rrMsg(0,"");
+    });
+  };
+  // The stored copy, if the room already has one. No table (0027 not applied)
+  // or no access: the section stays hidden.
+  _roomApi("/rest/v1/room_recaps?select=body&room_id=eq."+encodeURIComponent(r.id)+"&event_date=eq."+encodeURIComponent(date)).then(function(rows){
+    if(_curRoom()!==r)return;
+    if(rows&&rows[0]&&rows[0].body)_rrShow(box,rows[0].body);
+    else{box.appendChild(btn);box.appendChild(note);}
+    sec.hidden=false;
+  }).catch(function(){});
+  return sec;
+}
+// room-recap:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:

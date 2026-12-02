@@ -68,6 +68,7 @@ other.
 | `npm run check:rooms` | a room's board scoring differently from the main board, an anonymous device joining a room, or an invite link re-joining / re-prompting |
 | `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the database's fighter key drifting from `fantasyKey`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
 | `npm run check:rounds` | a fight-night scorecard written by an anonymous session, off fight night, with a score no judge gives or past the per-card cap; a room's cards reaching a non-member; a card losing its bout when the scrape flips the fighters; the judges' comparison saying the wrong thing; or the scorecard sending anything before 0026 is applied |
+| `npm run check:recap` | the paid room recap doing anything before `ROOM_RECAP_ENABLED=1`, answering a non-member or an unfinished card, writing a second recap of a card, running past a cap, keeping a recap with a number its facts don't hold, or taking facts from the caller; `room_recaps` (0027) readable outside the room, writable by a member, or outliving a member who left; the Card Recap block showing before 0027 or sending more than the room and card |
 | `npm run check:bundle` | send-reminders running last release's Lab code (a stale `_shared/lab-bundle.js`), or `parseDataJs` reading data.js differently from running it |
 | `npm run check:picklock` | the database accepting a pick, a changed pick or a deleted pick after its bout locked, or from an anonymous session; send-reminders writing lock times off the app's rule; anyone else's pick readable before its bout locks |
 | `npm run check:pushauth` | a push sent with text or an audience the server didn't build, a user sending as someone else, or the anon key sending anything but the rebuilt backups |
@@ -1338,6 +1339,36 @@ scoring.js. Before 0026 is applied the card stays on the device and the room
 line says it isn't switched on yet. Applied by hand; in 0014's lists and
 `privacy.html`.
 
+## Room recaps (0027, room-recap function) — paid, off until switched on
+
+With a room selected on Ranks, the Card Recap ends with the room's recap of the
+card (`// room-recap:start` block): a few sentences by Claude on who won the
+room's night, the upsets it called and the fight it got most wrong. The
+`room-recap` edge function writes it **only once `ROOM_RECAP_ENABLED=1` is set**
+as a function secret; until then every call answers 503 `recaps-off` without
+an auth call, a read or a model call, and the client says recaps aren't
+switched on yet. To turn it on: apply 0027, then set the secret. To turn it off
+again: unset it (cached recaps stay readable).
+
+Spend bounds: one recap per room per card, ever (`room_recaps`, first write
+wins, every member reads that copy); `ROOM_RECAP_DAILY_CAP` a day app-wide
+(default 20) inside the shared `AI_GLOBAL_DAILY_CAP`; `ROOM_RECAP_USER_DAILY_CAP`
+a day per account (default 2, three times that per network); 300 output tokens.
+Caps are secrets, so lowering one needs no deploy. Never raise a default here
+without Andy.
+
+The caller sends only `{room, date}`. The function checks membership with the
+service key, reads `data.js` (committed copy, like send-reminders) and the
+members' picks, and scores them with the bundled scoring.js
+(`_shared/lab-bundle.js`), so nobody can put words or numbers into a recap the
+room will read; nicknames go in as data with control characters stripped.
+`numbersInvented` (strict) gets one retry, then 502 and nothing stored. The
+card must be over (`_eventFinished`). A recap names the room's players, so a
+trigger drops a room's recaps when anyone leaves it (account deletion empties
+seats, so it covers that too). No What's New entry or FightBot guide line
+while it's off: add both in the PR that switches it on by default, if ever.
+Applied by hand; in `privacy.html`.
+
 ## The engine migration moves code, never numbers
 
 `index.html` is being moved onto the Pick Engine in stages (`docs/MIGRATION.md`).
@@ -1380,7 +1411,8 @@ select m, ok from (values
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
-  ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round'))
+  ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),
+  ('0027 room recaps',             to_regclass('public.room_recaps') is not null)
 ) t(m, ok);
 ```
 

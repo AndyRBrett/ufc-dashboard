@@ -30,6 +30,7 @@
 #   check:rooms     — a room's board is the main board filtered; only email accounts join; invites work
 #   check:fantasy   — a room's fantasy draft holds in the database, scores from scoring.js, and fails closed until 0025
 #   check:rounds    — fight-night scorecards hold in the database, compare with the judges and the room, and fail closed until 0026
+#   check:recap     — a room's AI recap stays off until switched on, stays capped, is written from server-side facts and reaches only members
 #   check:promotion — every UFC picks query is scoped to promotion=eq.ufc (other sports never reach the UFC board)
 #   check:sports    — the sport switcher: hidden with nothing to pick, PFL picks tagged pfl, its own board and locks
 #   check:bundle    — send-reminders' bundled Lab code matches lab/, scoring.js and index.html
@@ -212,6 +213,9 @@ jobs:
       - name: Live round scoring
         if: inputs.scope != 'data'
         run: npm run check:rounds
+      - name: Room recaps
+        if: inputs.scope != 'data'
+        run: npm run check:recap
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion
