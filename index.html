@@ -11406,6 +11406,7 @@ function _rrMsg(status,err){
   if(err==="busy")return "Room recaps are busy today. Try again tomorrow.";
   if(err==="no-recap-yet")return "The recap comes once the card is over and someone in the room picked it.";
   if(err==="not-a-member")return "You're not in this room any more.";
+  if(err==="room-changed")return "Someone joined or left the room while it was being written. Try again.";
   if(status===401)return "Sign in with your email to get the room's recap.";
   return "Couldn't write the recap. Try again later.";
 }

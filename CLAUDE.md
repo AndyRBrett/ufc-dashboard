@@ -1365,7 +1365,11 @@ room will read; nicknames go in as data with control characters stripped.
 `numbersInvented` (strict) gets one retry, then 502 and nothing stored. The
 card must be over (`_eventFinished`). A recap names the room's players, so a
 trigger drops a room's recaps when anyone leaves it (account deletion empties
-seats, so it covers that too). No What's New entry or FightBot guide line
+seats, so it covers that too), and the function stores only through
+`room_recap_store`, which locks the room and writes nothing if the roster
+changed while the recap was being written (409 `room-changed`). Budgets are
+taken narrowest first (account, network, then the app-wide ones), so a capped
+account never spends shared capacity. No What's New entry or FightBot guide line
 while it's off: add both in the PR that switches it on by default, if ever.
 Applied by hand; in `privacy.html`.
 

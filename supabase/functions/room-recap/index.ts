@@ -228,13 +228,15 @@ Deno.serve(async (req) => {
     const facts = recapFacts(env, rows, rooms?.[0]?.name ?? "", date);
     if (!facts) return json({ error: "no-recap-yet" }, 409, CORS);
 
-    // Budgets, only now that there is something to write.
+    // Budgets, only now that there is something to write. Narrowest first:
+    // an account or network that is out of recaps stops at its own bucket and
+    // never spends the app-wide ones, which ai-breakdown shares.
     const ip = clientIp(req);
     const budgets: [string, string, number, string][] = [
-      ["*", "global", num("AI_GLOBAL_DAILY_CAP", 1500), "busy"],
-      ["*", "room-recap", num("ROOM_RECAP_DAILY_CAP", 20), "busy"],
-      ["ip:" + ip, "room-recap", num("ROOM_RECAP_USER_DAILY_CAP", 2) * 3, "daily-cap"],
       [uid, "room-recap", num("ROOM_RECAP_USER_DAILY_CAP", 2), "daily-cap"],
+      ["ip:" + ip, "room-recap", num("ROOM_RECAP_USER_DAILY_CAP", 2) * 3, "daily-cap"],
+      ["*", "room-recap", num("ROOM_RECAP_DAILY_CAP", 20), "busy"],
+      ["*", "global", num("AI_GLOBAL_DAILY_CAP", 1500), "busy"],
     ];
     for (const [who, bucket, cap, err] of budgets) {
       const took = await quotaTake(SB, SVC, who, bucket, cap);
@@ -250,12 +252,16 @@ Deno.serve(async (req) => {
     text = text.replace(/[*#_`]+/g, "").replace(/\s+/g, " ").trim().slice(0, MAX_RECAP_CHARS);
     if (!text) return json({ error: "Empty recap" }, 502, CORS);
 
+    // Stored only if the room still has exactly the members it was written
+    // from (room_recap_store, 0027, locks the room against a leave in
+    // between): a recap naming someone who left while it was being written
+    // must not come back after the leave trigger cleared the room's recaps.
     // First write wins: two members tapping at once both get the stored copy.
-    await rest("room_recaps?on_conflict=room_id,event_date", {
+    const kept = await rest("rpc/room_recap_store", {
       method: "POST",
-      headers: { "Prefer": "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify({ room_id: room, event_date: date, body: text }),
+      body: JSON.stringify({ p_room: room, p_date: date, p_body: text, p_members: ids }),
     });
+    if (kept !== true) return json({ error: "room-changed" }, 409, CORS);
     const stored: { body: string }[] = await rest(`room_recaps?select=body&room_id=eq.${room}&event_date=eq.${date}`);
     return json({ text: stored[0]?.body ?? text }, 200, CORS);
   } catch (e) {
