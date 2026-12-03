@@ -200,18 +200,24 @@ def page_is_card(page, parsed, ev):
     return abs((got - want).days) <= 1
 
 
+def _date_tails(date):
+    """UFC.com uses both unpadded and zero-padded Fight Night dates."""
+    try:
+        d = datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return ()
+    month = _MONTHS[d.month - 1]
+    return tuple(dict.fromkeys(("%s-%d-%d" % (month, d.day, d.year),
+                               "%s-%02d-%d" % (month, d.day, d.year))))
+
+
 def candidate_paths(ev):
     """UFC.com paths worth trying for a card, most likely first."""
     out = []
     m = re.match(r"UFC\s+(\d+)\b", ev["name"])
     if m:
         out.append("/event/ufc-%s" % m.group(1))
-    try:
-        d = datetime.strptime(ev["date"], "%Y-%m-%d")
-        out.append("/event/ufc-fight-night-%s-%d-%d"
-                   % (_MONTHS[d.month - 1], d.day, d.year))
-    except ValueError:
-        pass
+    out.extend("/event/ufc-fight-night-" + tail for tail in _date_tails(ev["date"]))
     return out
 
 
@@ -224,12 +230,8 @@ def listing_paths(listing_html, ev):
     if m:
         rx = re.compile(r"(?:^|-)ufc-%s(?:$|-)" % m.group(1))
         out += [p for p in links if rx.search(p.rsplit("/", 1)[-1])]
-    try:
-        d = datetime.strptime(ev["date"], "%Y-%m-%d")
-        tail = "%s-%d-%d" % (_MONTHS[d.month - 1], d.day, d.year)
-        out += [p for p in links if p.endswith(tail)]
-    except ValueError:
-        pass
+    tails = _date_tails(ev["date"])
+    out += [p for p in links if p.endswith(tails)]
     return list(dict.fromkeys(out))
 
 

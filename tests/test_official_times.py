@@ -144,6 +144,23 @@ def test_direct_slug_hit():
     assert ot.EVENTS_LIST not in get.calls
 
 
+def test_single_digit_fight_night_tries_both_ufc_date_spellings():
+    ev = {"name": "UFC Fight Night: Adesanya vs. Kopylov", "date": "2026-12-05"}
+    prefix = "/event/ufc-fight-night-december-"
+    canonical = prefix + "05-2026"
+    assert ot.candidate_paths(ev) == [prefix + "5-2026", canonical]
+    assert ot.listing_paths('<a href="/event/ufc-riyadh-december-05-2026">', ev) == [
+        "/event/ufc-riyadh-december-05-2026"]
+    html = page(main="2026-12-05T18:00:00Z", prelim="2026-12-05T15:00:00Z")
+    html = html.replace("Silva", "Adesanya").replace("Wang", "Kopylov")
+    get = fake_get({ot.BASE + prefix + "5-2026": "<html>Search results</html>",
+                    ot.BASE + canonical: html})
+    reading, _ = ot.read_card(ev, get=get)
+    assert reading["url"] == ot.BASE + canonical
+    assert reading["segments"]["main"]["et"] == "13:00"
+    assert reading["segments"]["prelim"]["et"] == "10:00"
+
+
 def test_falls_back_to_the_events_listing():
     get = fake_get({ot.EVENTS_LIST: '<a href="/event/cryptocom-ufc-332">',
                     ot.BASE + "/event/cryptocom-ufc-332": page()})
