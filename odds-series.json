@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T08:51:24Z",
+  "generated_at": "2026-12-03T09:51:05Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24156,12 +24156,17 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -147,
               "f2_odds": 119
+            },
+            {
+              "at": "2026-12-03T09:51:05Z",
+              "f1_odds": -145,
+              "f2_odds": 118
             }
           ],
           "open": {
@@ -24281,12 +24286,17 @@
           "f1": "Anvarbek Daniyalbekov",
           "f2": "Robert Bryczek",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -241,
               "f2_odds": 190
+            },
+            {
+              "at": "2026-12-03T09:51:05Z",
+              "f1_odds": -254,
+              "f2_odds": 200
             }
           ],
           "open": {
@@ -30549,7 +30559,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Anvarbek Daniyalbekov",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 190,
         "close": null,
         "clv": null
@@ -32839,7 +32849,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -147,
         "close": null,
         "clv": null
@@ -32859,7 +32869,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 119,
         "close": null,
         "clv": null
@@ -32999,7 +33009,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Robert Bryczek",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -241,
         "close": null,
         "clv": null
