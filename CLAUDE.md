@@ -67,6 +67,7 @@ other.
 | `npm run check:promotion` | a picks query without `promotion=eq.ufc`, letting another sport's picks onto the UFC board, Belt, restore or result pushes |
 | `npm run check:sports` | the sport switcher showing with nothing to pick, a PFL pick saved untagged or after its lock, another sport scored on the UFC board, or its board drifting from `pickPts` (method, 🔒, underdog) |
 | `npm run check:rooms` | a room's board scoring differently from the main board, an anonymous device joining a room, or an invite link re-joining / re-prompting |
+| `npm run check:auth` | an email account whose sign-in renewal is refused being swapped for a new anonymous user (it must be signed out, uid and email kept), two callers spending one refresh token, or the app saying "Not signed in" instead of "sign back in" |
 | `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the database's fighter key drifting from `fantasyKey`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
 | `npm run check:rounds` | a fight-night scorecard written by an anonymous session, off fight night, with a score no judge gives or past the per-card cap; a room's cards reaching a non-member; a card losing its bout when the scrape flips the fighters; the judges' comparison saying the wrong thing; or the scorecard sending anything before 0026 is applied |
 | `npm run check:recap` | the paid room recap doing anything before `ROOM_RECAP_ENABLED=1`, answering a non-member or an unfinished card, writing a second recap of a card, running past a cap, keeping a recap with a number its facts don't hold, or taking facts from the caller; `room_recaps` (0027) readable outside the room, writable by a member, or outliving a member who left; the Card Recap block showing before 0027 or sending more than the room and card |
@@ -694,6 +695,21 @@ names on one date independently; `bonus_pick` stays UFC-only. Deploy order doesn
 matter (no rows yet means the fallback; a function deployed first just gets a 404 on
 the new tables and reports it in `sportLocks`), but **the migration is applied to
 Supabase by hand and the function needs a Supabase deploy**, not just a push.
+
+## A refused renewal signs an account out; it never replaces it
+
+`_ensureAuth` used to answer any 4xx on a token refresh by minting a fresh
+anonymous user. On 2026-12-03 an iPhone's refresh came back "Refresh Token Not
+Found" and an email account became a stranger with the saved nickname, no
+email, no rooms and no picks, while its login was still valid on the server.
+Now **every refresh goes through `_refreshSession`** (one in flight, the token
+read from storage, a token another copy already rotated retried once), and an
+email session the server won't renew is saved **signed out**: `user_id` and
+`lost_email`, no tokens (`_sessionLost`). The app reads as that player with
+the anon key, `_sessEmail()` is null so every write asks for an account, and
+the prompts say "sign back in" with the email filled in (`_lostEmail()`,
+`LOST_LINE`). Only an anonymous session is replaced, since it has nothing to
+sign back in to. A network error or 5xx changes nothing. `check:auth` holds it.
 
 ## Picks are for email accounts
 

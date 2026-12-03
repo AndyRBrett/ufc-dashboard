@@ -1161,7 +1161,7 @@ MENU (tap your avatar, top left)
 - Challenges and Rooms: shortcuts to your challenge inbox and your Watch Party rooms.
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
 - 🎖️ Founding member: the badge next to a name on Ranks. Every email account created before 1 January 2027 is a founding member; it is automatic, nothing to tap.
-- Sign In / Link Email: sign in with an email (one-time code). It is required to make picks, and it means your picks and stats survive a new phone or a cleared browser. Linking keeps the same account and picks. To move to a new phone, sign in there with the same email.
+- Sign In / Link Email: sign in with an email (one-time code). It is required to make picks, and it means your picks and stats survive a new phone or a cleared browser. Linking keeps the same account and picks. To move to a new phone, sign in there with the same email. If the menu says "Signed out · Tap to sign back in", the sign-in on that phone expired: sign in again with the same email and your picks, rooms and name are all still there (nothing is lost).
 - Fight Lab, Year Wrapped (listed in December only), themes (Picked Fight, the default; Apex Neon, Stars & Stripes, Noche, Silver Bullet, Seasonal), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
