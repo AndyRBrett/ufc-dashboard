@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T00:51:35Z",
+  "generated_at": "2026-12-03T01:56:24Z",
   "summary": {
     "events": 10,
     "block": 0,
@@ -43,7 +43,7 @@
     {
       "severity": "WARN",
       "check": "time-unconfirmed",
-      "message": "UFC Fight Night 295 (2d out): start times not confirmed against UFC.com (not read yet)",
+      "message": "UFC Fight Night 295 (2d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
       "event": "UFC Fight Night 295",
       "date": "2026-12-05",
       "days_out": 2
