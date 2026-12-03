@@ -185,10 +185,14 @@ console.log("the live draft (0028 in PGlite)");
   await tick(s2);
   check("a clock that hasn't run out isn't moved on by a tick", (await league()).turn === 1);
   await db2.query(`update fantasy_leagues set turn_started_at = now() - interval '31 seconds' where room_id = $1`, [R]);
+  const ran = (await db2.query(`select turn_started_at + interval '30 seconds' d, ((turn_started_at + interval '30 seconds') at time zone 'America/New_York')::date::text e from fantasy_leagues where room_id = $1`, [R])).rows[0];
   await tick(s2);
   const after = await picks();
   check("a run-out clock drafts the first free fighter in that manager's queue (skipping a taken one)",
     after.some((r) => r.user_id === s1 && r.fighter === "Max Holloway" && r.pick_no === 2) && (await league()).turn === 2);
+  const auto = (await db2.query(`select created_at, drafted_on::text d from fantasy_picks where room_id = $1 and pick_no = 2`, [R])).rows[0];
+  check("…dated by the clock that ran out, not by the tick (so a late catch-up costs it no card)",
+    auto && +auto.created_at === +ran.d && auto.d === ran.e);
   check("…and the next clock started when the last one ran out, not at the tick",
     Date.parse((await league()).turn_started_at) < Date.now() - 500);
   const nonOwner = [s0, s1, s2].find((u) => u !== A);
@@ -314,7 +318,8 @@ function makeCtx(opts = {}) {
   const node = (tag) => {
     const n = { tag, className: "", textContent: "", value: "", children: [], attrs: {}, hidden: false, style: {},
       classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); }, toggle(c, on) { on ? this._s.add(c) : this._s.delete(c); } },
-      setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); return c; } };
+      setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); return c; },
+      focus() { ctx.__focused = this; }, setSelectionRange(a, b) { this.__sel = [a, b]; } };
     Object.defineProperty(n, "innerHTML", { get() { return ""; }, set(v) { innerHTMLWrites.push(v); this.children = []; } });
     return n;
   };
@@ -330,7 +335,7 @@ function makeCtx(opts = {}) {
     location: { href: "https://x.test/", origin: "https://x.test", pathname: "/" }, history: { replaceState() {} },
     navigator: {}, confirm: () => true, prompt: () => null, openAcct() {}, loadLeaderboard() {}, _anyOverlayOpen: () => false,
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
-    document: { getElementById: el, createElement: node, createTextNode: (t) => ({ text: t }) },
+    document: { getElementById: el, createElement: node, createTextNode: (t) => ({ text: t }), activeElement: null },
     fetch: (url, init = {}) => {
       const method = init.method || "GET", body = init.body ? JSON.parse(init.body) : null;
       calls.push({ url, method, body });
@@ -484,6 +489,40 @@ const rpcs = (ctx, fn) => ctx.__calls.filter((c) => c.url.endsWith("/rpc/" + fn)
   check("…once, not every second", rpcs(ctx, "fantasy_tick").length === 1);
   const c0 = cleared; ctx.closeFantasy();
   check("closing the sheet stops the clock", cleared > c0 && ctx._fz.timer === 0);
+}
+{
+  // Before the draft, an open sheet keeps checking for the commissioner's start.
+  let every = null, lg = null;
+  const ctx = makeCtx({ EVENTS: UPCOMING, setInterval: (fn) => { every = fn; return 9; }, clearInterval() {},
+    replies: { "/rest/v1/fantasy_picks GET": { status: 200, json: [] }, "/rest/v1/fantasy_leagues GET": () => ({ status: 200, json: lg ? [lg] : [] }),
+      "/rest/v1/rooms GET": { status: 200, json: [{ id: "r1", name: "R", code: "AB12CD", owner_id: "u-jp", room_members: [{ user_id: "u-me" }, { user_id: "u-jp" }] }] } } });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  check("an open pre-draft sheet keeps checking for the start", typeof every === "function");
+  lg = LG({ status: "drafting", turn: 0, finished_at: null });
+  for (let i = 0; i < 5; i++) every();
+  await settle();
+  check("…and shows the draft once the commissioner starts it", ctx._fzDrafting() && texts(ctx.__els.fantasyBody).some((t) => /^You're on the clock/.test(t)));
+}
+{
+  // A refresh during the draft doesn't take the search box away from someone typing.
+  let every = null;
+  const lg = LG({ status: "drafting", turn: 0, finished_at: null });
+  const rows = [];
+  const ctx = makeCtx({ EVENTS: UPCOMING, setInterval: (fn) => { every = fn; return 9; }, clearInterval() {},
+    replies: { "/rest/v1/fantasy_picks GET": () => ({ status: 200, json: rows }), "/rest/v1/fantasy_leagues GET": () => ({ status: 200, json: [lg] }) } });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  const body = await tab(ctx, "Players");
+  const inp = find(body, (n) => n.id === "fantasyPick");
+  inp.value = "tom"; inp.selectionStart = inp.selectionEnd = 3; inp.oninput(); ctx.document.activeElement = inp;
+  const writes = ctx.__inner.length;
+  for (let i = 0; i < 5; i++) every();
+  await settle();
+  check("a refresh that changed nothing doesn't redraw the sheet", ctx.__inner.length === writes && find(ctx.__els.fantasyBody, (n) => n.id === "fantasyPick") === inp);
+  rows.push(Object.assign(draftRow("u-jp", "Jon Jones", 0), { pick_no: 1 }));
+  for (let i = 0; i < 5; i++) every();
+  await settle();
+  const inp2 = find(ctx.__els.fantasyBody, (n) => n.id === "fantasyPick");
+  check("…and one that did keeps the search box focused, with its text and cursor", inp2 !== inp && ctx.__focused === inp2 && inp2.value === "tom" && String(inp2.__sel) === "3,3");
 }
 {
   // The live draft, someone else on the clock.

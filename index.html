@@ -11332,7 +11332,7 @@ function roomTapeEl(rows,room,belt,ev){
 // league isn't on yet. Names (players' and fighters') render with textContent
 // only; the only HTML written is clearing a container.
 var _fz={room:null,season:0,rows:[],league:null,queue:[],state:"idle",busy:false,at:0,
-  tab:"league",team:null,q:"",filt:"all",more:0,wk:"",fighter:null,clock:120,timer:0,beat:0,ticking:false,lastTick:0,cd:[]};
+  tab:"league",team:null,q:"",filt:"all",more:0,wk:"",fighter:null,clock:120,timer:0,beat:0,ticking:false,lastTick:0,cd:[],sig:"",listEl:null,searchEl:null};
 var FANTASY_TABS=[["league","League"],["scores","Scores"],["draft","Draft"],["team","Team"],["players","Players"]];
 var FANTASY_CLOCKS=[[60,"1 min"],[120,"2 min"],[600,"10 min"],[3600,"1 hour"],[28800,"8 hours"],[86400,"24 hours"]];
 var FANTASY_LIST=40,FANTASY_QUEUE_MAX=25;
@@ -11495,8 +11495,7 @@ function fantasyLoad(roomId,season){
   _fz.room=roomId;_fz.season=season||fantasySeason();
   var who=USER_ID,room=_fz.room,yr=_fz.season;
   if(!_sessEmail()){_fz.rows=[];_fz.league=null;_fz.state="noacct";renderFantasy();return Promise.resolve(_fz.rows);}
-  if(!(_fz.rows.length&&_fz.at))_fz.state="loading";
-  if(!_fz.at)renderFantasy();
+  if(!_fz.at){_fz.state="loading";renderFantasy();}
   var base="room_id=eq."+encodeURIComponent(room)+"&season=eq."+encodeURIComponent(yr);
   return _authReady.then(function(){
     return Promise.all([
@@ -11509,7 +11508,11 @@ function fantasyLoad(roomId,season){
     _fz.rows=Array.isArray(res[0])?res[0]:[];
     _fz.league=Array.isArray(res[1])&&res[1][0]?res[1][0]:null;
     _fz.queue=Array.isArray(res[2])&&res[2][0]&&Array.isArray(res[2][0].fighters)?res[2][0].fighters.slice(0,FANTASY_QUEUE_MAX):[];
-    _fz.state="ok";_fz.at=Date.now();
+    // A refresh that changed nothing leaves the sheet (and whatever is being
+    // typed in it) alone; the running clock keeps counting.
+    var sig=JSON.stringify([_fz.rows,_fz.league,_fz.queue]);
+    if(_fz.state==="ok"&&sig===_fz.sig&&_fz.timer)return _fz.rows;
+    _fz.sig=sig;_fz.state="ok";_fz.at=Date.now();
     renderFantasy();_fzSchedule();return _fz.rows;
   }).catch(function(e){
     if(room!==_fz.room||yr!==_fz.season)return _fz.rows;
@@ -11622,14 +11625,18 @@ function _fzStop(){
 function _fzSchedule(){
   _fzStop();
   var bg=document.getElementById("fantasyBg");
-  if(!_fzDrafting()||!bg||!bg.classList.contains("open")||typeof setInterval!=="function")return;
+  // A live draft, or this season's lobby before the commissioner starts it
+  // (so everyone's open sheet sees the draft go live).
+  var lobby=!_fz.league&&_fz.state==="ok"&&_fz.season===fantasySeason();
+  if(!(_fzDrafting()||lobby)||!bg||!bg.classList.contains("open")||typeof setInterval!=="function")return;
   _fz.beat=0;
   _fz.timer=setInterval(function(){
     var oc=_fzOnClock();
-    if(!oc){_fzStop();return;}
-    var left=oc.deadline-Date.now();
-    _fz.cd.forEach(function(e){e.textContent=_fzClockText(left);});
-    if(left<=0){_fzTick();return;}
+    if(oc){
+      var left=oc.deadline-Date.now();
+      _fz.cd.forEach(function(e){e.textContent=_fzClockText(left);});
+      if(left<=0){_fzTick();return;}
+    }else if(!(!_fz.league&&_fz.state==="ok")){_fzStop();return;}
     if(++_fz.beat%5===0&&!_fz.busy)fantasyLoad(_fz.room,_fz.season);
   },1000);
 }
@@ -11643,7 +11650,8 @@ function _fzGo(tab,opts){
 function renderFantasy(){
   var box=document.getElementById("fantasyBody");if(!box)return;
   var r=_roomById(_fz.room);
-  box.innerHTML="";_fz.cd=[];_fz.listEl=null;
+  var ae=document.activeElement,typing=!!(ae&&ae.id==="fantasyPick"),sel=typing?[ae.selectionStart,ae.selectionEnd]:null;
+  box.innerHTML="";_fz.cd=[];_fz.listEl=null;_fz.searchEl=null;
   document.getElementById("fantasyTitle").textContent="🏟️ "+(r?r.name:"Fantasy league");
   var sub=document.getElementById("fantasySub");
   // The draft is open for one season (fantasySeason); the sheet can show the
@@ -11654,7 +11662,7 @@ function renderFantasy(){
   if(open-1>=2026){
     var tabs=_fzEl("div","fz-tabs");
     [open-1,open].forEach(function(y){
-      var b=_fzBtn("fz-tab"+(y===_fz.season?" on":""),String(y),function(){if(y!==_fz.season){_fz.rows=[];_fz.league=null;_fz.at=0;fantasyLoad(_fz.room,y);}});
+      var b=_fzBtn("fz-tab"+(y===_fz.season?" on":""),String(y),function(){if(y!==_fz.season){_fz.rows=[];_fz.league=null;_fz.at=0;_fz.sig="";fantasyLoad(_fz.room,y);}});
       b.setAttribute("aria-pressed",y===_fz.season?"true":"false");
       tabs.appendChild(b);
     });
@@ -11683,6 +11691,9 @@ function renderFantasy(){
   else if(_fz.tab==="players")_fzPlayers(pane,past);
   else _fzLeague(pane,table,r);
   if(_fz.fighter)box.appendChild(_fzFighterCard(_fz.fighter,past));
+  if(typing&&_fz.searchEl&&!_fz.fighter){
+    try{_fz.searchEl.focus({preventScroll:true});if(sel&&sel[0]!=null)_fz.searchEl.setSelectionRange(sel[0],sel[1]);}catch(e){}
+  }
 }
 // The strip on every other tab while the draft is live.
 function _fzLiveBar(){
@@ -11945,7 +11956,7 @@ function _fzAvail(pane,myTurn,past){
   _fzPlayerList(pane,_fzFiltered("free"),{draft:myTurn,past:past});
 }
 function _fzSearch(){
-  var inp=_fzEl("input","nm-input fz-search");inp.id="fantasyPick";inp.type="search";
+  var inp=_fzEl("input","nm-input fz-search");inp.id="fantasyPick";inp.type="search";_fz.searchEl=inp;
   inp.setAttribute("placeholder","Search fighters");inp.setAttribute("aria-label","Search fighters");
   inp.setAttribute("autocomplete","off");inp.maxLength=60;inp.value=_fz.q;
   inp.oninput=function(){_fz.q=inp.value;_fz.more=0;if(_fz.listEl)_fzFillList(_fz.listEl,_fz._listOpts||{});};
@@ -12118,7 +12129,7 @@ function _fzFighterCard(n,past){
 function openFantasy(roomId,tab){
   roomId=roomId||lbRoom;
   if(!_roomById(roomId)){toast("Pick a room first");openRoomSheet();return;}
-  if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.league=null;_fz.queue=[];_fz.at=0;_fz.team=null;_fz.q="";}
+  if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.league=null;_fz.queue=[];_fz.at=0;_fz.sig="";_fz.team=null;_fz.q="";}
   _fz.fighter=null;if(tab)_fz.tab=tab;
   document.getElementById("fantasyBg").classList.add("open");
   fantasyLoad(roomId,fantasySeason());

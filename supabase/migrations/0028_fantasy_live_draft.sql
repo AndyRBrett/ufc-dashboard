@@ -138,9 +138,13 @@ begin
        and not exists (select 1 from fantasy_picks p where p.room_id = p_room and p.season = p_season
                                                      and p.fighter_key = public.fantasy_key(q.x))
      order by q.i limit 1;
+    -- Dated by the clock that ran out, not by the tick that noticed: a late
+    -- catch-up must not cost the pick a card it was in time for, or start its
+    -- 24-hour undo late.
     if f is not null then
-      insert into fantasy_picks (room_id, season, fighter_key, fighter, user_id, nickname, pick_no)
-      values (p_room, p_season, public.fantasy_key(f), btrim(f), uid, nick, l.turn + 1);
+      insert into fantasy_picks (room_id, season, fighter_key, fighter, user_id, nickname, pick_no, drafted_on, created_at)
+      values (p_room, p_season, public.fantasy_key(f), btrim(f), uid, nick, l.turn + 1,
+              (deadline at time zone 'America/New_York')::date, deadline);
     end if;
     l.turn := l.turn + 1;
     l.turn_started_at := deadline;
