@@ -2476,11 +2476,18 @@ function _refreshSession(){
   if(!s||!s.refresh_token||!s.user_id)return Promise.resolve(false);
   var spend=function(cur,retried){
     var rt=cur.refresh_token;
-    return _refreshToken(rt).then(function(raw){_adoptSession(raw,cur);return true;},function(err){
+    return _refreshToken(rt).then(function(raw){
+      // Someone signed into another account while this was in flight: that
+      // sign-in wins, and this renewal of the old one is dropped.
+      var now=_readSession();
+      if(now&&now.user_id&&now.user_id!==cur.user_id)return _takeOver(now,retried);
+      _adoptSession(raw,cur);return true;
+    },function(err){
       if(!/^auth 4\d\d/.test((err&&err.message)||""))throw err;
       // Another tab or an older copy of the page may have renewed (and so
       // rotated) the token while this one was in flight: use what is saved now.
       var now=_readSession();
+      if(now&&now.user_id&&now.user_id!==cur.user_id)return _takeOver(now,retried);
       if(!retried&&now&&now.user_id===cur.user_id&&now.refresh_token&&now.refresh_token!==rt){
         if((now.expires_at||0)>Math.floor(Date.now()/1000)+60){_applySession(now);_scheduleRefresh(now);return true;}
         return spend(now,true);
@@ -2488,6 +2495,14 @@ function _refreshSession(){
       _sessionLost(now&&now.user_id===cur.user_id&&now.access_token?now:cur);
       return false;
     });
+  };
+  // A different account saved meanwhile is never overwritten or signed out by
+  // a refusal (or a late success) for the old one: adopt it instead.
+  var _takeOver=function(now,retried){
+    if(now.access_token&&(now.expires_at||0)>Math.floor(Date.now()/1000)+60){_applySession(now);_scheduleRefresh(now);return true;}
+    if(now.access_token&&now.refresh_token&&!retried)return spend(now,true);
+    USER_ID=now.user_id;_sbToken=null;
+    return false;
   };
   _refreshInflight=spend(s,false).then(function(ok){_refreshInflight=null;return ok;},function(err){_refreshInflight=null;throw err;});
   return _refreshInflight;

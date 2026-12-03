@@ -135,6 +135,14 @@ for (const [label, refresh] of [["a network error", () => "reject"], ["a 500", (
   const ok = await ctx._refreshSession();
   check("a token another copy already rotated is retried with the saved one, not signed out", ok === true && refreshes(ctx).map((c) => c.body.refresh_token).join() === "rt-1,rt-9" && ctx.saved().refresh_token === "rt-10" && ctx.__lost === 0);
 }
+// 7b. Another account was signed into while the old renewal was in flight.
+for (const [label, reply] of [["a refusal", { status: 400, json: { msg: "not found" } }], ["a late success", { status: 200, json: { access_token: "a-new", refresh_token: "a-rt", expires_in: 3600, user: { id: "u-andy", email: "andy@example.com" } } }]]) {
+  const B = { access_token: "b-tok", refresh_token: "b-rt", expires_at: NOW + 3000, user_id: "u-bea", email: "bea@example.com" };
+  const ctx = makeCtx({ session: EMAIL, refresh: () => { ctx.__store.set("ufc_sb_session", JSON.stringify(B)); return reply; } });
+  const ok = await ctx._refreshSession();
+  const s = ctx.saved();
+  check(`${label} for the old account leaves a newer sign-in untouched`, ok === true && s.user_id === "u-bea" && s.email === "bea@example.com" && s.refresh_token === "b-rt" && !s.lost_email && vm.runInContext("USER_ID", ctx) === "u-bea" && ctx.__lost === 0);
+}
 // 8. A magic link that won't verify.
 {
   const prev = Object.assign({}, EMAIL, { expires_at: NOW + 3000 });
