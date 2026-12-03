@@ -64,6 +64,14 @@ check("every id matches YYYY-MM-DD-slug",
     JSON.stringify(ids) === JSON.stringify(sorted));
 }
 
+// Freeze this release’s history so the five-entry cap cannot age out this regression.
+check("a browser that dismissed the previous release still gets Watch Plan",
+  call('unseenWhatsNew(WHATS_NEW.filter(e => e.id <= "2026-12-02-watch-plan"), "2026-12-02-watch-party-ticker")')
+    .some((e) => e.id === "2026-12-02-watch-plan"));
+check("a browser that dismissed Watch Plan does not see it again",
+  !call('unseenWhatsNew(WHATS_NEW, "2026-12-02-watch-plan")')
+    .some((e) => e.id === "2026-12-02-watch-plan"));
+
 // --- unseenWhatsNew(list, seen) --------------------------------------------
 
 const FIX = [
