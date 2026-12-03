@@ -262,11 +262,12 @@ const draftRow = (uid, fighter, hoursAgo = 1, nick = "🦂 JP") => ({ user_id: u
   check("names reach the page as text: nothing but clearing is written as HTML", ctx.__inner.every((v) => v === ""));
   check("the room name in the title is text too", ctx.__els.fantasyTitle.textContent === "🏟️ Fight <b>Club</b>");
   check("the pool offers upcoming fighters and the stats file, minus anyone taken",
-    (() => { const v = ctx.__els.fantasyPool.children.map((o) => o.value); return v.includes("Jiří Procházka") && v.includes("Islam Makhachev") && !v.includes("Alex Pereira"); })());
+    (() => { const v = ctx.fantasyPool(), s = texts(find(ctx.__els.fantasyBody, (n) => n.id === "fantasySugg"));
+      return v.includes("Jiří Procházka") && v.includes("Islam Makhachev") && s.includes("Jiří Procházka") && !s.includes("Alex Pereira"); })());
   await ctx.fantasyDraft("alex pereira");
   check("a fighter on someone's roster isn't sent to the database", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /already on a roster/.test(ctx.__toasts.at(-1)));
   await ctx.fantasyDraft("Conor McGregor");
-  check("a name that isn't in the pool isn't sent either", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /from the list/.test(ctx.__toasts.at(-1)));
+  check("a name that isn't in the pool isn't sent either", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /No UFC fighter called/.test(ctx.__toasts.at(-1)));
   await ctx.fantasyDraft("jiri prochazka"); await settle();
   const call = ctx.__calls.find((c) => /fantasy_draft/.test(c.url));
   check("a draft goes through fantasy_draft with the room, the season and the pool's spelling",
@@ -318,7 +319,28 @@ const draftRow = (uid, fighter, hoursAgo = 1, nick = "🦂 JP") => ({ user_id: u
   check("the pool lists one fighter once, under the current spelling", pool.includes("Nicolle Caliari") && !pool.includes("Nicole Caliari"));
   await ctx.fantasyDraft("Nicole Caliari");
   check("the old spelling of a drafted fighter is already on a roster", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /already on a roster/.test(ctx.__toasts.at(-1)));
-  check("…and the datalist leaves it out", !ctx.__els.fantasyPool.children.some((o) => /Caliari/.test(o.value)));
+  const sugg = () => (ctx.__els.fantasySugg ? ctx.__els.fantasySugg : find(ctx.__els.fantasyBody, (n) => n.id === "fantasySugg"));
+  check("…and the suggestion list leaves it out", !!sugg() && !texts(sugg()).some((t) => /Caliari/.test(t)));
+  const pick = find(ctx.__els.fantasyBody, (n) => n.id === "fantasyPick");
+  pick.value = "lem"; pick.oninput();
+  check("typing part of a name lists the fighters it fits, as buttons", texts(sugg()).join("|") === "Amanda Lemos");
+  pick.value = "Cal"; pick.oninput();
+  check("…and never a taken one", !texts(sugg()).some((t) => /Caliari/.test(t)));
+}
+{
+  // Part of a name drafts the one fighter it fits; an ambiguous part drafts nobody.
+  const ctx = makeCtx({ FIGHTER_STATS: { "Ian Machado Garry": {}, "Ian Garry Jr": {}, "Natália Silva": {}, "Amanda Lemos": {} },
+    replies: { "/rest/v1/fantasy_picks GET": { status: 200, json: [] } } });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  const box = find(ctx.__els.fantasyBody, (n) => n.id === "fantasySugg");
+  check("with nothing typed, the list offers fighters to tap", texts(box).filter((t) => /Lemos|Silva|Garry/.test(t)).length === 4);
+  await ctx.fantasyDraft("Ian");
+  check("a part two fighters fit drafts nobody and says so", !ctx.__calls.some((c) => /fantasy_draft/.test(c.url)) && /More than one/.test(ctx.__toasts.at(-1)));
+  await ctx.fantasyDraft("natalia");
+  const d = ctx.__calls.find((c) => /fantasy_draft/.test(c.url));
+  check("an accent-free part one fighter fits drafts that fighter's own spelling", !!d && d.body.p_fighter === "Natália Silva");
+  const b = find(ctx.__els.fantasyBody, (n) => n.className === "fz-sugg-b" && n.textContent === "Amanda Lemos");
+  check("tapping a suggestion fills the draft box", !!b && (b.onclick(), find(ctx.__els.fantasyBody, (n) => n.id === "fantasyPick").value === "Amanda Lemos"));
 }
 {
   // Last season's final table stays one tap away once the draft moves on.
