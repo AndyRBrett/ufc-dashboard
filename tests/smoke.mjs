@@ -497,6 +497,61 @@ async function main() {
         .map((el) => el.tagName.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : ""))), 400));
     });
     assert(`no click target in the booted app (home + Ranks) is unreachable by keyboard${unreachable.length ? ": " + unreachable.slice(0, 5).join(", ") : ""}`, unreachable.length === 0);
+    // Watch Plan on a narrow screen, using only fixture data and the real UI.
+    if (!CARD_DAY) {
+      const planPage = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, timezoneId: "America/Chicago" });
+      try {
+        await planPage.route("**/*", (route) => route.request().url().startsWith(base + "/") ? route.continue() : route.abort());
+        await planPage.addInitScript(() => {
+          localStorage.setItem("ufc_whatsnew_seen", "9999");
+          Object.defineProperty(navigator, "share", { value: undefined });
+          Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.__planCopy = text; } } });
+        });
+        await planPage.clock.setFixedTime(Date.UTC(2031, 11, 20, 12));
+        await planPage.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
+        const checks = await planPage.evaluate(() => {
+          const ev = { name: "Fixture, UFC; Night", date: "2031-12-20", time: "21:00", prelimTime: "19:00", earlyPrelimTime: "17:00", tv: "Fixture Sports", loc: "Houston, TX", fights: [] };
+          const summer = { ...ev, date: "2031-07-19", earlyPrelimTime: "TBD", prelimTime: "25:75" };
+          const winterSlots = window.watchPlanSlots(ev, Date.UTC(2031, 11, 20, 23));
+          const summerSlots = window.watchPlanSlots(summer, Date.UTC(2031, 6, 19));
+          const bad = window.watchPlanSlots({ ...ev, date: "2031-02-30" }, 0);
+          const plan = window.makeWatchPlan(ev);
+          plan.id = "fixture-watch-plan";
+          document.body.prepend(plan);
+          const fold = window.watchPlanFold("SUMMARY:" + "🦊".repeat(50));
+          return {
+            winter: winterSlots.length === 2 && new Date(winterSlots[0].start).toISOString() === "2031-12-21T00:00:00.000Z"
+              && winterSlots[0].key === "prelims" && new Date(winterSlots[1].start).toISOString() === "2031-12-21T02:00:00.000Z",
+            // At exactly midnight ET-converted prelims have begun: only the main card remains.
+            exact: window.watchPlanSlots(ev, Date.UTC(2031, 11, 21)).length === 1,
+            summer: summerSlots.length === 1 && new Date(summerSlots[0].start).toISOString() === "2031-07-20T01:00:00.000Z",
+            invalid: !bad.length,
+            fold: fold.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75) && fold.replace(/\r\n /g, "") === "SUMMARY:" + "🦊".repeat(50)
+          };
+        });
+        assert("Watch Plan skips past/unknown times, handles both Eastern offsets and folds UTF-8 .ics lines", Object.values(checks).every(Boolean));
+        const plan = planPage.locator("#fixture-watch-plan");
+        await plan.locator("summary").click();
+        const layout = await plan.evaluate((el) => ({
+          width: el.clientWidth, scroll: el.scrollWidth, time: el.querySelector("dd:last-child").textContent
+        }));
+        assert("Watch Plan fits a 375px phone and shows the main card in Central time", layout.scroll <= layout.width + 1 && /8:00/.test(layout.time) && /CST/.test(layout.time));
+        await plan.getByRole("button", { name: "Share schedule" }).click();
+        const copied = await planPage.evaluate(() => window.__planCopy || "");
+        assert("Share schedule contains public Eastern starts and broadcaster, not picks", copied.includes("Main card: 9:00 PM ET") && copied.includes("Fixture Sports") && !/lock|pick:/i.test(copied));
+        const downloading = planPage.waitForEvent("download", { timeout: 5000 });
+        await plan.getByRole("button", { name: "Add to calendar" }).click();
+        const download = await downloading;
+        const summary = readFileSync(await download.path(), "utf8");
+        assert("Calendar action downloads three correctly escaped UTC events", download.suggestedFilename() === "picked-fight-2031-12-20.ics"
+          && summary.includes("SUMMARY:Fixture\\, UFC\\; Night | Main card")
+          && summary.includes("DTSTART:20311221T020000Z")
+          && (summary.match(/BEGIN:VEVENT/g) || []).length === 3 && summary.endsWith("END:VCALENDAR\r\n"));
+        if (process.env.WATCH_PLAN_SCREENSHOT) await plan.screenshot({ path: process.env.WATCH_PLAN_SCREENSHOT });
+      } finally {
+        await planPage.close();
+      }
+    }
     // A fresh launch on the seasonal theme fills EVERY mascot slot, the Ranks
     // title's too: the boot-time fill ran before .lb-season existed, so the
     // leaderboard showed no mascot (and no sound button) until the app had

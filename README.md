@@ -41,6 +41,9 @@ Supabase backend holds picks and fans out push notifications.
   line value recorded once a card is in the past.
 - Fighter search, weight-class filtering, and a head-to-head comparison view.
 
+- Watch Plan: see the remaining broadcast starts in your time zone, download them
+  as calendar entries, or share a spoiler-free schedule with the group.
+
 **Picks and competition**
 - Pick a winner for every bout, optionally with a method (KO/TKO, submission,
   decision), a 🔒 lock on two bouts per card (+1 if right, −1 if wrong) and a
