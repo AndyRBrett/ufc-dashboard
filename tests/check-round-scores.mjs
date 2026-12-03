@@ -153,7 +153,7 @@ function makeCtx(opts = {}) {
     fnEv: { date: "2026-12-05", name: "UFC 999" }, fnFights: opts.fights, fnIdx: 0, fnLive: true, fnModeOpen: () => true,
     fightLocked: (ev, f) => f.state !== "pre",
     _curRoom: () => (opts.room ? { id: "r1", name: "Room", members: ["u-me", "u-jp"] } : null),
-    _refreshToken: () => Promise.reject(new Error("no")), _adoptSession() {},
+    _refreshToken: () => Promise.reject(new Error("no")), _adoptSession() {}, _refreshSession: () => Promise.resolve(false),
     fetch: (url, init = {}) => {
       const body = init.body ? JSON.parse(init.body) : null;
       calls.push({ url, body });

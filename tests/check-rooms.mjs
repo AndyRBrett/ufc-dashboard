@@ -71,6 +71,13 @@ function makeCtx(opts = {}) {
     __email: opts.email || null,
     _refreshToken: (rt) => { calls.push({ refresh: rt }); return opts.refreshFails ? Promise.reject(new Error("auth 400")) : Promise.resolve({ access_token: "tok-2" }); },
     _adoptSession: (raw) => { ctx.__token = raw.access_token; },
+    // The page's one refresh path (_refreshSession), reduced to what _roomRpc
+    // relies on: true once renewed, false when there is nothing to renew.
+    _refreshSession: () => {
+      let s = null; try { s = JSON.parse(store.get("ufc_sb_session") || "null"); } catch (e) {}
+      if (!s || !s.refresh_token) return Promise.resolve(false);
+      return ctx._refreshToken(s.refresh_token).then((raw) => { ctx._adoptSession(raw); return true; }, () => false);
+    },
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     location: { href: opts.href || "https://x.test/app/index.html", origin: "https://x.test", pathname: "/app/index.html" },
     history: { replaceState: (a, b, url) => { ctx.__url = url; } },

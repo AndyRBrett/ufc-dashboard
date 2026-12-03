@@ -2075,8 +2075,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <p>A private board for your group: same picks, same scoring, just the people in the room — with its own 🏆 belt.</p>
     <div id="roomList" class="room-list"></div>
     <div id="roomNoAcct" style="display:none">
-      <p style="margin-top:14px">Rooms need an email account so you stay in them on any phone. Linking keeps your picks.</p>
-      <button class="nm-btn" onclick="closeRoomSheet();openAcct()">Link an email</button>
+      <p style="margin-top:14px" id="roomNoAcctMsg">Rooms need an email account so you stay in them on any phone. Linking keeps your picks.</p>
+      <button class="nm-btn" id="roomNoAcctBtn" onclick="closeRoomSheet();openAcct()">Link an email</button>
     </div>
     <div id="roomForms" style="display:none">
       <div class="room-form"><input class="nm-input" id="roomJoinCode" placeholder="Invite code or password" maxlength="14" autocapitalize="characters" autocomplete="off" aria-label="Room invite code or password"><button class="nm-btn" onclick="roomJoinSubmit()">Join</button></div>
@@ -2446,42 +2446,99 @@ function _authPost(path,body){return fetch(SUPABASE_URL+path,{method:"POST",head
 function _signInAnon(){return _authPost("/auth/v1/signup",{data:{},gotrue_meta_security:{}});}
 function _refreshToken(rt){return _authPost("/auth/v1/token?grant_type=refresh_token",{refresh_token:rt});}
 function _adoptSession(raw,prev){var ns=_normSession(raw,prev);_saveSession(ns);_applySession(ns);_scheduleRefresh(ns);return USER_ID;}
-function _scheduleRefresh(s){if(_refreshTimer)clearTimeout(_refreshTimer);var now=Math.floor(Date.now()/1000);var delay=Math.max(30,(s.expires_at||now+3600)-now-120)*1000;_refreshTimer=setTimeout(function(){if(s.refresh_token)_refreshToken(s.refresh_token).then(function(r){_adoptSession(r,s);}).catch(function(){setTimeout(_ensureFreshToken,30000);});},delay);}
+function _readSession(){try{return JSON.parse(localStorage.getItem("ufc_sb_session")||"null");}catch(e){return null;}}
+// An email account whose login this device can no longer renew (the server
+// refused the refresh token) is SIGNED OUT, never replaced: the record keeps
+// its user_id and the email as lost_email, with no tokens, so the app reads as
+// that player with the anon key and every write asks them to sign back in as
+// themselves. Minting an anonymous user over it (as this code used to) put a
+// stranger with no picks, no rooms and no email on the phone under the saved
+// nickname, silently (2026-12-03: "Refresh Token Not Found" at 00:57 UTC).
+function _lostEmail(){var s=_readSession();return s&&!s.access_token&&s.lost_email||null;}
+function _sessionLost(s){
+  _sbToken=null;
+  if(s&&s.email&&s.user_id){
+    _saveSession({user_id:s.user_id,lost_email:s.email,lost_at:Math.floor(Date.now()/1000)});
+    USER_ID=s.user_id;
+    if(typeof _onSessionLost==="function")try{_onSessionLost();}catch(e){}
+  }else if(s){s.refresh_token=null;_saveSession(s);}
+}
+// The ONE way a refresh token is spent. Refresh tokens rotate, so two callers
+// spending the same one race (the loser gets a 4xx); every path shares the
+// in-flight call and reads the token from storage, never from a closure that
+// may hold one another copy of the app has already rotated. Resolves true
+// (renewed), false (the server refused it: the session is now lost / dropped);
+// rejects on a network or 5xx error, which changes nothing.
+var _refreshInflight=null;
+function _refreshSession(){
+  if(_refreshInflight)return _refreshInflight;
+  var s=_readSession();
+  if(!s||!s.refresh_token||!s.user_id)return Promise.resolve(false);
+  var spend=function(cur,retried){
+    var rt=cur.refresh_token;
+    return _refreshToken(rt).then(function(raw){_adoptSession(raw,cur);return true;},function(err){
+      if(!/^auth 4\d\d/.test((err&&err.message)||""))throw err;
+      // Another tab or an older copy of the page may have renewed (and so
+      // rotated) the token while this one was in flight: use what is saved now.
+      var now=_readSession();
+      if(!retried&&now&&now.user_id===cur.user_id&&now.refresh_token&&now.refresh_token!==rt){
+        if((now.expires_at||0)>Math.floor(Date.now()/1000)+60){_applySession(now);_scheduleRefresh(now);return true;}
+        return spend(now,true);
+      }
+      _sessionLost(now&&now.user_id===cur.user_id&&now.access_token?now:cur);
+      return false;
+    });
+  };
+  _refreshInflight=spend(s,false).then(function(ok){_refreshInflight=null;return ok;},function(err){_refreshInflight=null;throw err;});
+  return _refreshInflight;
+}
+function _scheduleRefresh(s){if(_refreshTimer)clearTimeout(_refreshTimer);var now=Math.floor(Date.now()/1000);var delay=Math.max(30,(s.expires_at||now+3600)-now-120)*1000;_refreshTimer=setTimeout(function(){_refreshSession().catch(function(){setTimeout(_ensureFreshToken,30000);});},delay);}
 // Refresh the access token when the stored session is expired or about to be.
 // Safe to call before any REST hit: resolves immediately when nothing needs
 // doing, and concurrent callers share one in-flight refresh. On failure the
 // stale JWT is dropped so requests fall back to the anon key — public reads
 // (leaderboard, community picks) must keep working rather than 401.
-var _refreshInflight=null;
 function _ensureFreshToken(){
-  var s=null;try{s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");}catch(e){}
+  var s=_readSession();
   if(!s||!s.access_token||!s.user_id||!s.refresh_token)return Promise.resolve();
   var now=Math.floor(Date.now()/1000);
   if((s.expires_at||0)>now+60){if(!_sbToken)_applySession(s);return Promise.resolve();}
-  if(!_refreshInflight)_refreshInflight=_refreshToken(s.refresh_token)
-    .then(function(r){_adoptSession(r,s);})
-    .catch(function(err){
-      _sbToken=null;
-      // The server rejected the refresh token outright — stop retrying it on
-      // every fetch; _ensureAuth re-signs-in on the next launch.
-      if(/^auth 4\d\d/.test((err&&err.message)||"")){s.refresh_token=null;_saveSession(s);}
-    })
-    .then(function(){_refreshInflight=null;});
-  return _refreshInflight;
+  return _refreshSession().then(function(ok){if(!ok)_sbToken=null;},function(){_sbToken=null;});
 }
-function _ensureAuth(){var stored=null;try{stored=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");}catch(e){}var now=Math.floor(Date.now()/1000);if(stored&&stored.access_token&&!stored.user_id){return fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_ANON,Authorization:"Bearer "+stored.access_token}}).then(function(r){if(!r.ok)throw new Error("user "+r.status);return r.json();}).then(function(u){if(!u||!u.id)throw new Error("no user in response");stored.user_id=u.id;stored.email=u.email||null;_saveSession(stored);_applySession(stored);_scheduleRefresh(stored);return USER_ID;}).catch(function(){return _signInAnon().then(function(r){return _adoptSession(r,null);});});}if(stored&&stored.access_token&&stored.user_id){if(stored.expires_at>now+60){_applySession(stored);_scheduleRefresh(stored);return Promise.resolve(USER_ID);}USER_ID=stored.user_id;if(stored.refresh_token)return _refreshToken(stored.refresh_token).then(function(r){return _adoptSession(r,stored);}).catch(function(err){if(/^auth 4\d\d/.test((err&&err.message)||""))return _signInAnon().then(function(r){return _adoptSession(r,null);});return USER_ID;});}return _signInAnon().then(function(r){return _adoptSession(r,null);});}
-// Never reject: if anonymous sign-in is unavailable (e.g. not yet enabled in the
-// dashboard), fall back to a local id + anon key so the app keeps working during
-// rollout. Owner-scoped writes only take effect once the RLS migration is applied.
+function _ensureAuth(){
+  var stored=_readSession(),now=Math.floor(Date.now()/1000);
+  var anon=function(){return _signInAnon().then(function(r){return _adoptSession(r,null);});};
+  // Signed out (see _sessionLost): stay that player until they sign back in.
+  if(stored&&!stored.access_token&&stored.user_id&&stored.lost_email){USER_ID=stored.user_id;_sbToken=null;return Promise.resolve(USER_ID);}
+  if(stored&&stored.access_token&&!stored.user_id){
+    return fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_ANON,Authorization:"Bearer "+stored.access_token}}).then(function(r){if(!r.ok)throw new Error("user "+r.status);return r.json();}).then(function(u){if(!u||!u.id)throw new Error("no user in response");stored.user_id=u.id;stored.email=u.email||null;_saveSession(stored);_applySession(stored);_scheduleRefresh(stored);return USER_ID;})
+      .catch(function(){
+        // A magic link that didn't take: go back to the session it replaced.
+        if(_hashPrevSession&&_hashPrevSession.user_id){var prev=_hashPrevSession;_hashPrevSession=null;_saveSession(prev);return _ensureAuth();}
+        return anon();
+      });
+  }
+  if(stored&&stored.access_token&&stored.user_id){
+    if(stored.expires_at>now+60){_applySession(stored);_scheduleRefresh(stored);return Promise.resolve(USER_ID);}
+    USER_ID=stored.user_id;
+    if(!stored.refresh_token){if(stored.email){_sessionLost(stored);return Promise.resolve(USER_ID);}return anon();}
+    return _refreshSession().then(function(ok){
+      if(ok)return USER_ID;
+      return _lostEmail()?USER_ID:anon();   // an email account stays itself, signed out
+    },function(){return USER_ID;});
+  }
+  return anon();
+}
 // Magic-link landing: if the URL hash carries a session (user tapped the email
 // link in a browser), store it so _ensureAuth adopts it instead of the old one.
-var _hashSignIn=false,_hashPrevId=null;
+var _hashSignIn=false,_hashPrevId=null,_hashPrevSession=null;
 try{
   if(location.hash&&location.hash.indexOf("access_token=")>=0){
     var _hp={};location.hash.slice(1).split("&").forEach(function(kv){var p=kv.split("=");_hp[p[0]]=decodeURIComponent(p[1]||"");});
     if(_hp.access_token&&_hp.refresh_token){
       var _prevS=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");
       _hashPrevId=_prevS&&_prevS.user_id||null;
+      _hashPrevSession=_prevS&&_prevS.user_id?_prevS:null;
       localStorage.setItem("ufc_sb_session",JSON.stringify({access_token:_hp.access_token,refresh_token:_hp.refresh_token,expires_at:Math.floor(Date.now()/1000)+(+_hp.expires_in||3600),user_id:null}));
       _hashSignIn=true;
       history.replaceState(null,"",location.pathname+location.search);
@@ -3550,13 +3607,9 @@ function _sbQ(ev,fight){return"?user_id=eq."+encodeURIComponent(USER_ID)+"&event
 function findByKey(key){if(!_fightIndex)_buildFightIndex();return _fightIndex[key]||null;}
 
 function _jwtAnon(){try{return JSON.parse(atob(_sbToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).is_anonymous===true;}catch(e){return false;}}
-var _acctTokInflight=null;
 function _accountToken(){
   if(!_sbToken||!_sessEmail()||!_jwtAnon())return Promise.resolve();
-  var s=null;try{s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");}catch(e){}
-  if(!s||!s.refresh_token)return Promise.resolve();
-  if(!_acctTokInflight)_acctTokInflight=_refreshToken(s.refresh_token).then(function(raw){_adoptSession(raw,s);}).catch(function(){}).then(function(){_acctTokInflight=null;});
-  return _acctTokInflight;
+  return _refreshSession().catch(function(){});
 }
 function syncPick(ev,fight,notifyFriends){
   if(!userName)return Promise.resolve(null);
@@ -4120,7 +4173,7 @@ function _syncProfile(){
   var em=_sessEmail();
   var nm=document.getElementById("drawerName");if(nm)nm.textContent=(n&&splitNick(n).name)||"Picked Fight";  // the emoji is the avatar beside it
   var sub=document.getElementById("drawerSub");
-  if(sub)sub.textContent=em?em:"Not signed in · Tap to sign in";
+  if(sub)sub.textContent=em?em:_lostEmail()?"Signed out · Tap to sign back in":"Not signed in · Tap to sign in";
   // Edit Profile sits under the sign-in row, for a signed-in account.
   var pb=document.getElementById("profileBtn");if(pb)pb.style.display=em?"":"none";
   // Year Wrapped is a December thing: the year is nearly done by then.
@@ -5347,6 +5400,7 @@ function _pickNeedsAccount(cb){
   }
   window._pp=cb||null;_acctHoldsPick=true;
   openAcct();
+  if(_lostEmail()){document.getElementById("acctTitle").textContent="Sign Back In to Pick";document.getElementById("acctDesc").textContent=LOST_LINE;return true;}
   document.getElementById("acctTitle").textContent="Sign In to Pick";
   document.getElementById("acctDesc").textContent="Picks are for email accounts. Enter your email and we'll send a one-time code. Your picks and your spot on the board follow you to any phone.";
   return true;
@@ -5487,7 +5541,16 @@ function _commitName(emoji,v){
 /* ===== Account: magic-link email (one-time code, PWA-safe) ===== */
 var _acctPending=null,_acctMode=null;
 function _sessEmail(){try{var s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");return s&&s.email||null;}catch(e){return null;}}
-function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()||"Sign In / Link Email";_syncProfile();}
+function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()||(_lostEmail()?"Sign back in":"Sign In / Link Email");_syncProfile();}
+// The login this device held expired and the server wouldn't renew it
+// (_sessionLost): show it as signed out everywhere, at once, not on next boot.
+function _onSessionLost(){
+  _syncAcctBtn();
+  if(typeof _rooms!=="undefined"){_rooms=[];if(typeof _syncRoomBtn==="function")_syncRoomBtn();}
+  var rb=document.getElementById("roomBg");if(rb&&rb.classList.contains("open")&&typeof renderRoomSheet==="function")renderRoomSheet();
+}
+// One line for every "you need an account" prompt shown to a signed-out player.
+var LOST_LINE="Your sign-in on this phone expired. Sign back in with the same email and everything is where you left it.";
 function openAcct(){
   var em=_sessEmail();
   // "link" upgrades the current anonymous identity in place (same user_id, picks
@@ -5502,7 +5565,12 @@ function openAcct(){
   else row.style.display="none";
   document.getElementById("acctErr").style.display="none";
   document.getElementById("acctCodeWrap").style.display="none";
-  document.getElementById("acctEmail").value="";
+  var lost=!em&&_lostEmail();
+  if(lost){
+    document.getElementById("acctTitle").textContent="Sign Back In";
+    document.getElementById("acctDesc").textContent=LOST_LINE+" We'll send a one-time code to "+lost+".";
+  }
+  document.getElementById("acctEmail").value=lost||"";
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
   document.getElementById("acctBg").classList.add("open");
@@ -10584,9 +10652,7 @@ function _roomRpc(fn,args){
   var call=function(){return _roomApi("/rest/v1/rpc/"+fn,{method:"POST",body:args});};
   return _authReady.then(call).catch(function(err){
     if(!/link an email/i.test((err&&err.message)||"")||!_sessEmail())throw err;
-    var s=null;try{s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");}catch(e){}
-    if(!s||!s.refresh_token)throw err;
-    return _refreshToken(s.refresh_token).then(function(raw){_adoptSession(raw,s);}).then(call);
+    return _refreshSession().then(function(ok){if(!ok)throw err;return call();});
   });
 }
 function _lbPanelOpen(){var p=document.getElementById("lbPanel");return !!(p&&p.classList.contains("open"));}
@@ -10650,7 +10716,7 @@ function selectRoom(id){
 function _needAccount(why){
   openAcct();
   var d=document.getElementById("acctDesc");
-  if(d)d.textContent=why+" Rooms are for email accounts, so you stay in them on any phone — and linking keeps your picks.";
+  if(d)d.textContent=typeof _lostEmail==="function"&&_lostEmail()?LOST_LINE:why+" Rooms are for email accounts, so you stay in them on any phone — and linking keeps your picks.";
 }
 function joinRoom(code){
   code=normRoomCode(code);
@@ -10764,6 +10830,11 @@ function renderRoomSheet(){
   box.innerHTML="";
   var signed=!!_sessEmail();
   document.getElementById("roomNoAcct").style.display=signed?"none":"block";
+  // Signed out (an expired login), not account-less: the rooms are still theirs.
+  var lost=!signed&&typeof _lostEmail==="function"&&_lostEmail();
+  var nm=document.getElementById("roomNoAcctMsg"),nb=document.getElementById("roomNoAcctBtn");
+  if(nm)nm.textContent=lost?"Your sign-in on this phone expired. Sign back in to see your rooms: nothing in them has changed.":"Rooms need an email account so you stay in them on any phone. Linking keeps your picks.";
+  if(nb)nb.textContent=lost?"Sign back in":"Link an email";
   document.getElementById("roomForms").style.display=signed?"block":"none";
   var row=function(id,label,sub){
     var b=_rmEl("button","room-row"+((lbRoom||null)===id||(!id&&!_curRoom())?" on":""));
@@ -11263,7 +11334,7 @@ function renderFantasy(){
   else box.appendChild(_fzEl("p","fz-rules","Draft up to "+FANTASY_ROSTER+" fighters for the "+_fz.season+" season. A win is "+FANTASY_WIN+
     " points, a KO/TKO or submission win "+(FANTASY_WIN+FANTASY_FINISH)+". Points count from cards after the day you draft. A fighter can be on one roster per room, and a draft can be undone for 24 hours."));
   if(!r){box.appendChild(_fzEl("p","fz-note","Pick a room in 👥 Rooms first."));return;}
-  if(_fz.state==="noacct"){box.appendChild(_fzEl("p","fz-note","Fantasy leagues are for email accounts, like rooms."));return;}
+  if(_fz.state==="noacct"){box.appendChild(_fzEl("p","fz-note",typeof _lostEmail==="function"&&_lostEmail()?"Your sign-in on this phone expired. Sign back in to see your league.":"Fantasy leagues are for email accounts, like rooms."));return;}
   if(_fz.state==="off"){box.appendChild(_fzEl("p","fz-note","The fantasy league isn't switched on yet. Check back soon."));return;}
   if(_fz.state==="error"){box.appendChild(_fzEl("p","fz-note","Couldn't load the draft. Pull to refresh or try again in a minute."));return;}
   if(_fz.state==="loading"){box.appendChild(_fzEl("p","fz-note","Loading the draft…"));return;}
@@ -11512,7 +11583,7 @@ function fnRenderScore(f){
   el.appendChild(mk("div","rs-verdict",_rsVerdictText(f,rsVerdict(f,card))));
   var room=typeof _curRoom==="function"?_curRoom():null;
   if(!room)return;
-  if(!_sessEmail()){el.appendChild(mk("div","rs-note","Rooms compare cards for email accounts."));return;}
+  if(!_sessEmail()){el.appendChild(mk("div","rs-note",typeof _lostEmail==="function"&&_lostEmail()?"Sign back in to compare cards with your room.":"Rooms compare cards for email accounts."));return;}
   // The cards held are for one room and card; another room selected since (or
   // another card) reads afresh rather than showing the old room's members.
   if(_rs.room.key!==room.id+"|"+(fnEv&&fnEv.date)){rsLoadRoom();return;}
@@ -11718,7 +11789,7 @@ function openInvite(){
   if(!_sessEmail()){
     openAcct();
     var d=document.getElementById("acctDesc");
-    if(d)d.textContent="Link an email to get your invite link. Linking keeps your picks.";
+    if(d)d.textContent=typeof _lostEmail==="function"&&_lostEmail()?LOST_LINE:"Link an email to get your invite link. Linking keeps your picks.";
     return;
   }
   document.getElementById("inviteBg").classList.add("open");
