@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T11:15:52Z",
+  "generated_at": "2026-12-03T12:16:38Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24056,12 +24056,17 @@
           "f1": "Ian Machado Garry",
           "f2": "Yaroslav Amosov",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -174,
               "f2_odds": 140
+            },
+            {
+              "at": "2026-12-03T12:16:37Z",
+              "f1_odds": -172,
+              "f2_odds": 138
             }
           ],
           "open": {
@@ -24221,12 +24226,17 @@
           "f1": "Bruno Gustavo da Silva",
           "f2": "Jafel Filho",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": 112,
               "f2_odds": -138
+            },
+            {
+              "at": "2026-12-03T12:16:37Z",
+              "f1_odds": 109,
+              "f2_odds": -135
             }
           ],
           "open": {
@@ -26390,7 +26400,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Jafel Filho",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 112,
         "close": null,
         "clv": null
@@ -28842,7 +28852,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Yaroslav Amosov",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -174,
         "close": null,
         "clv": null
@@ -32729,7 +32739,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Ian Machado Garry",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 140,
         "close": null,
         "clv": null
@@ -32949,7 +32959,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Bruno Gustavo da Silva",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -138,
         "close": null,
         "clv": null
