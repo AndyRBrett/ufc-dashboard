@@ -43,7 +43,7 @@ function makeCtx(room) {
   const ctx = vm.createContext({
     console: { log() {}, warn() {}, error: console.error }, Object, Array, String, JSON, Math, Date, Number,
     document: { getElementById: (id) => els[id] || (els[id] = node("div")), createElement: node },
-    _fnPicksByFight: {}, _curRoom: () => room || null,
+    _fnPicksAllBouts: {}, _curRoom: () => room || null,
   });
   vm.runInContext(SCORING, ctx);
   vm.runInContext(fn("pk") + "\n" + fn("_fnNameShort") + "\n" + fn("_noWinnerLbl"), ctx);
@@ -59,7 +59,7 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   const fights = [bout("Jon Jones", "Tom Aspinall", { winner: "Jon Jones", method: "KO/TKO", round: 2, state: "post" }), bout("Ana Lima", "Bea Kowal")];
   ctx.tkSync(ev, fights);
   check("opening the view mid-card doesn't replay fights already over", lines(ctx) === "" && ctx.__els["fnl-ticker"].hidden === true);
-  ctx._fnPicksByFight[ev.date + "|Ana Lima|Bea Kowal"] = {
+  ctx._fnPicksAllBouts[ev.date + "|Ana Lima|Bea Kowal"] = {
     f1: [{ nickname: "🥊 Andy", user_id: "u1" }, { nickname: "🦂 JP", user_id: "u2" }],
     f2: [{ nickname: "<img src=x onerror=alert(1)>", user_id: "u3" }],
   };
@@ -88,7 +88,7 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   const ctx = makeCtx({ id: "r1", members: ["u1", "u3"] });
   const fights = [bout("Ana Lima", "Bea Kowal")];
   ctx.tkSync(ev, fights);
-  ctx._fnPicksByFight[ev.date + "|Ana Lima|Bea Kowal"] = {
+  ctx._fnPicksAllBouts[ev.date + "|Ana Lima|Bea Kowal"] = {
     f1: [{ nickname: "🥊 Andy", user_id: "u1" }, { nickname: "🦂 JP", user_id: "u2" }],
     f2: [{ nickname: "🐻 Bo", user_id: "u4" }],
   };
@@ -102,6 +102,20 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   check("…and only its members' reactions", /💀 Andy/.test(lines(ctx)) && !/💀 JP/.test(lines(ctx)));
 }
 {
+  // Reactions that came in under Everyone, then a room is picked mid-card.
+  let room = null;
+  const ctx = makeCtx();
+  ctx._curRoom = () => room;
+  ctx.tkSync(ev, [bout("Ana Lima", "Bea Kowal")]);
+  ctx.tkOnReaction({ e: "🔥", by: "🦂 JP", uid: "u2" }, 1000);
+  ctx.tkOnReaction({ e: "👏", by: "🥊 Andy", uid: "u1" }, 2000);
+  check("under Everyone, everyone's reactions show", /JP/.test(lines(ctx)) && /Andy/.test(lines(ctx)));
+  room = { id: "r1", members: ["u1"] };
+  check("switching to a room drops the reactions of people outside it", /👏 Andy/.test(lines(ctx)) && !/JP/.test(lines(ctx)));
+  room = { id: "r2", members: ["u9"] };
+  check("…and hides the feed when nothing in it is the room's", lines(ctx) === "" && ctx.__els["fnl-ticker"].hidden === true);
+}
+{
   const ctx = makeCtx();
   const fights = [bout("Ana Lima", "Bea Kowal")];
   ctx.tkSync(ev, fights);
@@ -109,6 +123,9 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   ctx.tkSync(ev, fights);
   check("a draw or no contest gets a line with no winner", /🏁 Ana Lima vs Bea Kowal: Draw/.test(lines(ctx)) && !/Called it|Missed/.test(lines(ctx)));
 }
+check("the ticker's picks keep the prelims when Ranks shows Main Card only",
+  /_fnPicksAllBouts=lbScope==="main"\?_fnIndexPicks\(boardStandings\(_boardRows,roomScope\(\{[^}]*mainCard:false\}\)\)\):_fnPicksByFight;/.test(html) &&
+  /_fnPicksAllBouts\[it\.key\]/.test(blk));
 const live = fn("updateFNLive"), react = fn("fnReact");
 check("the live view syncs and draws the ticker", /tkSync\(fnEv,fnFights\)/.test(live) && /tkRender\(\)/.test(live));
 check("your own reactions and everyone else's go in", /tkOnReaction\(\{e:emoji,by:userName,uid:USER_ID\}\)/.test(react) && /_fnOnReaction\(function\(p\)\{[^}]*tkOnReaction\(p\)/.test(html));

@@ -3375,7 +3375,7 @@ var communityPicks={};
   }catch(e){}
 })();
 var fnFights=[],fnIdx=0,fnEv=null,fnPickedAny=false;
-var fnLive=false,fnAutoFollow=true,_fnReactCbs=[],_fnPicksByFight={},_fnStandSnapshot={},_fnRevealed={};
+var fnLive=false,fnAutoFollow=true,_fnReactCbs=[],_fnPicksByFight={},_fnPicksAllBouts={},_fnStandSnapshot={},_fnRevealed={};
 var notifActive=false;
 var _openMore={};var _collapsed={};
 var _lbSorted=[];
@@ -10407,6 +10407,22 @@ function roomHas(r){var m=Object.create(null);r.members.forEach(function(u){m[u]
 // room shows picks early (an owner flipping it on another phone must re-render
 // a member's board, or switched-off picks stay up until the next refresh).
 function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0):"";}
+// Each fight's picks, by side, from scored board users: who had whom, for the
+// live view's fans and the watch-party ticker.
+function _fnIndexPicks(users){
+  var idx={};
+  users.forEach(function(u){
+    u.picks.forEach(function(p){
+      var ev=null,fight=null;
+      for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].date===p.evDate){ev=EVENTS[i];for(var j=0;j<ev.fights.length;j++){var f=ev.fights[j];if(nmBout(f,p.f1,p.f2)){fight=f;break;}}break;}}
+      if(!ev||!fight)return;
+      var key=pk(ev,fight);
+      if(!idx[key])idx[key]={f1:[],f2:[]};
+      idx[key][nmEq(p.pick,fight.f1.n)?"f1":"f2"].push({nickname:u.nickname,user_id:u.user_id,isMe:u.isMe,locked:!!p.locked,method:p.method||""});
+    });
+  });
+  return idx;
+}
 // The selected room, or null for Everyone. A room you've left, or that its
 // owner deleted, falls back to Everyone rather than an empty board.
 function _curRoom(){return lbRoom?_roomById(lbRoom):null;}
@@ -11463,7 +11479,8 @@ function roomRecapEl(date){
 // called it (with a room selected on Ranks, that room's members only, else
 // the whole group); each reaction (🔥 😱 👏 💀 🤣) adds a line, a burst from
 // one person folding into ×N. Nothing new is stored or sent: it reads the
-// picks the live view already has and the reactions already on the channel.
+// picks the live view already has (all bouts, whatever Ranks' Main Card
+// filter) and the reactions already on the channel.
 // Text only. Opening the view mid-card starts the feed from there, rather
 // than replaying every fight already over.
 var TK_MAX=12,TK_EMOJI=["🔥","😱","👏","💀","🤣"];
@@ -11515,7 +11532,7 @@ function tkResultText(it){
     lines.push("🏁 "+_fnNameShort(f.winner)+" def. "+_fnNameShort(loser)+(f.method?" · "+f.method:"")+(f.round?" · R"+f.round:""));
   }else lines.push("🏁 "+_fnNameShort(f.f1.n)+" vs "+_fnNameShort(f.f2.n)+": "+(typeof _noWinnerLbl==="function"?_noWinnerLbl(f):"no winner"));
   if(!f.winner)return lines;
-  var b=_fnPicksByFight[it.key]||{f1:[],f2:[]},keep=_tkRoomKeep();
+  var b=_fnPicksAllBouts[it.key]||{f1:[],f2:[]},keep=_tkRoomKeep();
   var side=f.winner===f.f1.n?"f1":"f2",other=side==="f1"?"f2":"f1";
   var inR=function(u){return !keep||keep(u.user_id);};
   var hit=(b[side]||[]).filter(inR),miss=(b[other]||[]).filter(inR);
@@ -11528,8 +11545,12 @@ function tkRender(){
   var el=document.getElementById("fnl-ticker");
   if(!el)return;
   el.textContent="";
-  el.hidden=!_tk.items.length;
-  _tk.items.forEach(function(it){
+  // The room is checked again here, not only as reactions arrive: switching
+  // rooms mid-card must drop the reactions of people outside the new one.
+  var keep=_tkRoomKeep();
+  var shown=_tk.items.filter(function(it){return it.kind!=="react"||!keep||keep(it.uid);});
+  el.hidden=!shown.length;
+  shown.forEach(function(it){
     var row=document.createElement("div");
     row.className="fnl-tk-row"+(it.kind==="result"?" res":"");
     if(it.kind==="result"){
@@ -12404,17 +12425,10 @@ function loadLeaderboard(isLive){
     }
     // Index picks per fight (from the DEDUPED users) for Fight Night LIVE fans, and publish
     // _lbSorted now so the live view has data even when a panel early-return fires below.
-    _fnPicksByFight={};
-    sorted.forEach(function(u){
-      u.picks.forEach(function(p){
-        var ev=null,fight=null;
-        for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].date===p.evDate){ev=EVENTS[i];for(var j=0;j<ev.fights.length;j++){var f=ev.fights[j];if(nmBout(f,p.f1,p.f2)){fight=f;break;}}break;}}
-        if(!ev||!fight)return;
-        var key=pk(ev,fight);
-        if(!_fnPicksByFight[key])_fnPicksByFight[key]={f1:[],f2:[]};
-        _fnPicksByFight[key][nmEq(p.pick,fight.f1.n)?"f1":"f2"].push({nickname:u.nickname,user_id:u.user_id,isMe:u.isMe,locked:!!p.locked,method:p.method||""});
-      });
-    });
+    _fnPicksByFight=_fnIndexPicks(sorted);
+    // The watch-party ticker follows the whole card, so with Main Card picked
+    // on Ranks it gets its own index with the prelims kept (same room).
+    _fnPicksAllBouts=lbScope==="main"?_fnIndexPicks(boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:false}))):_fnPicksByFight;
     _lbSorted=sorted;
     if(fnLive&&fnModeOpen())updateFNLive();
     if(sorted.length===0){
