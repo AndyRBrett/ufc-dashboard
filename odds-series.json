@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T13:16:17Z",
+  "generated_at": "2026-12-03T14:21:22Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24081,12 +24081,17 @@
           "f1": "Luke Riley",
           "f2": "Gabriel Santos",
           "lbl": "Co-Main",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -130,
               "f2_odds": 105
+            },
+            {
+              "at": "2026-12-03T14:21:22Z",
+              "f1_odds": -128,
+              "f2_odds": 104
             }
           ],
           "open": {
@@ -24186,12 +24191,17 @@
           "f1": "Abdul Hussein",
           "f2": "Hecher Sosa",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -187,
               "f2_odds": 150
+            },
+            {
+              "at": "2026-12-03T14:21:22Z",
+              "f1_odds": -189,
+              "f2_odds": 151
             }
           ],
           "open": {
@@ -24251,12 +24261,17 @@
           "f1": "Pavel Andrusca",
           "f2": "Mehemmedeli Osmanli",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
               "f1_odds": -139,
               "f2_odds": 113
+            },
+            {
+              "at": "2026-12-03T14:21:22Z",
+              "f1_odds": -137,
+              "f2_odds": 112
             }
           ],
           "open": {
@@ -24271,7 +24286,7 @@
           "f1": "Marco Tulio",
           "f2": "Park Jun-yong",
           "lbl": "Prelim",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
@@ -24282,6 +24297,11 @@
               "at": "2026-12-03T05:36:10Z",
               "f1_odds": -181,
               "f2_odds": 145
+            },
+            {
+              "at": "2026-12-03T14:21:22Z",
+              "f1_odds": -185,
+              "f2_odds": 148
             }
           ],
           "open": {
@@ -24296,7 +24316,7 @@
           "f1": "Anvarbek Daniyalbekov",
           "f2": "Robert Bryczek",
           "lbl": "Prelim",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-03T00:51:36Z",
@@ -24307,6 +24327,11 @@
               "at": "2026-12-03T09:51:05Z",
               "f1_odds": -254,
               "f2_odds": 200
+            },
+            {
+              "at": "2026-12-03T14:21:22Z",
+              "f1_odds": -290,
+              "f2_odds": 223
             }
           ],
           "open": {
@@ -27868,7 +27893,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Gabriel Santos",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -130,
         "close": null,
         "clv": null
@@ -29940,7 +29965,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Mehemmedeli Osmanli",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -139,
         "close": null,
         "clv": null
@@ -30569,7 +30594,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Anvarbek Daniyalbekov",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": 190,
         "close": null,
         "clv": null
@@ -30748,7 +30773,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Pavel Andrusca",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 113,
         "close": null,
         "clv": null
@@ -32759,7 +32784,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Luke Riley",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 105,
         "close": null,
         "clv": null
@@ -32899,7 +32924,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Hecher Sosa",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -187,
         "close": null,
         "clv": null
@@ -32919,7 +32944,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Abdul Hussein",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 150,
         "close": null,
         "clv": null
@@ -32979,7 +33004,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Park Jun-yong",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": -180,
         "close": null,
         "clv": null
@@ -32999,7 +33024,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Marco Tulio",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": 144,
         "close": null,
         "clv": null
@@ -33019,7 +33044,7 @@
         "event_id": "2026-12-05:ufc-fight-night-295",
         "opponent": "Robert Bryczek",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": -241,
         "close": null,
         "clv": null
