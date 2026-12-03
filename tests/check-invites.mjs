@@ -95,7 +95,7 @@ async function err(fn) { try { await fn(); return ""; } catch (e) { return e.mes
   const a = (await as(OLD, "select public.my_invite() j")).rows[0].j;
   const b = (await as(OLD, "select public.my_invite() j")).rows[0].j;
   check("my_invite makes one 10-character code per account and keeps it", /^[0-9A-HJKMNP-TV-Z]{10}$/.test(a.code) && a.code === b.code);
-  check("...and says the caller is a founder, with the cutoff", a.founder === true && /^2027-01-01/.test(String(a.founding_until)));
+  check("...and says the caller is a founder, with the cutoff", a.founder === true && Date.parse(a.founding_until) === Date.UTC(2027, 0, 1, 5));
   const late = (await as(LATE, "select public.my_invite() j")).rows[0].j;
   check("an account made after the cutoff is not a founder", late.founder === false);
   globalThis.CODE = a.code;

@@ -917,6 +917,18 @@ body.sport-other .ps-all{display:none}
 .ai-event-btn{flex:1;background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);font:600 11px var(--font-body);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s,border-color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
 .ai-event-btn:hover{color:var(--text);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 .ai-event-btn.btn-gold{border-color:var(--gold-border);color:var(--gold)}
+.ev-watch-plan{margin:9px 16px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--btn-bg);color:var(--text)}
+.ev-watch-summary{cursor:pointer;min-height:44px;padding:11px 12px;line-height:22px}
+.ev-watch-summary strong{margin-left:4px}
+.ev-watch-summary span{float:right;color:var(--muted2);font-size:12px}
+.ev-watch-body{padding:0 12px 10px}
+.ev-watch-note{margin:6px 0;color:var(--muted2);font-size:12px}
+.ev-watch-note:empty{display:none}
+.ev-watch-times{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.ev-watch-times dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.ev-watch-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ev-watch-actions button{min-height:44px;flex:1 1 115px}
+.ev-watch-copy:not([hidden]){width:100%;min-height:85px;margin-top:8px;font-size:16px}
 /* Fight Week Intel — curated links out to interviews/breakdowns/camp pieces.
    Served from the static intel.json, so rendering it costs no API call. */
 .intel-wrap{border-bottom:1px solid var(--border)}
@@ -8099,6 +8111,106 @@ function intelAgo(iso){
   if(h<24)return h+"h ago";
   var d=Math.round(h/24);return d+"d ago";
 }
+// watch-plan:start
+// UTC conversion uses the same card-date Eastern offset as the lock clocks.
+function watchPlanSlots(ev,now){
+  if(!ev||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date||""))return [];
+  var d=new Date(ev.date+"T00:00:00Z");
+  if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==ev.date)return [];
+  return [["early","Early prelims",ev.earlyPrelimTime],["prelims","Prelims",ev.prelimTime],["main","Main card",ev.time]]
+    .filter(function(s){return /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(s[2]||"");})
+    .map(function(s){return {key:s[0],label:s[1],et:s[2],start:_segMs(ev,s[2])};})
+    .filter(function(s){return Number.isFinite(s.start)&&s.start>now;})
+    .sort(function(a,b){return a.start-b.start;});
+}
+function watchPlanEscape(value){
+  return String(value||"").replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/([,;])/g,"\\$1");
+}
+function watchPlanFold(line){
+  var enc=new TextEncoder(),out="",used=0;
+  for(var ch of line){
+    var bytes=enc.encode(ch).length;
+    if(used+bytes>75){out+="\r\n ";used=1;}
+    out+=ch;used+=bytes;
+  }
+  return out;
+}
+function watchPlanCalendar(ev,slots,now){
+  function stamp(value){return new Date(value).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");}
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Picked Fight//Watch Plan//EN","CALSCALE:GREGORIAN"];
+  slots.forEach(function(slot){
+    // One UFC card per card date. Keep the segment UID independent of a late
+    // bout replacement or a changed broadcast time.
+    lines.push("BEGIN:VEVENT","UID:ufc-"+ev.date+"-"+slot.key+"@pickedfight",
+      "DTSTAMP:"+stamp(now),"DTSTART:"+stamp(slot.start),
+      "SUMMARY:"+watchPlanEscape(ev.name+" | "+slot.label),
+      "DESCRIPTION:"+watchPlanEscape("Published start time. Check Picked Fight for changes."));
+    var location=[ev.venue,ev.loc].filter(Boolean).join(", ");
+    if(location)lines.push("LOCATION:"+watchPlanEscape(location));
+    lines.push("END:VEVENT");
+  });
+  return lines.concat("END:VCALENDAR").map(watchPlanFold).join("\r\n")+"\r\n";
+}
+function watchPlanText(ev,slots){
+  return [ev.name+" • "+fmtDate(ev.date)].concat(slots.map(function(slot){
+    return slot.label+": "+to12hr(slot.et)+" ET";
+  }),ev.tv?["Watch: "+ev.tv]:[],["https://andyrbrett.github.io/ufc-dashboard/"]).join("\n");
+}
+function makeWatchPlan(ev){
+  var slots=watchPlanSlots(ev,Date.now());
+  if(!slots.length)return null;
+  var el=_spEl("details","ev-watch-plan");
+  var header=_spEl("summary","ev-watch-summary");
+  header.append(_spEl("strong","","Watch Plan"),_spEl("span","","Calendar & sharing"));
+  el.appendChild(header);
+  var body=_spEl("div","ev-watch-body");
+  body.appendChild(_spEl("p","ev-watch-note","Upcoming start times in your time zone."));
+  var list=_spEl("dl","ev-watch-times");
+  var local=new Intl.DateTimeFormat(undefined,{weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+  slots.forEach(function(slot){
+    list.append(_spEl("dt","",slot.label),_spEl("dd","",local.format(slot.start)));
+  });
+  body.appendChild(list);
+  var actions=_spEl("div","ev-watch-actions");
+  function control(label,fn){
+    var button=_spEl("button","ai-event-btn",label);button.type="button";button.onclick=fn;actions.appendChild(button);
+  }
+  var note=_spEl("p","ev-watch-note","");
+  note.setAttribute("role","status");
+  var manual=_spEl("textarea","ev-watch-copy");
+  manual.readOnly=true;manual.hidden=true;manual.setAttribute("aria-label","Schedule to copy");
+  function remaining(){
+    var upcoming=watchPlanSlots(ev,Date.now());
+    if(!upcoming.length)note.textContent="All listed segments have started.";
+    return upcoming;
+  }
+  control("Add to calendar",function(){
+    var upcoming=remaining();if(!upcoming.length)return;
+    var file=new File([watchPlanCalendar(ev,upcoming,Date.now())],"picked-fight-"+ev.date+".ics",{type:"text/calendar"});
+    _shareImageFile(file,ev.name+" Watch Plan","calendar file");
+  });
+  control("Share schedule",function(){
+    var upcoming=remaining();if(!upcoming.length)return;
+    var text=watchPlanText(ev,upcoming);
+    function showCopy(){manual.value=text;manual.hidden=false;manual.focus();manual.select();}
+    function copy(){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){note.textContent="Schedule copied.";},showCopy);
+      }else showCopy();
+    }
+    if(navigator.share){navigator.share({title:ev.name,text:text}).catch(function(e){if(!e||e.name!=="AbortError")copy();});}
+    else copy();
+  });
+  var openMissing=ev.fights.filter(function(f){return !preds[pk(ev,f)]&&!fightLocked(ev,f);}).length;
+  if(openMissing){
+    control("Quick Pick ("+openMissing+" open)",function(){openFN(ev);});
+  }
+  body.append(actions,note,manual);
+  el.appendChild(body);
+  return el;
+}
+// watch-plan:end
+
 function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var frag=document.createDocumentFragment();
   var du=daysOut(ev.date);
@@ -8140,6 +8252,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
     parlayBtn.onclick=function(e){e.stopPropagation();openParlay(evRef,eiRef);};
     tb.appendChild(chatBtn);tb.appendChild(parlayBtn);fw.appendChild(tb);
   })(ev,ei);
+  var watchPlan=makeWatchPlan(ev);
+  if(watchPlan)fw.appendChild(watchPlan);
   // Fight Week Intel sits between the toolbar and the card. Populated async from
   // the static intel.json, and left entirely absent when there is nothing for
   // this event — an empty "no intel" box every week is worse than no box.
