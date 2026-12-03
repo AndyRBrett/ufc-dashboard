@@ -25,7 +25,7 @@ import http from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchChromium } from "./lib/browser.mjs";
+import { launchChromium, NO_PROD_DB_ARG } from "./lib/browser.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
@@ -166,6 +166,24 @@ for (const [label, reply] of [["a refusal", { status: 400, json: { msg: "not fou
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await launchChromium(chromium);
   try {
+    // No test browser reaches the real project: an unstubbed request fails
+    // like an offline phone instead of signing up a throwaway user in
+    // production (61,659 of them piled up before this, 2026-07 to 2026-12).
+    {
+      const page = await browser.newPage();
+      await page.goto(base + "/manifest.json").catch(() => {});
+      const r = await page.evaluate(() => fetch("https://gkccophrdqtqcowmblre.supabase.co/auth/v1/health").then((x) => "reached " + x.status, (e) => "blocked: " + e.message));
+      check("browser: a test browser can't reach the real Supabase project", /^blocked/.test(r) || (console.error("    " + r), false));
+      await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
+      const stubbed = await page.evaluate(() => fetch("https://gkccophrdqtqcowmblre.supabase.co/x").then((x) => x.json()).then((j) => j.ok, () => false));
+      check("...while a test's own stub still answers", stubbed === true);
+      // The line above can pass on a network that's offline anyway: hold the
+      // launcher itself to the rule too.
+      let seen = null;
+      await launchChromium({ launch: (o) => { seen = o; return Promise.resolve(null); } }, { args: ["--x"] });
+      check("every test browser launches with *.supabase.co unresolvable", /MAP \*\.supabase\.co ~NOTFOUND/.test(NO_PROD_DB_ARG) && seen && seen.args.includes(NO_PROD_DB_ARG) && seen.args.includes("--x"));
+      await page.close();
+    }
     const page = await browser.newPage(), calls = [], errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript((now) => {
