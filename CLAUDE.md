@@ -68,7 +68,7 @@ other.
 | `npm run check:sports` | the sport switcher showing with nothing to pick, a PFL pick saved untagged or after its lock, another sport scored on the UFC board, or its board drifting from `pickPts` (method, 🔒, underdog) |
 | `npm run check:rooms` | a room's board scoring differently from the main board, an anonymous device joining a room, or an invite link re-joining / re-prompting |
 | `npm run check:auth` | an email account whose sign-in renewal is refused being swapped for a new anonymous user (it must be signed out, uid and email kept), two callers spending one refresh token, or the app saying "Not signed in" instead of "sign back in"; a test browser able to reach the real Supabase project |
-| `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the database's fighter key drifting from `fantasyKey`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
+| `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the live draft starting without the commissioner, a pick out of turn or before the start, a run-out clock not drafting from the queue, a release mid-draft or a queue readable by others; the database's fighter key or snake order drifting from `fantasyKey` / `fantasySnakeSeat`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
 | `npm run check:rounds` | a fight-night scorecard written by an anonymous session, off fight night, with a score no judge gives or past the per-card cap; a room's cards reaching a non-member; a card losing its bout when the scrape flips the fighters; the judges' comparison saying the wrong thing; or the scorecard sending anything before 0026 is applied |
 | `npm run check:recap` | the paid room recap doing anything before `ROOM_RECAP_ENABLED=1`, answering a non-member or an unfinished card, writing a second recap of a card, running past a cap, keeping a recap with a number its facts don't hold, or taking facts from the caller; `room_recaps` (0027) readable outside the room, writable by a member, or outliving a member who left; the Card Recap block showing before 0027 or sending more than the room and card |
 | `npm run check:bundle` | send-reminders running last release's Lab code (a stale `_shared/lab-bundle.js`), or `parseDataJs` reading data.js differently from running it |
@@ -1347,6 +1347,37 @@ last season's final table one tap away after the draft rolls over. The sheet
 (`// fantasy:start` in index.html) reads "not switched on yet" until 0025 is
 applied, and renders names with `textContent`. 0025 is applied by hand; the
 table is in 0014's delete list and `privacy.html`.
+
+### Live draft and the league sheet (0028)
+
+0028 adds the live draft. `fantasy_leagues` (one row per room and season:
+status `drafting`/`done`, `draft_order` of user ids, 5 rounds, `pick_seconds`,
+`turn`, `turn_started_at`) and `fantasy_queue` (each member's own ordered
+queue, readable only by its owner). `fantasy_picks.pick_no` is the overall
+pick (null for a free-agent add). Only the room owner (the commissioner)
+calls `fantasy_start_draft` (order shuffled by the database, clock 30 s to
+24 h) and `fantasy_skip_turn`. `fantasy_draft` now refuses before a league
+exists ("draft not started") and, while drafting, anyone but the seat on
+the clock ("not your turn"); after the last round it is free agency with the
+0025 rules. `fantasy_release` refuses mid-draft. There is no server timer:
+`_fantasy_advance` (under the same advisory lock as 0025) brings the draft up
+to now whenever anyone drafts or calls `fantasy_tick` — a run-out clock drafts
+the first free fighter in that seat's queue or passes, each missed clock's
+successor starts when the last ran out, and seats that left the room or are
+full pass at once. The app ticks when its countdown hits zero (at most every
+3 s) and re-reads every 5 s while the sheet is open on a live draft; nothing
+runs once it closes. `fantasy_snake_seat` in SQL and `fantasySnakeSeat` in
+`scoring.js` must agree; `check:fantasy` holds them equal. Deleting an
+account deletes its queue and blanks its seat in `draft_order`.
+
+The sheet is tabbed like a fantasy app: League (rank card, standings with
+moves from `fantasyStandings(…, before)`, this week's card, the feed from
+`fantasyActivity`), Scores (`fantasyCardScores`), Draft (lobby with the clock
+picker, then the clock, the snake board, your queue and best available),
+Team (five slots per manager) and Players (filters and a fighter card from
+FIGHTER_STATS, RANKINGS and the ESPN headshot). It reads "not switched on
+yet" until 0028 is applied too. `fantasy_queue` is in 0014's lists and
+`privacy.html`. 0028 is applied by hand.
 ## Live round scoring (0026)
 
 On fight night the live view (`#fnl-score`, the `// round-score:start` block)
@@ -1454,7 +1485,8 @@ select m, ok from (values
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),
-  ('0027 room recaps',             to_regclass('public.room_recaps') is not null)
+  ('0027 room recaps',             to_regclass('public.room_recaps') is not null),
+  ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null)
 ) t(m, ok);
 ```
 

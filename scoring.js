@@ -26,7 +26,7 @@
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-02-1";
+var SCORING_VERSION="2026-12-03-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -701,8 +701,11 @@ function fantasyFighterScore(name,season,draftedOn,cards){
 // the database keys a draft by its spelling, so two spellings of one fighter
 // could both be on the table. Only the first drafted scores; a later one is
 // listed with dup:true and 0 points, so a single win is never counted twice.
-function fantasyStandings(rows,season,members){
+// before (YYYY-MM-DD, optional) leaves out cards on or after that date: the
+// table as it stood before a card, which is how the sheet shows who moved.
+function fantasyStandings(rows,season,members,before){
   var cards=_fantasyCards(),by=Object.create(null),order=[];
+  if(before)Object.keys(cards).forEach(function(d){if(d>=before)delete cards[d];});
   var seat=function(uid){
     if(!by[uid]){by[uid]={user_id:uid,nickname:"",pts:0,wins:0,finishes:0,fighters:[]};order.push(uid);}
     return by[uid];
@@ -731,5 +734,51 @@ function fantasyStandings(rows,season,members){
   });
   list.forEach(function(u,i){u.rank=i&&list[i-1].pts===u.pts&&list[i-1].wins===u.wins?list[i-1].rank:i+1;});
   return list;
+}
+// The seat (0-based) on the clock at a turn (0-based) of a snake draft with
+// n seats: round 1 runs 0..n-1, round 2 back n-1..0. 0028's
+// fantasy_snake_seat() is the same; check:fantasy holds them equal.
+function fantasySnakeSeat(turn,n){
+  turn=Math.max(0,Math.floor(Number(turn)||0));n=Math.max(1,Math.floor(Number(n)||1));
+  var r=Math.floor(turn/n),p=turn%n;
+  return r%2===0?p:n-1-p;
+}
+// Every decided card of a season with at least one rostered fighter on it,
+// newest first: [{date, users:{uid:{pts, bouts:[{fighter, opp, won, method, pts}]}}}].
+// It is fantasyStandings cut by card, so the two always add up.
+function fantasyCardScores(rows,season,members){
+  var t=fantasyStandings(rows,season,members),by=Object.create(null);
+  t.forEach(function(u){
+    u.fighters.forEach(function(f){
+      (f.bouts||[]).forEach(function(b){
+        var c=by[b.date]||(by[b.date]={date:b.date,users:Object.create(null)});
+        var x=c.users[u.user_id]||(c.users[u.user_id]={pts:0,bouts:[]});
+        x.pts+=b.pts;
+        x.bouts.push({fighter:f.fighter,opp:b.opp,won:b.won,method:b.method,pts:b.pts});
+      });
+    });
+  });
+  return Object.keys(by).sort().reverse().map(function(d){return by[d];});
+}
+// The league's feed, newest first: each draft pick ({kind:"pick"}) and each
+// decided bout of a rostered fighter ({kind:"result"}), at most limit items.
+// A result sorts at the end of its card's day.
+function fantasyActivity(rows,season,members,limit){
+  var out=[],nick=Object.create(null);
+  (rows||[]).forEach(function(r){
+    if(!r||Number(r.season)!==Number(season)||!r.user_id||!r.fighter)return;
+    if(r.nickname&&!nick[r.user_id])nick[r.user_id]=r.nickname;
+    out.push({kind:"pick",at:String(r.created_at||r.drafted_on||""),user_id:r.user_id,fighter:r.fighter,pick_no:r.pick_no||null});
+  });
+  fantasyStandings(rows,season,members).forEach(function(u){
+    u.fighters.forEach(function(f){
+      (f.bouts||[]).forEach(function(b){
+        out.push({kind:"result",at:b.date+"T23:59:59Z",date:b.date,user_id:u.user_id,fighter:f.fighter,opp:b.opp,won:b.won,method:b.method,pts:b.pts});
+      });
+    });
+  });
+  out.forEach(function(e){e.nickname=nick[e.user_id]||"";});
+  out.sort(function(a,b){return a.at<b.at?1:a.at>b.at?-1:0;});
+  return out.slice(0,limit||30);
 }
 // fantasy:end

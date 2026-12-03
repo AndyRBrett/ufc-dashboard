@@ -753,24 +753,112 @@ body.sport-other .ps-all{display:none}
 .room-act-quiet{color:var(--muted)}
 .room-act-danger{color:var(--loss);border-color:var(--loss-border)}
 .room-form{display:flex;gap:8px;margin-top:10px}
-.fz-box{max-width:380px;max-height:86vh;overflow-y:auto}
-.fz-rules,.fz-note{font-size:12px!important;margin-bottom:10px!important}
-.fz-table{display:flex;flex-direction:column;gap:6px}
-.fz-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 11px}
-.fz-row.me{border-color:var(--red)}
-.fz-hd{display:flex;align-items:baseline;gap:8px;font:600 14px var(--font-body);color:var(--text)}
-.fz-rank{color:var(--muted);min-width:16px}
-.fz-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fz-pts{font-weight:700}
-.fz-roster{font:500 11.5px var(--font-body);color:var(--muted);margin-top:3px}
-.fz-sec{font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-.fz-mine{display:flex;align-items:center;gap:8px;justify-content:space-between;font:500 12.5px var(--font-body);color:var(--text);padding:4px 0}
-.fz-mine-n{flex:1;min-width:0}
+.fz-box{max-width:560px;width:calc(100% - 16px);height:92vh;max-height:92vh;display:flex;flex-direction:column;padding:14px 14px 0}
+.fz-box .nm-top{flex:0 0 auto;margin-bottom:6px}
+.fz-sub{font:500 12px var(--font-body);color:var(--muted);margin:-4px 0 8px}
+#fantasyBody{flex:1 1 auto;overflow-y:auto;padding-bottom:18px;position:relative;overscroll-behavior:contain}
+.fz-rules,.fz-note{font:500 12px var(--font-body);color:var(--muted);margin:6px 0 10px}
+.fz-nav{position:sticky;top:0;z-index:3;display:flex;gap:2px;background:var(--surface,var(--card));border-bottom:1px solid var(--border);margin:0 -2px 10px;overflow-x:auto;scrollbar-width:none}
+.fz-navb{flex:1 0 auto;min-height:40px;padding:0 10px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 13px var(--font-body);cursor:pointer}
+.fz-navb.on{color:var(--text);border-bottom-color:var(--red)}
+.fz-sec{display:flex;align-items:center;gap:8px;font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.fz-lbl{font:700 10.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+.fz-av{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 12px var(--font-body)}
+.fz-av.sm{width:24px;height:24px;font-size:10px}.fz-av.lg{width:46px;height:46px;font-size:18px}.fz-av.me{box-shadow:0 0 0 2px var(--red)}
+.fz-face{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--card2);color:var(--muted);font:700 13px var(--font-body);border:1px solid var(--border)}
+.fz-face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.fz-face.sm{width:30px;height:30px;font-size:11px}.fz-face.lg{width:54px;height:54px;font-size:16px}.fz-face.xl{width:84px;height:84px;font-size:24px}
+.fz-rk{display:inline-block;margin-left:6px;padding:0 5px;border-radius:5px;background:var(--gold-dim);color:var(--gold);font:700 10.5px var(--font-body);vertical-align:1px}
+.fz-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--red-dim),var(--card));border:1px solid var(--border)}
+.fz-hero-rank{text-align:center;min-width:52px}.fz-hero-n{font:800 30px var(--font-display);color:var(--text);line-height:1}.fz-hero-of{font:500 11px var(--font-body);color:var(--muted)}
+.fz-hero-mid{flex:1;min-width:0}.fz-hero-name{font:700 15px var(--font-body);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-hero-sub{font:500 12px var(--font-body);color:var(--muted);margin-top:2px}
+.fz-hero-pts{text-align:center}.fz-hero-p{font:800 28px var(--font-display);color:var(--gold);line-height:1}.fz-hero-pl{font:700 10px var(--font-body);color:var(--muted);letter-spacing:.1em}
+.fz-mv{font:700 11px var(--font-body);margin-left:4px}.fz-mv.up{color:var(--green)}.fz-mv.dn{color:var(--loss)}.fz-mv.sm{font-size:9px;margin-left:2px}
+.fz-cta,.fz-lobby{margin-top:12px;padding:14px;border-radius:14px;border:1px dashed var(--gold-border);background:var(--gold-dim)}
+.fz-cta-t,.fz-lobby-t{font:700 15px var(--font-body);color:var(--text)}.fz-cta-s,.fz-lobby-s,.fz-lobby-h{font:500 12.5px var(--font-body);color:var(--muted);margin:4px 0 10px}
+.fz-lobby-av{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.fz-cta-b,.fz-go{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:var(--on-accent,#fff);font:700 14px var(--font-body);cursor:pointer}
+.fz-go{width:100%;margin-top:6px}.fz-go.quiet{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.fz-stand{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.fz-st-row{display:grid;grid-template-columns:34px 1fr 30px 34px 42px;align-items:center;gap:4px;width:100%;padding:9px 10px;background:var(--card);border:0;border-top:1px solid var(--border);color:var(--text);font:600 13px var(--font-body);text-align:left;cursor:pointer}
+.fz-st-row.me{background:var(--red-dim)}
+.fz-st-hd{border-top:0;background:var(--card2);color:var(--muted);font:700 10.5px var(--font-body);letter-spacing:.06em;cursor:default;padding:6px 10px}
+.fz-st-c0{color:var(--muted);white-space:nowrap}.fz-st-c2,.fz-st-c3,.fz-st-c4{text-align:right}.fz-st-c4{font-weight:800;color:var(--gold)}.fz-st-hd .fz-st-c4{color:var(--muted)}
+.fz-st-c1{display:flex;align-items:center;gap:8px;min-width:0}
+.fz-st-nm{display:flex;flex-direction:column;min-width:0}.fz-st-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-st-sub{font:500 11px var(--font-body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-week,.fz-feed{display:flex;flex-direction:column;gap:6px}
+.fz-wk{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--text);text-align:left;cursor:pointer}
+.fz-wk.me{border-color:var(--red)}
+.fz-wk-mid{flex:1;min-width:0;display:flex;flex-direction:column}.fz-wk-n{font:600 13px var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-wk-s{font:500 11px var(--font-body);color:var(--muted)}
+.fz-wk-p{font:800 16px var(--font-display);color:var(--muted);min-width:30px;text-align:right}.fz-wk-p.won{color:var(--green)}.fz-wk-p.lost{color:var(--loss)}
+.fz-fi{display:flex;align-items:flex-start;gap:8px;font:500 12.5px var(--font-body);color:var(--text);padding:6px 2px;border-bottom:1px solid var(--border)}
+.fz-fi-i{flex:0 0 18px}.fz-fi-t{flex:1;min-width:0}.fz-fi-d{color:var(--muted);font-size:11px}
+.fz-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}
+.fz-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 12.5px var(--font-body);cursor:pointer;white-space:nowrap}
+.fz-chip.on{border-color:var(--red);background:var(--red-dim)}
+.fz-sc{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);margin-bottom:6px}
+.fz-sc.me{border-color:var(--red)}.fz-sc.top{border-color:var(--gold-border);background:var(--gold-dim)}
+.fz-sc-hd{display:flex;align-items:center;gap:8px}.fz-sc-n{flex:1;min-width:0;font:600 13.5px var(--font-body);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-sc-p{font:800 20px var(--font-display);color:var(--gold)}
+.fz-sc-b,.fz-slot-b{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.fz-pill{padding:2px 7px;border-radius:999px;font:700 10.5px var(--font-body)}.fz-pill.w{background:rgba(46,160,67,.18);color:var(--green)}.fz-pill.l{background:var(--card2);color:var(--muted)}
+.fz-live{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--red);background:var(--red-dim);color:var(--text);font:600 12.5px var(--font-body);text-align:left;cursor:pointer}
+.fz-live.me{background:var(--red);color:var(--on-accent,#fff)}
+.fz-live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:fzPulse 1.2s infinite}.fz-live.me .fz-live-dot{background:#fff}
+.fz-live-t{flex:1;min-width:0}.fz-live-cd{font:800 14px var(--font-display);font-variant-numeric:tabular-nums}
+@keyframes fzPulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.fz-live-dot{animation:none}}
+.fz-clock{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--border);text-align:center}
+.fz-clock.me{border-color:var(--red);background:linear-gradient(180deg,var(--red-dim),var(--card))}
+.fz-clock-k{font:600 11.5px var(--font-body);color:var(--muted);letter-spacing:.04em}
+.fz-clock-who{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px}.fz-clock-n{font:700 16px var(--font-body);color:var(--text)}
+.fz-clock-cd{font:800 40px var(--font-display);color:var(--text);font-variant-numeric:tabular-nums;line-height:1.1}.fz-clock.me .fz-clock-cd{color:var(--red)}
+.fz-upnext{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px}.fz-upnext .fz-lbl{margin:0 4px 0 0}
+.fz-skip{margin-top:10px;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--muted);font:600 12px var(--font-body)}
+.fz-done{padding:12px;border-radius:12px;background:var(--gold-dim);border:1px solid var(--gold-border);font:600 13px var(--font-body);color:var(--text)}
+.fz-board-w{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.fz-board{display:grid;gap:1px;background:var(--border);min-width:100%}
+.fz-bh{display:flex;align-items:center;gap:5px;padding:6px;background:var(--card2);font:700 11px var(--font-body);color:var(--text);min-width:0}.fz-bh.me{background:var(--red-dim)}
+.fz-bh-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-bc{display:flex;flex-direction:column;gap:1px;min-height:46px;padding:5px 6px;background:var(--card);font:600 11.5px var(--font-body);color:var(--text)}
+.fz-bc-no{font-size:9.5px;color:var(--muted)}.fz-bc-f{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
+.fz-bc.pk{cursor:pointer}.fz-bc.me{background:var(--red-dim)}.fz-bc.cur{background:var(--gold-dim);outline:2px solid var(--gold-border);outline-offset:-2px}.fz-bc.cur .fz-bc-f{color:var(--gold)}.fz-bc.gone .fz-bc-f{color:var(--muted);font-style:italic}
+.fz-queue{display:flex;flex-direction:column;gap:4px}
+.fz-q{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;background:var(--card);border:1px solid var(--border)}.fz-q.taken{opacity:.5}
+.fz-q-i{min-width:16px;text-align:center;font:700 11px var(--font-body);color:var(--muted)}
+.fz-q-n{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--text);font:600 13px var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.fz-ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 13px var(--font-body);cursor:pointer}
+.fz-search{width:100%;margin:0 0 8px!important}
+.fz-plist{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.fz-pl{display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--card);border-top:1px solid var(--border)}.fz-pl:first-child{border-top:0}.fz-pl.me{background:var(--red-dim)}
+.fz-pl-open,.fz-slot-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--text);text-align:left;cursor:pointer;padding:0}
+.fz-pl-mid,.fz-slot-mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.fz-pl-n,.fz-slot-n{font:600 13.5px var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-pl-s,.fz-slot-s,.fz-slot-nx{font:500 11px var(--font-body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-own{flex:0 0 auto;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted);font:700 10.5px var(--font-body);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-own.me{background:var(--red);color:var(--on-accent,#fff)}.fz-own.fa{background:none;border:1px solid var(--border)}
+.fz-star{width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}.fz-star.on{color:var(--gold)}
+.fz-add{flex:0 0 auto;min-height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--red);color:var(--on-accent,#fff);font:700 12.5px var(--font-body);cursor:pointer}
+.fz-more{min-height:40px;background:var(--card2);border:0;border-top:1px solid var(--border);color:var(--text);font:600 13px var(--font-body);cursor:pointer}
+.fz-team-hd{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.fz-team-n{font:700 16px var(--font-body);color:var(--text)}.fz-team-s{font:500 12px var(--font-body);color:var(--muted)}
+.fz-slot{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--border);margin-bottom:6px}
+.fz-slot.empty{border-style:dashed;background:none;min-height:54px}.fz-slot-e{flex:1;font:500 13px var(--font-body);color:var(--muted)}
+.fz-slot-no{min-width:14px;font:700 11px var(--font-body);color:var(--muted)}
+.fz-slot-nx{color:var(--text);opacity:.8}
+.fz-slot-r{display:flex;flex-direction:column;align-items:center;gap:4px}.fz-slot-p{font:800 20px var(--font-display);color:var(--gold);line-height:1}.fz-slot-pl{font:700 9.5px var(--font-body);color:var(--muted);letter-spacing:.1em}
+.fz-fc-bg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.fz-fc{position:relative;width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--surface,var(--card));border:1px solid var(--border);border-radius:18px 18px 0 0;padding:18px 16px 24px}
+.fz-fc-x{position:absolute;top:10px;right:10px}
+.fz-fc-top{display:flex;align-items:center;gap:14px}.fz-fc-t{min-width:0}
+.fz-fc-n{font:800 20px var(--font-display);color:var(--text)}.fz-fc-s{font:500 13px var(--font-body);color:var(--muted);margin-top:2px}.fz-fc-o{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:var(--card2);font:700 11px var(--font-body);color:var(--text)}
+.fz-fc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 6px}
+.fz-fc-c{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
+.fz-fc-v{font:700 14px var(--font-body);color:var(--text)}.fz-fc-l{font:600 10px var(--font-body);color:var(--muted);text-align:center}
+.fz-fc-next{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:var(--gold-dim);border:1px solid var(--gold-border);font:600 13px var(--font-body);color:var(--text);margin-top:8px}.fz-fc-next .fz-lbl{margin:0}
+.fz-fc-res{display:flex;flex-direction:column;gap:3px}
+.fz-fc-r{font:500 12.5px var(--font-body);color:var(--text);padding:5px 8px;border-radius:7px;background:var(--card);border-left:3px solid var(--border)}.fz-fc-r.w{border-left-color:var(--green)}.fz-fc-r.l{border-left-color:var(--loss)}
+.fz-fc-fp{margin-top:10px;font:600 13px var(--font-body);color:var(--gold)}
+.fz-fc-acts{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .room-form .nm-input{flex:1;margin:0;min-width:0}
 .room-form .nm-btn{width:auto;padding:0 16px;flex-shrink:0}
-.fz-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.fz-sugg-hd,.fz-sugg-none{flex:0 0 100%;font:500 11.5px var(--font-body);color:var(--muted)}
-.fz-sugg-b{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:500 13px var(--font-body)}
 .lb-modebar .ftab{white-space:nowrap}
 /* Outlined when on, rather than filled like a selected tab. Two solid red pills
    side by side read as one group of four tabs where only one can be chosen —
@@ -2090,6 +2178,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="nm-bg" id="fantasyBg" onclick="if(event.target===this)closeFantasy()">
   <div class="nm-box fz-box" role="dialog" aria-modal="true" aria-labelledby="fantasyTitle">
     <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
+    <div class="fz-sub" id="fantasySub"></div>
     <div id="fantasyBody"></div>
   </div>
 </div>
@@ -2389,7 +2478,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-02-1"></script>
+<script src="scoring.js?v=2026-12-03-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -2414,7 +2503,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-02-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-03-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -7987,6 +8076,8 @@ var WHATS_NEW=[
    desc:"The live view on fight night now has a running feed above the reactions: each fight's result as it ends, who called it and who missed, and everyone's reactions. With a room selected on Ranks it shows just your room."}
   ,{id:"2026-12-02-watch-plan",emoji:"📅",title:"Plan your fight night",
    desc:"Open Watch Plan on an upcoming fight card to see local start times, add them to your calendar, or share the schedule without spoilers."}
+  ,{id:"2026-12-03-fantasy-league-app",emoji:"🏟️",title:"Fantasy league, rebuilt",
+   desc:"Your room's league now plays like a real fantasy app: a live snake draft with a pick clock and a draft board, a queue that picks for you if time runs out, standings with who moved, weekly scores, a feed, team pages and fighter cards with stats. The room's owner starts the draft."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11217,18 +11308,34 @@ function roomTapeEl(rows,room,belt,ev){
 }
 // rooms:end
 // fantasy:start
-// Fantasy league (supabase/migrations/0025_room_fantasy.sql): inside a room,
-// every member drafts up to FANTASY_ROSTER fighters for the season, and the
-// sheet ranks the room by what those fighters win. Every point comes from
-// scoring.js's fantasyStandings (the same EVENTS / RESULTS_ARCHIVE results the
-// board reads); this block only reads and writes the draft.
+// Fantasy league (supabase/migrations/0025_room_fantasy.sql, 0028_fantasy_live_draft.sql):
+// every room runs a season-long league that looks and works like a fantasy app.
+//   League  — your rank and points, the table (with who moved since the last
+//             card), this week's card with every manager's fighters on it,
+//             and the league's feed (picks and results).
+//   Scores  — each card's points by manager, the week's winner on top.
+//   Draft   — the commissioner (room owner) starts a live snake draft with a
+//             pick clock; the board fills as managers pick, your queue drafts
+//             for you if your clock runs out. After the last round it is
+//             free agency.
+//   Team    — any manager's five slots: photo, record, rank, next fight and
+//             what each fighter has scored.
+//   Players — every fighter, searchable and filtered (free agents, on the
+//             next card, rostered), each opening a fighter card with stats,
+//             recent results and the add / draft / queue buttons.
 //
-// The draft table is the database's: fantasy_draft() / fantasy_release() hold
-// the roster cap, one roster per fighter, the season and the 24-hour undo, so
-// two phones can't beat them. Until 0025 is applied the read fails, and the
-// sheet says the league isn't on yet rather than offering a draft that can't
-// save. Names (players' and fighters') render with textContent only.
-var _fz={room:null,season:0,rows:[],state:"idle",busy:false,at:0};
+// Every point comes from scoring.js (fantasyStandings and friends) over the
+// results the board reads; the database holds the draft, the league's clock
+// and your queue, and enforces the turn, the roster cap, one roster per
+// fighter and the 24-hour undo (fantasy_* RPCs), so two phones can't beat
+// them. Until 0025 and 0028 are applied the read fails and the sheet says the
+// league isn't on yet. Names (players' and fighters') render with textContent
+// only; the only HTML written is clearing a container.
+var _fz={room:null,season:0,rows:[],league:null,queue:[],state:"idle",busy:false,at:0,
+  tab:"league",team:null,q:"",filt:"all",more:0,wk:"",fighter:null,clock:120,timer:0,beat:0,ticking:false,lastTick:0,cd:[],sig:"",listEl:null,searchEl:null};
+var FANTASY_TABS=[["league","League"],["scores","Scores"],["draft","Draft"],["team","Team"],["players","Players"]];
+var FANTASY_CLOCKS=[[60,"1 min"],[120,"2 min"],[600,"10 min"],[3600,"1 hour"],[28800,"8 hours"],[86400,"24 hours"]];
+var FANTASY_LIST=40,FANTASY_QUEUE_MAX=25;
 // Today in Eastern time, as YYYY-MM-DD (cards are dated in Eastern).
 function _fzTodayET(){
   try{return new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});}
@@ -11261,9 +11368,23 @@ function fantasyPool(){
   if(typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS)Object.keys(FIGHTER_STATS).sort().forEach(add);
   return out;
 }
+// The pool in draft order, best first: a ranked fighter on the next cards,
+// then anyone on the next cards, then ranked fighters, then the rest. It is
+// what "best available" and the Players list show with nothing typed.
+function _fzRankOf(n){
+  var R=typeof RANKINGS!=="undefined"&&RANKINGS?RANKINGS:{};
+  return Object.prototype.hasOwnProperty.call(R,n)&&typeof R[n]==="number"?R[n]:null;
+}
+function _fzRanked(pool){
+  var nxt=_fzNextBooked();
+  return pool.map(function(n,i){
+    var r=_fzRankOf(n),b=nxt[nmKey(n)];
+    return {n:n,i:i,s:(b?0:2)+(r!=null?0:1),r:r==null?99:r};
+  }).sort(function(a,b){return a.s-b.s||a.r-b.r||a.i-b.i;}).map(function(x){return x.n;});
+}
 // Names folded for searching: lower case, no accents, words split on anything
 // else. A query fits a name when every word of it starts a word of the name.
-function _fzFold(n){return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function _fzFold(n){return String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function _fzMatches(q,pool,max){
   var qw=_fzFold(q).split(" ").filter(Boolean),out=[];
   if(!qw.length)return out;
@@ -11273,75 +11394,163 @@ function _fzMatches(q,pool,max){
   }
   return out;
 }
-var FANTASY_SUGGEST=8;
-// The tappable list under the draft box: with nothing typed, the fighters on
-// the next cards; with a name started, the fighters it fits. Never a taken one.
-function _fzSuggest(box,inp){
-  var taken=_fzTaken(),pool=fantasyPool().filter(function(n){return !taken[nmKey(n)];});
-  var q=inp.value,list=q.trim()?_fzMatches(q,pool,FANTASY_SUGGEST):pool.slice(0,FANTASY_SUGGEST);
-  box.innerHTML="";
-  if(!list.length){box.appendChild(_fzEl("div","fz-sugg-none",q.trim()?"No fighter fits that. Try a surname.":"No fighters to draft"));return;}
-  if(!q.trim())box.appendChild(_fzEl("div","fz-sugg-hd","On the next cards"));
-  list.forEach(function(n){
-    var b=_fzEl("button","fz-sugg-b",n);b.type="button";
-    b.onclick=function(){inp.value=n;_fzSuggest(box,inp);};
-    box.appendChild(b);
-  });
-}
 // A player's name: the board's newest nickname for them, else the one they
 // drafted under, else a placeholder. Never their user id.
 function _fzNick(uid,fallback){
   var rows=(typeof _lbRows!=="undefined"&&_lbRows)||(typeof _commRows!=="undefined"&&_commRows)||[];
   for(var i=0;i<rows.length;i++)if(rows[i]&&rows[i].user_id===uid&&rows[i].nickname)return rows[i].nickname;
+  if(!fallback)for(var j=0;j<_fz.rows.length;j++)if(_fz.rows[j].user_id===uid&&_fz.rows[j].nickname){fallback=_fz.rows[j].nickname;break;}
   return fallback||(uid===USER_ID&&typeof userName!=="undefined"&&userName)||"A member";
 }
+function _fzShort(nick){var s=typeof splitNick==="function"?splitNick(nick).name:String(nick||"");return s||String(nick||"");}
 function _fzMine(){return _fz.rows.filter(function(r){return r.user_id===USER_ID;});}
 // Drafted fighters by identity (nmKey), so another spelling of one reads as taken.
 function _fzTaken(){var t=Object.create(null);_fz.rows.forEach(function(r){t[nmKey(r.fighter)]=r;});return t;}
-// A draft can be undone for 24 hours (the database's rule; this only decides
-// whether to offer the button).
-function _fzCanRelease(r){return !!(r&&r.created_at&&Date.now()-Date.parse(r.created_at)<24*3600000);}
-// Read the room's draft for the season. "off" = the table isn't there yet
-// (0025 not applied): any error that names the table or a missing relation.
+// A draft can be undone for 24 hours, and not during a live draft (the
+// database's rules; this only decides whether to offer the button).
+function _fzCanRelease(r){return !!(r&&r.created_at&&Date.now()-Date.parse(r.created_at)<24*3600000)&&!_fzDrafting();}
+function _fzDrafting(){return !!(_fz.league&&_fz.league.status==="drafting");}
+function _fzDone(){return !!(_fz.league&&_fz.league.status==="done");}
+function _fzIsCommish(){var r=_roomById(_fz.room);return !!(r&&r.owner_id&&r.owner_id===USER_ID);}
+// The live draft's clock: who is on it and when it runs out. The database
+// decides (fantasy_tick); this is the same arithmetic for the display only.
+function _fzOnClock(){
+  var L=_fz.league;if(!L||L.status!=="drafting")return null;
+  var order=L.draft_order||[],n=order.length;if(!n)return null;
+  var seat=fantasySnakeSeat(L.turn,n);
+  return {turn:L.turn,round:Math.floor(L.turn/n)+1,pickInRound:(L.turn%n)+1,seat:seat,uid:order[seat],
+    deadline:Date.parse(L.turn_started_at)+L.pick_seconds*1000,total:n*(L.rounds||FANTASY_ROSTER)};
+}
+function _fzPickLabel(turn,n){return (Math.floor(turn/n)+1)+"."+((turn%n)+1<10?"0":"")+((turn%n)+1);}
+function _fzClockText(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  var two=function(v){return (v<10?"0":"")+v;};
+  return h?h+":"+two(m)+":"+two(x):m+":"+two(x);
+}
+// Every upcoming (or running) UFC card's bouts by fighter identity: the next
+// one each fighter is booked on. {nmKey: {date, name, opp, wc, lbl}}.
+function _fzNextBooked(){
+  var out=Object.create(null),today=_fzTodayET();
+  (typeof EVENTS!=="undefined"&&EVENTS||[]).filter(function(ev){return ev&&ev.date>=today;})
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})
+    .forEach(function(ev){(ev.fights||[]).forEach(function(f){
+      if(f.winner||!f.f1||!f.f2)return;
+      [[f.f1.n,f.f2.n],[f.f2.n,f.f1.n]].forEach(function(p){
+        var k=nmKey(p[0]);if(k&&!out[k])out[k]={date:ev.date,name:ev.name||"",opp:p[1],wc:f.wc||"",lbl:f.lbl||""};
+      });
+    });});
+  return out;
+}
+// The card this week's view follows: the first upcoming card with a bout
+// still to be decided, else the newest card.
+function _fzWeekCard(){
+  var evs=(typeof EVENTS!=="undefined"&&EVENTS||[]).filter(function(ev){return ev&&ev.date&&ev.fights&&ev.fights.length;})
+    .slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  var today=_fzTodayET();
+  for(var i=0;i<evs.length;i++)if(evs[i].date>=today&&evs[i].fights.some(function(f){return !f.winner;}))return evs[i];
+  return evs.length?evs[evs.length-1]:null;
+}
+// Everything the sheet shows about one fighter, from the files the app has.
+function _fzInfo(n){
+  var S=typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS?FIGHTER_STATS:{},st=null,k=nmKey(n);
+  if(Object.prototype.hasOwnProperty.call(S,n))st=S[n];
+  else for(var x in S)if(Object.prototype.hasOwnProperty.call(S,x)&&nmKey(x)===k){st=S[x];break;}
+  var nb=_fzNextBooked()[k]||null,wc=nb&&nb.wc||"";
+  if(!wc)(typeof EVENTS!=="undefined"&&EVENTS||[]).forEach(function(ev){(ev.fights||[]).forEach(function(f){
+    if(!wc&&f.wc&&((f.f1&&nmEq(f.f1.n,n))||(f.f2&&nmEq(f.f2.n,n))))wc=f.wc;});});
+  var age=null;
+  if(st&&st.dob){var d=Date.parse(st.dob);if(!isNaN(d))age=Math.floor((Date.now()-d)/(365.25*864e5));}
+  return {name:n,st:st||{},rec:st&&st.rec||"",rank:_fzRankOf(n),wc:wc,next:nb,age:age};
+}
+function _fzOwner(n){var r=_fzTaken()[nmKey(n)];return r?r.user_id:null;}
+function _fzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _fzBtn(cls,txt,fn,label){var b=_fzEl("button",cls,txt);b.type="button";b.onclick=fn;if(label)b.setAttribute("aria-label",label);return b;}
+function _fzPts(n){return n+" pt"+(n===1?"":"s");}
+// A colour for a name, the same on every phone.
+function _fzHue(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
+// A manager's badge: their nickname's emoji, else their initials, on a colour of their own.
+function _fzAvatar(uid,nick,cls){
+  var sp=typeof splitNick==="function"?splitNick(nick):{emoji:"",name:String(nick||"")};
+  var ini=sp.emoji||String(sp.name||"?").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("")||"?";
+  var a=_fzEl("span","fz-av"+(cls?" "+cls:""),ini);
+  a.style.background="hsl("+_fzHue(uid)+",45%,32%)";a.setAttribute("aria-hidden","true");
+  return a;
+}
+// A fighter's face: ESPN's headshot where data.js has one, else initials.
+function _fzFace(n,cls){
+  var w=_fzEl("span","fz-face"+(cls?" "+cls:""));w.setAttribute("aria-hidden","true");
+  var ini=String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x.charAt(0).toUpperCase();}).join("");
+  var url=typeof _espnPhotoUrl==="function"?_espnPhotoUrl(n):null;
+  if(url&&typeof _safeImgUrl==="function")url=_safeImgUrl(url);
+  if(url){
+    var img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";
+    img.onerror=function(){img.remove&&img.remove();w.textContent=ini;};
+    img.src=url;w.appendChild(img);
+  }else w.textContent=ini;
+  return w;
+}
+// Read the room's league for the season: the draft, the league's clock and
+// your queue. "off" = a table isn't there yet (0025 / 0028 not applied).
 function fantasyLoad(roomId,season){
   _fz.room=roomId;_fz.season=season||fantasySeason();
   var who=USER_ID,room=_fz.room,yr=_fz.season;
-  if(!_sessEmail()){_fz.rows=[];_fz.state="noacct";renderFantasy();return Promise.resolve(_fz.rows);}
-  _fz.state=_fz.rows.length&&_fz.at?"ok":"loading";renderFantasy();
+  if(!_sessEmail()){_fz.rows=[];_fz.league=null;_fz.state="noacct";renderFantasy();return Promise.resolve(_fz.rows);}
+  if(!_fz.at){_fz.state="loading";renderFantasy();}
+  var base="room_id=eq."+encodeURIComponent(room)+"&season=eq."+encodeURIComponent(yr);
   return _authReady.then(function(){
-    return _roomApi("/rest/v1/fantasy_picks?room_id=eq."+encodeURIComponent(room)+"&season=eq."+encodeURIComponent(yr)+
-      "&select=user_id,nickname,fighter,season,drafted_on,created_at&order=created_at.asc");
-  }).then(function(rows){
+    return Promise.all([
+      _roomApi("/rest/v1/fantasy_picks?"+base+"&select=user_id,nickname,fighter,season,drafted_on,created_at,pick_no&order=created_at.asc"),
+      _roomApi("/rest/v1/fantasy_leagues?"+base+"&select=status,draft_order,rounds,pick_seconds,turn,turn_started_at,started_at,finished_at"),
+      _roomApi("/rest/v1/fantasy_queue?"+base+"&user_id=eq."+encodeURIComponent(who)+"&select=fighters")
+    ]);
+  }).then(function(res){
     if(who!==USER_ID||room!==_fz.room||yr!==_fz.season)return _fz.rows;
-    _fz.rows=Array.isArray(rows)?rows:[];_fz.state="ok";_fz.at=Date.now();
-    renderFantasy();return _fz.rows;
+    _fz.rows=Array.isArray(res[0])?res[0]:[];
+    _fz.league=Array.isArray(res[1])&&res[1][0]?res[1][0]:null;
+    _fz.queue=Array.isArray(res[2])&&res[2][0]&&Array.isArray(res[2][0].fighters)?res[2][0].fighters.slice(0,FANTASY_QUEUE_MAX):[];
+    // A refresh that changed nothing leaves the sheet (and whatever is being
+    // typed in it) alone; the running clock keeps counting.
+    var sig=JSON.stringify([_fz.rows,_fz.league,_fz.queue]);
+    if(_fz.state==="ok"&&sig===_fz.sig&&_fz.timer)return _fz.rows;
+    _fz.sig=sig;_fz.state="ok";_fz.at=Date.now();
+    renderFantasy();_fzSchedule();return _fz.rows;
   }).catch(function(e){
     if(room!==_fz.room||yr!==_fz.season)return _fz.rows;
     var m=(e&&e.message)||"";
-    _fz.rows=[];_fz.state=/fantasy_picks|does not exist|schema cache|rooms 404/i.test(m)?"off":"error";
-    renderFantasy();return _fz.rows;
+    _fz.rows=[];_fz.league=null;
+    _fz.state=/fantasy_picks|fantasy_leagues|fantasy_queue|pick_no|does not exist|schema cache|rooms 404/i.test(m)?"off":"error";
+    renderFantasy();_fzSchedule();return _fz.rows;
   });
 }
-function fantasyDraft(name){
+// Resolve what was typed or tapped to one fighter of the pool, or say why not.
+function _fzResolve(name){
   name=String(name||"").trim();
-  if(_fz.season!==fantasySeason()){toast("That season's draft is closed");return Promise.resolve(null);}
   var pool=fantasyPool(),k=fantasyKey(name),id=nmKey(name),hit=null;
   for(var i=0;i<pool.length;i++)if(fantasyKey(pool[i])===k||(id&&nmKey(pool[i])===id)){hit=pool[i];break;}
-  // Part of a name ("Ian", "garry") drafts the one fighter it fits, never a guess.
+  // Part of a name ("Ian", "garry") picks the one fighter it fits, never a guess.
   if(!hit&&name){var fits=_fzMatches(name,pool,pool.length),tk=_fzTaken(),open=fits.filter(function(n){return !tk[nmKey(n)];});
     if(fits.length===1)hit=fits[0];else if(open.length===1)hit=open[0];
-    else if(fits.length>1){toast("More than one fighter fits \u201c"+name+"\u201d: tap one in the list");return Promise.resolve(null);}}
-  if(!hit){toast(name?"No UFC fighter called \u201c"+name+"\u201d":"Type or tap a fighter to draft");return Promise.resolve(null);}
+    else if(fits.length>1){toast("More than one fighter fits “"+name+"”: tap one in the list");return null;}}
+  if(!hit){toast(name?"No UFC fighter called “"+name+"”":"Type or tap a fighter to draft");return null;}
+  return hit;
+}
+function fantasyDraft(name){
+  if(_fz.season!==fantasySeason()){toast("That season's draft is closed");return Promise.resolve(null);}
+  if(!_fz.league){toast(_fzIsCommish()?"Start the draft first (Draft tab)":"The draft hasn't started yet");return Promise.resolve(null);}
+  var hit=_fzResolve(name);if(!hit)return Promise.resolve(null);
   if(_fzTaken()[nmKey(hit)]){toast(hit+" is already on a roster");return Promise.resolve(null);}
   if(_fzMine().length>=FANTASY_ROSTER){toast("Your roster is full ("+FANTASY_ROSTER+" fighters)");return Promise.resolve(null);}
+  var oc=_fzOnClock();
+  if(oc&&oc.uid!==USER_ID){toast("It isn't your pick yet");return Promise.resolve(null);}
   if(_fz.busy)return Promise.resolve(null);
   _fz.busy=true;
   return _roomRpc("fantasy_draft",{p_room:_fz.room,p_season:_fz.season,p_fighter:hit,p_nick:(typeof userName!=="undefined"&&userName)||""})
-    .then(function(r){_fz.busy=false;toast("Drafted "+hit+" 🏟️");return fantasyLoad(_fz.room,_fz.season).then(function(){return r;});})
+    .then(function(r){_fz.busy=false;_fz.fighter=null;toast((oc?"Drafted ":"Added ")+hit+" 🏟️");return fantasyLoad(_fz.room,_fz.season).then(function(){return r;});})
     .catch(function(e){
       _fz.busy=false;
       var m=(e&&e.message)||"";
       toast(/already drafted/i.test(m)?hit+" was just drafted by someone else":/roster full/i.test(m)?"Your roster is full ("+FANTASY_ROSTER+" fighters)":
+        /not your turn/i.test(m)?"Your clock ran out: the pick moved on":/draft not started/i.test(m)?"The draft hasn't started yet":
         /wrong season/i.test(m)?"That season's draft isn't open":/not in this room/i.test(m)?"You're not in this room any more":"Couldn't draft, try again");
       return fantasyLoad(_fz.room,_fz.season).then(function(){return null;});
     });
@@ -11353,86 +11562,579 @@ function fantasyRelease(name){
   return _roomRpc("fantasy_release",{p_room:_fz.room,p_season:_fz.season,p_fighter:name})
     .then(function(){_fz.busy=false;toast("Released "+name);return fantasyLoad(_fz.room,_fz.season).then(function(){return true;});})
     .catch(function(e){
-      _fz.busy=false;
-      toast(/24 hours/i.test((e&&e.message)||"")?"Drafts can only be undone in the first 24 hours":"Couldn't release, try again");
+      _fz.busy=false;var m=(e&&e.message)||"";
+      toast(/24 hours/i.test(m)?"Drafts can only be undone in the first 24 hours":/draft in progress/i.test(m)?"Not while the draft is live":"Couldn't release, try again");
       return fantasyLoad(_fz.room,_fz.season).then(function(){return false;});
     });
 }
-function _fzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-function _fzPts(n){return n+" pt"+(n===1?"":"s");}
+// The commissioner starts the live draft with the chosen pick clock.
+function fantasyStartDraft(){
+  if(!_fzIsCommish()||_fz.busy||_fz.league)return Promise.resolve(null);
+  var r=_roomById(_fz.room),n=r&&r.members?r.members.length:0;
+  if(!confirm("Start the "+_fz.season+" draft for "+n+" manager"+(n===1?"":"s")+"? The order is drawn at random, and members who join later pick up free agents afterwards."))return Promise.resolve(null);
+  _fz.busy=true;
+  return _roomRpc("fantasy_start_draft",{p_room:_fz.room,p_season:_fz.season,p_pick_seconds:_fz.clock})
+    .then(function(){_fz.busy=false;_fz.tab="draft";toast("The draft is live 🔴");return fantasyLoad(_fz.room,_fz.season);})
+    .catch(function(e){_fz.busy=false;var m=(e&&e.message)||"";
+      toast(/already started/i.test(m)?"The draft has already started":/only the commissioner/i.test(m)?"Only the room's owner can start the draft":"Couldn't start the draft, try again");
+      return fantasyLoad(_fz.room,_fz.season);});
+}
+function fantasySkipTurn(){
+  var oc=_fzOnClock();if(!oc||!_fzIsCommish()||_fz.busy)return Promise.resolve(null);
+  if(!confirm("Skip "+_fzShort(_fzNick(oc.uid))+"'s pick? They can add a free agent after the draft."))return Promise.resolve(null);
+  _fz.busy=true;
+  return _roomRpc("fantasy_skip_turn",{p_room:_fz.room,p_season:_fz.season})
+    .then(function(){_fz.busy=false;return fantasyLoad(_fz.room,_fz.season);})
+    .catch(function(){_fz.busy=false;toast("Couldn't skip, try again");return fantasyLoad(_fz.room,_fz.season);});
+}
+// When a clock has run out on screen, ask the database to move the draft on
+// (it decides, and drafts from the queue). One request at a time.
+function _fzTick(){
+  if(_fz.ticking||!_fzDrafting()||Date.now()-_fz.lastTick<3000)return Promise.resolve(null);
+  _fz.ticking=true;_fz.lastTick=Date.now();
+  return _roomRpc("fantasy_tick",{p_room:_fz.room,p_season:_fz.season})
+    .catch(function(){return null;})
+    .then(function(){_fz.ticking=false;return fantasyLoad(_fz.room,_fz.season);});
+}
+// Your queue: the order the database drafts from if your clock runs out.
+function _fzSaveQueue(list){
+  var prev=_fz.queue.slice();
+  _fz.queue=list.slice(0,FANTASY_QUEUE_MAX);renderFantasy();
+  return _roomRpc("fantasy_set_queue",{p_room:_fz.room,p_season:_fz.season,p_fighters:_fz.queue,p_nick:(typeof userName!=="undefined"&&userName)||""})
+    .then(function(r){if(Array.isArray(r))_fz.queue=r;return _fz.queue;})
+    .catch(function(){_fz.queue=prev;toast("Couldn't save your queue, try again");renderFantasy();return _fz.queue;});
+}
+function _fzQueued(n){var k=nmKey(n);return _fz.queue.some(function(x){return nmKey(x)===k;});}
+function fantasyQueueToggle(n){
+  var k=nmKey(n);
+  if(_fzQueued(n))return _fzSaveQueue(_fz.queue.filter(function(x){return nmKey(x)!==k;}));
+  if(_fz.queue.length>=FANTASY_QUEUE_MAX){toast("Your queue is full ("+FANTASY_QUEUE_MAX+")");return Promise.resolve(_fz.queue);}
+  return _fzSaveQueue(_fz.queue.concat([n]));
+}
+function _fzQueueMove(i,d){
+  var q=_fz.queue.slice(),j=i+d;if(j<0||j>=q.length)return;
+  var t=q[i];q[i]=q[j];q[j]=t;_fzSaveQueue(q);
+}
+// While the sheet is open on a live draft: the clocks count down every
+// second, the league is re-read every few seconds, and a clock that runs out
+// asks the database to move on. Nothing runs once the sheet closes.
+function _fzStop(){
+  if(_fz.timer&&typeof clearInterval==="function")clearInterval(_fz.timer);
+  _fz.timer=0;
+}
+function _fzSchedule(){
+  _fzStop();
+  var bg=document.getElementById("fantasyBg");
+  // A live draft, or this season's lobby before the commissioner starts it
+  // (so everyone's open sheet sees the draft go live).
+  var lobby=!_fz.league&&_fz.state==="ok"&&_fz.season===fantasySeason();
+  if(!(_fzDrafting()||lobby)||!bg||!bg.classList.contains("open")||typeof setInterval!=="function")return;
+  _fz.beat=0;
+  _fz.timer=setInterval(function(){
+    var oc=_fzOnClock();
+    if(oc){
+      var left=oc.deadline-Date.now();
+      _fz.cd.forEach(function(e){e.textContent=_fzClockText(left);});
+      if(left<=0){_fzTick();return;}
+    }else if(!(!_fz.league&&_fz.state==="ok")){_fzStop();return;}
+    if(++_fz.beat%5===0&&!_fz.busy)fantasyLoad(_fz.room,_fz.season);
+  },1000);
+}
+function _fzGo(tab,opts){
+  _fz.tab=tab;_fz.more=0;
+  if(opts)for(var k in opts)if(Object.prototype.hasOwnProperty.call(opts,k))_fz[k]=opts[k];
+  renderFantasy();
+  var sc=document.getElementById("fantasyBody");if(sc&&sc.scrollTo)sc.scrollTo(0,0);
+}
 // Built with textContent throughout: nicknames, room and fighter names.
 function renderFantasy(){
   var box=document.getElementById("fantasyBody");if(!box)return;
   var r=_roomById(_fz.room);
-  box.innerHTML="";
+  var ae=document.activeElement,typing=!!(ae&&ae.id==="fantasyPick"),sel=typing?[ae.selectionStart,ae.selectionEnd]:null;
+  box.innerHTML="";_fz.cd=[];_fz.listEl=null;_fz.searchEl=null;
   document.getElementById("fantasyTitle").textContent="🏟️ "+(r?r.name:"Fantasy league");
-  // The draft is open for one season (fantasySeason); the table can show the
+  var sub=document.getElementById("fantasySub");
+  // The draft is open for one season (fantasySeason); the sheet can show the
   // one before it too, so a finished league's final standings stay readable
   // after the draft moves on in December.
   var open=fantasySeason(),past=_fz.season!==open;
+  if(sub)sub.textContent=_fz.season+" season"+(_fzDrafting()?" · draft live":_fzDone()?"":" · pre-draft");
   if(open-1>=2026){
     var tabs=_fzEl("div","fz-tabs");
     [open-1,open].forEach(function(y){
-      var b=_fzEl("button","fz-tab"+(y===_fz.season?" on":""),String(y));b.type="button";
+      var b=_fzBtn("fz-tab"+(y===_fz.season?" on":""),String(y),function(){if(y!==_fz.season){_fz.rows=[];_fz.league=null;_fz.at=0;_fz.sig="";fantasyLoad(_fz.room,y);}});
       b.setAttribute("aria-pressed",y===_fz.season?"true":"false");
-      b.onclick=function(){if(y!==_fz.season){_fz.rows=[];_fz.at=0;fantasyLoad(_fz.room,y);}};
       tabs.appendChild(b);
     });
     box.appendChild(tabs);
   }
-  if(past)box.appendChild(_fzEl("p","fz-note","The "+_fz.season+" season's final table. The "+open+" draft is open."));
-  else box.appendChild(_fzEl("p","fz-rules","Draft up to "+FANTASY_ROSTER+" fighters for the "+_fz.season+" season. A win is "+FANTASY_WIN+
-    " points, a KO/TKO or submission win "+(FANTASY_WIN+FANTASY_FINISH)+". Points count from cards after the day you draft. A fighter can be on one roster per room, and a draft can be undone for 24 hours."));
   if(!r){box.appendChild(_fzEl("p","fz-note","Pick a room in 👥 Rooms first."));return;}
   if(_fz.state==="noacct"){box.appendChild(_fzEl("p","fz-note",typeof _lostEmail==="function"&&_lostEmail()?"Your sign-in on this phone expired. Sign back in to see your league.":"Fantasy leagues are for email accounts, like rooms."));return;}
   if(_fz.state==="off"){box.appendChild(_fzEl("p","fz-note","The fantasy league isn't switched on yet. Check back soon."));return;}
-  if(_fz.state==="error"){box.appendChild(_fzEl("p","fz-note","Couldn't load the draft. Pull to refresh or try again in a minute."));return;}
-  if(_fz.state==="loading"){box.appendChild(_fzEl("p","fz-note","Loading the draft…"));return;}
+  if(_fz.state==="error"){box.appendChild(_fzEl("p","fz-note","Couldn't load the league. Pull to refresh or try again in a minute."));return;}
+  if(_fz.state==="loading"){box.appendChild(_fzEl("p","fz-note","Loading the league…"));return;}
+  if(past)box.appendChild(_fzEl("p","fz-note","The "+_fz.season+" season's final table. The "+open+" draft is open."));
+  var nav=_fzEl("div","fz-nav");nav.setAttribute("role","tablist");
+  FANTASY_TABS.forEach(function(t){
+    var label=t[1]+(t[0]==="draft"&&_fzDrafting()?" 🔴":"");
+    var b=_fzBtn("fz-navb"+(_fz.tab===t[0]?" on":""),label,function(){_fzGo(t[0]);});
+    b.setAttribute("role","tab");b.setAttribute("aria-selected",_fz.tab===t[0]?"true":"false");
+    nav.appendChild(b);
+  });
+  box.appendChild(nav);
   var table=fantasyStandings(_fz.rows,_fz.season,r.members);
-  var tb=_fzEl("div","fz-table");
-  table.forEach(function(u){
-    var row=_fzEl("div","fz-row"+(u.user_id===USER_ID?" me":""));
-    var hd=_fzEl("div","fz-hd");
-    hd.appendChild(_fzEl("span","fz-rank",String(u.rank)));
-    hd.appendChild(_fzEl("span","fz-name",_fzNick(u.user_id,u.nickname)));
-    hd.appendChild(_fzEl("span","fz-pts",_fzPts(u.pts)));
-    row.appendChild(hd);
-    row.appendChild(_fzEl("div","fz-roster",u.fighters.length?u.fighters.map(function(f){return f.fighter+" "+(f.dup?"(already drafted)":f.pts);}).join(" · "):"No fighters yet"));
-    tb.appendChild(row);
-  });
-  box.appendChild(tb);
-  if(past)return;
-  // My roster: what each fighter has done, and the undo while it's open.
-  var mine=_fzMine();
-  box.appendChild(_fzEl("div","fz-sec","Your roster · "+mine.length+" of "+FANTASY_ROSTER));
-  var me=table.filter(function(u){return u.user_id===USER_ID;})[0];
-  mine.forEach(function(d){
-    var s=me&&me.fighters.filter(function(f){return fantasyKey(f.fighter)===fantasyKey(d.fighter);})[0];
-    var line=_fzEl("div","fz-mine");
-    var txt=d.fighter+" · "+_fzPts(s?s.pts:0)+(s&&s.bouts.length?" ("+s.bouts.map(function(b){return (b.won?"W":"L")+" "+b.opp;}).join(", ")+")":" · counts from cards after "+d.drafted_on);
-    line.appendChild(_fzEl("span","fz-mine-n",txt));
-    if(_fzCanRelease(d)){var b=_fzEl("button","room-act room-act-quiet","Undo");b.type="button";b.onclick=function(){fantasyRelease(d.fighter);};line.appendChild(b);}
-    box.appendChild(line);
-  });
-  if(mine.length<FANTASY_ROSTER){
-    var form=_fzEl("div","room-form");
-    var inp=_fzEl("input","nm-input");inp.id="fantasyPick";inp.setAttribute("placeholder","Search a fighter");
-    inp.setAttribute("aria-label","Fighter to draft");inp.setAttribute("autocomplete","off");inp.maxLength=60;
-    var go=_fzEl("button","nm-btn","Draft");go.type="button";go.onclick=function(){fantasyDraft(inp.value);};
-    var sugg=_fzEl("div","fz-sugg");sugg.id="fantasySugg";
-    inp.oninput=function(){_fzSuggest(sugg,inp);};
-    form.appendChild(inp);form.appendChild(go);box.appendChild(form);box.appendChild(sugg);
-    _fzSuggest(sugg,inp);
+  if(_fzDrafting()&&_fz.tab!=="draft")box.appendChild(_fzLiveBar());
+  var pane=_fzEl("div","fz-pane");box.appendChild(pane);
+  if(_fz.tab==="scores")_fzScores(pane,table,r);
+  else if(_fz.tab==="draft")_fzDraftTab(pane,r,past);
+  else if(_fz.tab==="team")_fzTeam(pane,table,r,past);
+  else if(_fz.tab==="players")_fzPlayers(pane,past);
+  else _fzLeague(pane,table,r);
+  if(_fz.fighter)box.appendChild(_fzFighterCard(_fz.fighter,past));
+  if(typing&&_fz.searchEl&&!_fz.fighter){
+    try{_fz.searchEl.focus({preventScroll:true});if(sel&&sel[0]!=null)_fz.searchEl.setSelectionRange(sel[0],sel[1]);}catch(e){}
   }
 }
-function openFantasy(roomId){
+// The strip on every other tab while the draft is live.
+function _fzLiveBar(){
+  var oc=_fzOnClock(),b=_fzBtn("fz-live","",function(){_fzGo("draft");},"Open the live draft");
+  if(!oc)return b;
+  var me=oc.uid===USER_ID;
+  b.appendChild(_fzEl("span","fz-live-dot"));
+  b.appendChild(_fzEl("span","fz-live-t",(me?"You're on the clock":"Draft live · "+_fzShort(_fzNick(oc.uid))+" is picking")+" · "+_fzPickLabel(oc.turn,(_fz.league.draft_order||[]).length)));
+  var cd=_fzEl("span","fz-live-cd",_fzClockText(oc.deadline-Date.now()));_fz.cd.push(cd);b.appendChild(cd);
+  if(me)b.className+=" me";
+  return b;
+}
+function _fzSec(pane,txt,extra){var h=_fzEl("div","fz-sec",txt);if(extra)h.appendChild(extra);pane.appendChild(h);return h;}
+// ---- League -------------------------------------------------------------------
+function _fzLeague(pane,table,r){
+  var me=table.filter(function(u){return u.user_id===USER_ID;})[0];
+  var card=_fzWeekCard(),lastDecided=null;
+  // Who moved: the table as it stood before the newest decided card.
+  var decided=fantasyCardScores(_fz.rows,_fz.season,r.members);
+  if(decided.length)lastDecided=decided[0].date;
+  var prev=lastDecided?fantasyStandings(_fz.rows,_fz.season,r.members,lastDecided):null,was=Object.create(null);
+  if(prev)prev.forEach(function(u){was[u.user_id]=u.rank;});
+  if(me){
+    var hero=_fzEl("div","fz-hero");
+    var left=_fzEl("div","fz-hero-rank");left.appendChild(_fzEl("div","fz-hero-n","#"+me.rank));left.appendChild(_fzEl("div","fz-hero-of","of "+table.length));
+    hero.appendChild(left);
+    var mid=_fzEl("div","fz-hero-mid");
+    mid.appendChild(_fzEl("div","fz-hero-name",_fzNick(USER_ID,me.nickname)));
+    mid.appendChild(_fzEl("div","fz-hero-sub",me.wins+" W · "+me.finishes+" finish"+(me.finishes===1?"":"es")+" · "+me.fighters.length+"/"+FANTASY_ROSTER+" rostered"));
+    var mv=prev?_fzMove(was[USER_ID],me.rank):null;if(mv)mid.appendChild(mv);
+    hero.appendChild(mid);
+    var pts=_fzEl("div","fz-hero-pts");pts.appendChild(_fzEl("div","fz-hero-p",String(me.pts)));pts.appendChild(_fzEl("div","fz-hero-pl","PTS"));
+    hero.appendChild(pts);
+    pane.appendChild(hero);
+  }
+  if(!_fz.league&&_fz.season===fantasySeason()){
+    var cta=_fzEl("div","fz-cta");
+    cta.appendChild(_fzEl("div","fz-cta-t","🗓️ Draft day"));
+    cta.appendChild(_fzEl("div","fz-cta-s",_fzIsCommish()?"You're the commissioner. Set the pick clock and start the live draft when everyone's in.":
+      "Waiting for "+_fzShort(_fzNick(r.owner_id))+" (commissioner) to start the draft. Line up your queue meanwhile."));
+    cta.appendChild(_fzBtn("fz-cta-b",_fzIsCommish()?"Go to the draft room":"Line up my queue",function(){_fzGo("draft");}));
+    pane.appendChild(cta);
+  }
+  _fzSec(pane,"Standings");
+  var st=_fzEl("div","fz-stand");
+  var hd=_fzEl("div","fz-st-row fz-st-hd");
+  ["#","Manager","W","FIN","PTS"].forEach(function(t,i){hd.appendChild(_fzEl("span","fz-st-c"+i,t));});
+  st.appendChild(hd);
+  table.forEach(function(u){
+    var row=_fzBtn("fz-st-row"+(u.user_id===USER_ID?" me":""),"",function(){_fzGo("team",{team:u.user_id});},"Open "+_fzShort(_fzNick(u.user_id,u.nickname))+"'s team");
+    var c0=_fzEl("span","fz-st-c0",String(u.rank));
+    var m=prev?_fzMove(was[u.user_id],u.rank,true):null;if(m)c0.appendChild(m);
+    row.appendChild(c0);
+    var c1=_fzEl("span","fz-st-c1");
+    c1.appendChild(_fzAvatar(u.user_id,_fzNick(u.user_id,u.nickname)));
+    var nm=_fzEl("span","fz-st-nm");
+    nm.appendChild(_fzEl("span","fz-st-name",_fzNick(u.user_id,u.nickname)));
+    var best=u.fighters.filter(function(f){return !f.dup;})[0];
+    nm.appendChild(_fzEl("span","fz-st-sub",(r.owner_id===u.user_id?"Commissioner · ":"")+(u.fighters.length?u.fighters.length+"/"+FANTASY_ROSTER+(best&&best.pts?" · top: "+_fzLast(best.fighter)+" "+best.pts:""):"No fighters yet")));
+    c1.appendChild(nm);row.appendChild(c1);
+    row.appendChild(_fzEl("span","fz-st-c2",String(u.wins)));
+    row.appendChild(_fzEl("span","fz-st-c3",String(u.finishes)));
+    row.appendChild(_fzEl("span","fz-st-c4",String(u.pts)));
+    st.appendChild(row);
+  });
+  pane.appendChild(st);
+  pane.appendChild(_fzEl("div","fz-rules","Win 3 · KO/TKO or submission win 5 · loss 0. Points count from cards after the day a fighter joins your roster."));
+  if(card)_fzWeek(pane,card,r);
+  var feed=fantasyActivity(_fz.rows,_fz.season,r.members,15);
+  if(feed.length){
+    _fzSec(pane,"League activity");
+    var ul=_fzEl("div","fz-feed");
+    feed.forEach(function(e){ul.appendChild(_fzFeedItem(e));});
+    pane.appendChild(ul);
+  }
+}
+function _fzLast(n){var w=String(n||"").split(" ");return w.length>1?w.slice(1).join(" "):w[0];}
+function _fzMove(before,now,small){
+  if(before==null||before===now)return null;
+  var up=now<before,e=_fzEl("span","fz-mv "+(up?"up":"dn")+(small?" sm":""),(up?"▲":"▼")+(small?"":" "+Math.abs(before-now)));
+  e.setAttribute("aria-label",(up?"Up ":"Down ")+Math.abs(before-now)+" since the last card");
+  return e;
+}
+function _fzFeedItem(e){
+  var li=_fzEl("div","fz-fi "+e.kind);
+  var who=_fzShort(_fzNick(e.user_id,e.nickname));
+  if(e.kind==="pick"){
+    li.appendChild(_fzEl("span","fz-fi-i","📝"));
+    var n=(_fz.league&&_fz.league.draft_order||[]).length;
+    li.appendChild(_fzEl("span","fz-fi-t",who+(e.pick_no?" drafted ":" added ")+e.fighter+(e.pick_no&&n?" ("+_fzPickLabel(e.pick_no-1,n)+")":"")));
+  }else{
+    li.appendChild(_fzEl("span","fz-fi-i",e.won?(e.pts>FANTASY_WIN?"💥":"✅"):"❌"));
+    li.appendChild(_fzEl("span","fz-fi-t",e.won?e.fighter+" beat "+e.opp+(e.method?" by "+e.method:"")+": +"+e.pts+" for "+who:e.fighter+" lost to "+e.opp+": 0 for "+who));
+  }
+  li.appendChild(_fzEl("span","fz-fi-d",String(e.date||e.at||"").slice(5,10).replace("-","/")));
+  return li;
+}
+// This week: one card, every manager's fighters on it, live as results land.
+function _fzWeek(pane,ev,r){
+  var by=Object.create(null),any=false;
+  _fz.rows.forEach(function(x){by[nmKey(x.fighter)]=x;});
+  var lines=[];
+  ev.fights.forEach(function(f){
+    if(!f.f1||!f.f2)return;
+    [f.f1.n,f.f2.n].forEach(function(n,i){
+      var d=by[nmKey(n)];if(!d)return;
+      any=true;
+      var opp=i?f.f1.n:f.f2.n,won=f.winner&&nmEq(f.winner,n),lost=f.winner&&!won;
+      var p=won?FANTASY_WIN+(fantasyFinish(f.method)?FANTASY_FINISH:0):0;
+      var counts=String(d.drafted_on||"")<ev.date;
+      lines.push({uid:d.user_id,nick:d.nickname,fighter:n,opp:opp,won:won,lost:lost,pts:counts?p:0,counts:counts,method:f.method||"",lbl:f.lbl||""});
+    });
+  });
+  _fzSec(pane,"This week · "+(ev.name||ev.date));
+  var w=_fzEl("div","fz-week");
+  if(!any){w.appendChild(_fzEl("div","fz-note","Nobody in the league has a fighter on this card."));pane.appendChild(w);return;}
+  lines.sort(function(a,b){return (a.uid===USER_ID?0:1)-(b.uid===USER_ID?0:1)||b.pts-a.pts;});
+  lines.forEach(function(l){
+    var row=_fzBtn("fz-wk"+(l.uid===USER_ID?" me":""),"",function(){_fzGo(_fz.tab,{fighter:l.fighter});},"Open "+l.fighter);
+    row.appendChild(_fzFace(l.fighter,"sm"));
+    var mid=_fzEl("span","fz-wk-mid");
+    mid.appendChild(_fzEl("span","fz-wk-n",l.fighter+" vs "+l.opp));
+    mid.appendChild(_fzEl("span","fz-wk-s",_fzShort(_fzNick(l.uid,l.nick))+(l.lbl?" · "+l.lbl:"")+(l.counts?"":" · counts from the next card")));
+    row.appendChild(mid);
+    row.appendChild(_fzEl("span","fz-wk-p"+(l.won?" won":l.lost?" lost":""),l.won?"+"+l.pts:l.lost?"0":"—"));
+    w.appendChild(row);
+  });
+  pane.appendChild(w);
+}
+// ---- Scores ---------------------------------------------------------------------
+function _fzScores(pane,table,r){
+  var cards=fantasyCardScores(_fz.rows,_fz.season,r.members);
+  if(!cards.length){pane.appendChild(_fzEl("p","fz-note","No scores yet. Each card a rostered fighter fights on shows up here with every manager's points."));return;}
+  if(!cards.some(function(c){return c.date===_fz.wk;}))_fz.wk=cards[0].date;
+  var chips=_fzEl("div","fz-chips");
+  cards.forEach(function(c){
+    var ev=(typeof EVENTS!=="undefined"&&EVENTS||[]).filter(function(e){return e.date===c.date;})[0];
+    var b=_fzBtn("fz-chip"+(c.date===_fz.wk?" on":""),(ev&&ev.name?ev.name.replace(/^UFC Fight Night:\s*/,"FN: "):c.date),function(){_fz.wk=c.date;renderFantasy();});
+    chips.appendChild(b);
+  });
+  pane.appendChild(chips);
+  var c=cards.filter(function(x){return x.date===_fz.wk;})[0];
+  var list=table.map(function(u){return {u:u,s:c.users[u.user_id]||{pts:0,bouts:[]}};})
+    .sort(function(a,b){return b.s.pts-a.s.pts||a.u.rank-b.u.rank;});
+  list.forEach(function(x,i){
+    var row=_fzEl("div","fz-sc"+(x.u.user_id===USER_ID?" me":"")+(i===0&&x.s.pts>0?" top":""));
+    var hd=_fzEl("div","fz-sc-hd");
+    hd.appendChild(_fzAvatar(x.u.user_id,_fzNick(x.u.user_id,x.u.nickname)));
+    hd.appendChild(_fzEl("span","fz-sc-n",(i===0&&x.s.pts>0?"🏆 ":"")+_fzNick(x.u.user_id,x.u.nickname)));
+    hd.appendChild(_fzEl("span","fz-sc-p",String(x.s.pts)));
+    row.appendChild(hd);
+    if(x.s.bouts.length){
+      var bl=_fzEl("div","fz-sc-b");
+      x.s.bouts.forEach(function(b){bl.appendChild(_fzEl("span","fz-pill "+(b.won?"w":"l"),(b.won?"W ":"L ")+_fzLast(b.fighter)+(b.won?" +"+b.pts:"")));});
+      row.appendChild(bl);
+    }
+    pane.appendChild(row);
+  });
+}
+// ---- Draft ---------------------------------------------------------------------
+function _fzDraftTab(pane,r,past){
+  var L=_fz.league;
+  if(!L){
+    if(past){pane.appendChild(_fzEl("p","fz-note","This season had no live draft."));return;}
+    var lob=_fzEl("div","fz-lobby");
+    lob.appendChild(_fzEl("div","fz-lobby-t","🗓️ "+_fz.season+" draft"));
+    lob.appendChild(_fzEl("div","fz-lobby-s",(r.members||[]).length+" managers · "+FANTASY_ROSTER+" rounds · snake order, drawn at random"));
+    var av=_fzEl("div","fz-lobby-av");
+    (r.members||[]).forEach(function(u){av.appendChild(_fzAvatar(u,_fzNick(u)));});
+    lob.appendChild(av);
+    if(_fzIsCommish()){
+      lob.appendChild(_fzEl("div","fz-lbl","Pick clock"));
+      var ch=_fzEl("div","fz-chips");
+      FANTASY_CLOCKS.forEach(function(c){
+        var b=_fzBtn("fz-chip"+(_fz.clock===c[0]?" on":""),c[1],function(){_fz.clock=c[0];renderFantasy();});
+        b.setAttribute("aria-pressed",_fz.clock===c[0]?"true":"false");ch.appendChild(b);
+      });
+      lob.appendChild(ch);
+      lob.appendChild(_fzEl("div","fz-lobby-h","Short clocks suit a draft night together; 8 or 24 hours runs a slow draft over a few days. A clock that runs out drafts from that manager's queue, or passes."));
+      var go=_fzBtn("fz-go","Start the draft",function(){fantasyStartDraft();});go.id="fantasyStart";
+      lob.appendChild(go);
+    }else lob.appendChild(_fzEl("div","fz-lobby-h","Waiting for "+_fzShort(_fzNick(r.owner_id))+" (commissioner) to start the draft."));
+    pane.appendChild(lob);
+    _fzQueuePane(pane);
+    _fzAvail(pane,false,past);
+    return;
+  }
+  var n=(L.draft_order||[]).length,oc=_fzOnClock();
+  if(oc){
+    var me=oc.uid===USER_ID,clk=_fzEl("div","fz-clock"+(me?" me":""));
+    clk.appendChild(_fzEl("div","fz-clock-k","Round "+oc.round+" · Pick "+_fzPickLabel(oc.turn,n)+" · "+(oc.turn+1)+" of "+oc.total));
+    var who=_fzEl("div","fz-clock-who");
+    who.appendChild(_fzAvatar(oc.uid,_fzNick(oc.uid),"lg"));
+    who.appendChild(_fzEl("div","fz-clock-n",me?"You're on the clock":_fzNick(oc.uid)+" is on the clock"));
+    clk.appendChild(who);
+    var cd=_fzEl("div","fz-clock-cd",_fzClockText(oc.deadline-Date.now()));_fz.cd.push(cd);clk.appendChild(cd);
+    var up=_fzEl("div","fz-upnext");up.appendChild(_fzEl("span","fz-lbl","Up next"));
+    for(var t=oc.turn+1;t<Math.min(oc.total,oc.turn+7);t++){
+      var u=L.draft_order[fantasySnakeSeat(t,n)];
+      var a=_fzAvatar(u,_fzNick(u),"sm"+(u===USER_ID?" me":""));a.setAttribute("title",_fzNick(u));up.appendChild(a);
+    }
+    clk.appendChild(up);
+    if(_fzIsCommish()&&!me)clk.appendChild(_fzBtn("fz-skip","Skip this pick",function(){fantasySkipTurn();}));
+    pane.appendChild(clk);
+  }else pane.appendChild(_fzEl("div","fz-done","✅ Draft complete. Free agency is open: add free fighters from Players."));
+  _fzBoard(pane,L,n,oc);
+  if(oc){_fzQueuePane(pane);_fzAvail(pane,oc.uid===USER_ID,past);}
+}
+// The board: a column per manager in draft order, a row per round, the
+// snake running back and forth. Your column and the pick on the clock stand out.
+function _fzBoard(pane,L,n,oc){
+  _fzSec(pane,"Draft board");
+  var wrap=_fzEl("div","fz-board-w"),g=_fzEl("div","fz-board");
+  g.style.gridTemplateColumns="repeat("+n+",minmax(86px,1fr))";
+  var byNo=Object.create(null);_fz.rows.forEach(function(x){if(x.pick_no)byNo[x.pick_no]=x;});
+  L.draft_order.forEach(function(u){
+    var h=_fzEl("div","fz-bh"+(u===USER_ID?" me":""));
+    h.appendChild(_fzAvatar(u,_fzNick(u),"sm"));h.appendChild(_fzEl("span","fz-bh-n",u?_fzShort(_fzNick(u)):"Left"));
+    g.appendChild(h);
+  });
+  var rounds=L.rounds||FANTASY_ROSTER;
+  for(var rd=0;rd<rounds;rd++){
+    var cells=[];
+    for(var p=0;p<n;p++){
+      var turn=rd*n+p,seat=fantasySnakeSeat(turn,n),pk=byNo[turn+1];
+      cells[seat]={turn:turn,pk:pk};
+    }
+    cells.forEach(function(c){
+      var cur=oc&&c.turn===oc.turn,gone=!c.pk&&(L.status==="done"||(oc&&c.turn<oc.turn));
+      var cell=_fzEl("div","fz-bc"+(cur?" cur":"")+(c.pk?" pk":"")+(gone?" gone":"")+(c.pk&&c.pk.user_id===USER_ID?" me":""));
+      cell.appendChild(_fzEl("span","fz-bc-no",_fzPickLabel(c.turn,n)));
+      cell.appendChild(_fzEl("span","fz-bc-f",c.pk?c.pk.fighter:cur?"On the clock":gone?"Passed":""));
+      if(c.pk){var f=c.pk.fighter;cell.onclick=function(){_fzGo(_fz.tab,{fighter:f});};cell.setAttribute("role","button");cell.tabIndex=0;}
+      g.appendChild(cell);
+    });
+  }
+  wrap.appendChild(g);pane.appendChild(wrap);
+}
+function _fzQueuePane(pane){
+  _fzSec(pane,"Your queue · "+_fz.queue.length);
+  var q=_fzEl("div","fz-queue");
+  if(!_fz.queue.length)q.appendChild(_fzEl("div","fz-note","Star fighters below (☆) to queue them. If your clock runs out, the first one still free is drafted for you."));
+  var tk=_fzTaken();
+  _fz.queue.forEach(function(n,i){
+    var row=_fzEl("div","fz-q"+(tk[nmKey(n)]?" taken":""));
+    row.appendChild(_fzEl("span","fz-q-i",String(i+1)));
+    row.appendChild(_fzFace(n,"sm"));
+    row.appendChild(_fzBtn("fz-q-n",n+(tk[nmKey(n)]?" · taken":""),function(){_fzGo(_fz.tab,{fighter:n});}));
+    row.appendChild(_fzBtn("fz-ib","↑",function(){_fzQueueMove(i,-1);},"Move "+n+" up"));
+    row.appendChild(_fzBtn("fz-ib","↓",function(){_fzQueueMove(i,1);},"Move "+n+" down"));
+    row.appendChild(_fzBtn("fz-ib","✕",function(){fantasyQueueToggle(n);},"Remove "+n+" from your queue"));
+    q.appendChild(row);
+  });
+  pane.appendChild(q);
+}
+// Best available: the free fighters, best first, searchable.
+function _fzAvail(pane,myTurn,past){
+  _fzSec(pane,myTurn?"Your pick: best available":"Best available");
+  pane.appendChild(_fzSearch());
+  _fzPlayerList(pane,_fzFiltered("free"),{draft:myTurn,past:past});
+}
+function _fzSearch(){
+  var inp=_fzEl("input","nm-input fz-search");inp.id="fantasyPick";inp.type="search";_fz.searchEl=inp;
+  inp.setAttribute("placeholder","Search fighters");inp.setAttribute("aria-label","Search fighters");
+  inp.setAttribute("autocomplete","off");inp.maxLength=60;inp.value=_fz.q;
+  inp.oninput=function(){_fz.q=inp.value;_fz.more=0;if(_fz.listEl)_fzFillList(_fz.listEl,_fz._listOpts||{});};
+  inp.onkeydown=function(e){if(e&&e.key==="Enter"){var hits=_fzFiltered(_fz._listFilt||"all");if(hits.length===1)_fzGo(_fz.tab,{fighter:hits[0]});}};
+  return inp;
+}
+// The pool through the search box and a filter: all, free, next (booked on
+// an upcoming card), rostered.
+function _fzFiltered(filt){
+  var tk=_fzTaken(),nb=_fzNextBooked(),pool=_fzRanked(fantasyPool());
+  if(filt==="free")pool=pool.filter(function(n){return !tk[nmKey(n)];});
+  else if(filt==="next")pool=pool.filter(function(n){return !!nb[nmKey(n)];});
+  else if(filt==="rostered")pool=_fz.rows.map(function(x){return x.fighter;});
+  if(_fz.q.trim())pool=_fzMatches(_fz.q,pool,pool.length);
+  return pool;
+}
+function _fzPlayerList(pane,list,opts){
+  var box=_fzEl("div","fz-plist");box.id="fantasyList";_fz.listEl=box;
+  _fz._listOpts=opts;_fz._listFilt=opts.filt||"free";
+  pane.appendChild(box);
+  _fzFillList(box,opts);
+}
+function _fzFillList(box,opts){
+  box.innerHTML="";
+  var list=_fzFiltered(opts.filt||"free"),cap=FANTASY_LIST+_fz.more;
+  if(!list.length){box.appendChild(_fzEl("div","fz-note",_fz.q.trim()?"No fighter fits that. Try a surname.":"Nobody to show here."));return;}
+  list.slice(0,cap).forEach(function(n){box.appendChild(_fzPlayerRow(n,opts));});
+  if(list.length>cap)box.appendChild(_fzBtn("fz-more","Show more ("+(list.length-cap)+")",function(){_fz.more+=FANTASY_LIST;_fzFillList(box,opts);}));
+}
+function _fzPlayerRow(n,opts){
+  var info=_fzInfo(n),owner=_fzOwner(n);
+  var row=_fzEl("div","fz-pl"+(owner===USER_ID?" me":""));
+  var open=_fzBtn("fz-pl-open","",function(){_fzGo(_fz.tab,{fighter:n});},"Open "+n);
+  open.appendChild(_fzFace(n));
+  var mid=_fzEl("span","fz-pl-mid");
+  var top=_fzEl("span","fz-pl-n",n);
+  if(info.rank!=null)top.appendChild(_fzEl("span","fz-rk",info.rank===0?"C":"#"+info.rank));
+  mid.appendChild(top);
+  var bits=[];if(info.rec)bits.push(info.rec);if(info.wc)bits.push(info.wc.replace(/weight$/i,"wt"));
+  if(info.next)bits.push("Next "+info.next.date.slice(5).replace("-","/")+" vs "+_fzLast(info.next.opp));
+  mid.appendChild(_fzEl("span","fz-pl-s",bits.join(" · ")||"No record on file"));
+  open.appendChild(mid);row.appendChild(open);
+  if(owner){row.appendChild(_fzEl("span","fz-own"+(owner===USER_ID?" me":""),owner===USER_ID?"Yours":_fzShort(_fzNick(owner))));return row;}
+  if(opts.past)return row;
+  var st=_fzBtn("fz-star"+(_fzQueued(n)?" on":""),_fzQueued(n)?"★":"☆",function(){fantasyQueueToggle(n);},(_fzQueued(n)?"Unqueue ":"Queue ")+n);
+  if(_fzDrafting()||!_fz.league)row.appendChild(st);
+  if(opts.draft)row.appendChild(_fzBtn("fz-add","Draft",function(){fantasyDraft(n);},"Draft "+n));
+  else if(_fzDone()&&_fzMine().length<FANTASY_ROSTER)row.appendChild(_fzBtn("fz-add","+ Add",function(){fantasyDraft(n);},"Add "+n));
+  else row.appendChild(_fzEl("span","fz-own fa","FA"));
+  return row;
+}
+// ---- Team ----------------------------------------------------------------------
+function _fzTeam(pane,table,r,past){
+  var uid=_fz.team&&table.some(function(u){return u.user_id===_fz.team;})?_fz.team:USER_ID;
+  var u=table.filter(function(x){return x.user_id===uid;})[0];
+  var pick=_fzEl("div","fz-chips fz-mgrs");
+  table.forEach(function(x){
+    var b=_fzBtn("fz-chip"+(x.user_id===uid?" on":""),"",function(){_fz.team=x.user_id;renderFantasy();},_fzShort(_fzNick(x.user_id,x.nickname))+"'s team");
+    b.appendChild(_fzAvatar(x.user_id,_fzNick(x.user_id,x.nickname),"sm"));b.appendChild(_fzEl("span","",x.user_id===USER_ID?"You":_fzShort(_fzNick(x.user_id,x.nickname))));
+    pick.appendChild(b);
+  });
+  pane.appendChild(pick);
+  if(!u){pane.appendChild(_fzEl("p","fz-note","Not in this league."));return;}
+  var hd=_fzEl("div","fz-team-hd");
+  hd.appendChild(_fzAvatar(uid,_fzNick(uid,u.nickname),"lg"));
+  var t=_fzEl("div","fz-team-t");
+  t.appendChild(_fzEl("div","fz-team-n",_fzNick(uid,u.nickname)));
+  t.appendChild(_fzEl("div","fz-team-s","#"+u.rank+" · "+_fzPts(u.pts)+" · "+u.wins+" W · "+u.finishes+" fin"));
+  hd.appendChild(t);pane.appendChild(hd);
+  var rows=_fz.rows.filter(function(x){return x.user_id===uid;});
+  for(var i=0;i<FANTASY_ROSTER;i++){
+    var d=rows[i];
+    if(!d){
+      var e=_fzEl("div","fz-slot empty");
+      e.appendChild(_fzEl("span","fz-slot-no",String(i+1)));
+      e.appendChild(_fzEl("span","fz-slot-e","Empty slot"));
+      if(uid===USER_ID&&_fzDone()&&!past)e.appendChild(_fzBtn("fz-add","+ Add",function(){_fzGo("players",{filt:"free"});}));
+      pane.appendChild(e);continue;
+    }
+    pane.appendChild(_fzSlot(i,d,u,uid,past));
+  }
+}
+function _fzSlot(i,d,u,uid,past){
+  var s=u.fighters.filter(function(f){return fantasyKey(f.fighter)===fantasyKey(d.fighter);})[0]||{pts:0,bouts:[]};
+  var info=_fzInfo(d.fighter),slot=_fzEl("div","fz-slot");
+  slot.appendChild(_fzEl("span","fz-slot-no",String(i+1)));
+  var open=_fzBtn("fz-slot-open","",function(){_fzGo(_fz.tab,{fighter:d.fighter});},"Open "+d.fighter);
+  open.appendChild(_fzFace(d.fighter,"lg"));
+  var mid=_fzEl("span","fz-slot-mid");
+  var n=_fzEl("span","fz-slot-n",d.fighter);if(info.rank!=null)n.appendChild(_fzEl("span","fz-rk",info.rank===0?"C":"#"+info.rank));
+  mid.appendChild(n);
+  mid.appendChild(_fzEl("span","fz-slot-s",[info.rec,info.wc].filter(Boolean).join(" · ")||"No record on file"));
+  mid.appendChild(_fzEl("span","fz-slot-nx",s.dup?"Another spelling of a fighter already on a roster: scores 0":
+    info.next?"Next: vs "+info.next.opp+" · "+info.next.date.slice(5).replace("-","/")+(info.next.name?" · "+info.next.name:""):"No fight booked"));
+  if(s.bouts&&s.bouts.length){
+    var bl=_fzEl("span","fz-slot-b");
+    s.bouts.slice(-4).forEach(function(b){bl.appendChild(_fzEl("span","fz-pill "+(b.won?"w":"l"),(b.won?"W":"L")+(b.won?" +"+b.pts:"")));});
+    mid.appendChild(bl);
+  }
+  open.appendChild(mid);slot.appendChild(open);
+  var right=_fzEl("span","fz-slot-r");
+  right.appendChild(_fzEl("span","fz-slot-p",String(s.pts)));right.appendChild(_fzEl("span","fz-slot-pl","PTS"));
+  if(uid===USER_ID&&!past&&_fzCanRelease(d))right.appendChild(_fzBtn("room-act room-act-quiet","Undo",function(){fantasyRelease(d.fighter);}));
+  slot.appendChild(right);
+  return slot;
+}
+// ---- Players -------------------------------------------------------------------
+function _fzPlayers(pane,past){
+  var ch=_fzEl("div","fz-chips");
+  [["all","All"],["free","Free agents"],["next","On the next cards"],["rostered","Rostered"]].forEach(function(f){
+    var b=_fzBtn("fz-chip"+(_fz.filt===f[0]?" on":""),f[1],function(){_fz.filt=f[0];_fz.more=0;renderFantasy();});
+    b.setAttribute("aria-pressed",_fz.filt===f[0]?"true":"false");ch.appendChild(b);
+  });
+  pane.appendChild(ch);
+  if(_fzDone()&&!past)pane.appendChild(_fzEl("div","fz-rules","Free agency: add any free fighter while your roster has room ("+_fzMine().length+"/"+FANTASY_ROSTER+"). A pickup counts from the next card and can be undone for 24 hours."));
+  pane.appendChild(_fzSearch());
+  var oc=_fzOnClock();
+  _fzPlayerList(pane,null,{filt:_fz.filt,draft:!!(oc&&oc.uid===USER_ID),past:past});
+}
+// ---- Fighter card ----------------------------------------------------------------
+function _fzFighterCard(n,past){
+  var info=_fzInfo(n),st=info.st,owner=_fzOwner(n),r=_roomById(_fz.room);
+  var bg=_fzEl("div","fz-fc-bg");bg.onclick=function(e){if(e&&e.target===bg){_fz.fighter=null;renderFantasy();}};
+  var c=_fzEl("div","fz-fc");c.setAttribute("role","dialog");c.setAttribute("aria-label",n);
+  c.appendChild(_fzBtn("nm-xbtn fz-fc-x","x",function(){_fz.fighter=null;renderFantasy();},"Close"));
+  var top=_fzEl("div","fz-fc-top");
+  top.appendChild(_fzFace(n,"xl"));
+  var t=_fzEl("div","fz-fc-t");
+  var nm=_fzEl("div","fz-fc-n",n);if(info.rank!=null)nm.appendChild(_fzEl("span","fz-rk",info.rank===0?"C":"#"+info.rank));
+  t.appendChild(nm);
+  t.appendChild(_fzEl("div","fz-fc-s",[info.rec,info.wc].filter(Boolean).join(" · ")||"No record on file"));
+  t.appendChild(_fzEl("div","fz-fc-o",owner?(owner===USER_ID?"On your roster":"On "+_fzShort(_fzNick(owner))+"'s roster"):"Free agent"));
+  top.appendChild(t);c.appendChild(top);
+  var grid=_fzEl("div","fz-fc-g");
+  [["Age",info.age!=null?String(info.age):""],["Height",st.ht||""],["Reach",st.rch||""],["Stance",st.stn||""],
+   ["Strikes/min",st.slpm!=null?String(st.slpm):""],["Str. acc",st.acc!=null?st.acc+"%":""],["TD/15 min",st.td!=null?String(st.td):""],["TD def",st.tdd!=null?st.tdd+"%":""]]
+    .forEach(function(x){var g=_fzEl("div","fz-fc-c");g.appendChild(_fzEl("span","fz-fc-v",x[1]||"–"));g.appendChild(_fzEl("span","fz-fc-l",x[0]));grid.appendChild(g);});
+  c.appendChild(grid);
+  if(info.next){
+    var nx=_fzEl("div","fz-fc-next");
+    nx.appendChild(_fzEl("span","fz-lbl","Next fight"));
+    nx.appendChild(_fzEl("span","",("vs "+info.next.opp+" · "+info.next.date+(info.next.name?" · "+info.next.name:"")+(info.next.lbl?" · "+info.next.lbl:""))));
+    c.appendChild(nx);
+  }
+  var res=Array.isArray(st.res)?st.res.slice(0,5):[];
+  if(res.length){
+    c.appendChild(_fzEl("div","fz-lbl","Recent results"));
+    var rl=_fzEl("div","fz-fc-res");
+    res.forEach(function(x,i){
+      var opp=Array.isArray(st.opp)&&st.opp[i]?" vs "+st.opp[i]:"";
+      rl.appendChild(_fzEl("div","fz-fc-r "+(/^W/.test(x)?"w":/^L/.test(x)?"l":""),String(x)+opp));
+    });
+    c.appendChild(rl);
+  }
+  if(r&&owner){
+    var t2=fantasyStandings(_fz.rows,_fz.season,r.members).filter(function(u){return u.user_id===owner;})[0];
+    var s=t2&&t2.fighters.filter(function(f){return nmKey(f.fighter)===nmKey(n);})[0];
+    if(s)c.appendChild(_fzEl("div","fz-fc-fp","This season: "+_fzPts(s.pts)+(s.bouts.length?" from "+s.bouts.length+" fight"+(s.bouts.length===1?"":"s"):"")));
+  }
+  if(!past&&!owner){
+    var acts=_fzEl("div","fz-fc-acts"),oc=_fzOnClock();
+    if(oc&&oc.uid===USER_ID)acts.appendChild(_fzBtn("fz-go","Draft "+_fzLast(n),function(){fantasyDraft(n);}));
+    else if(_fzDone()&&_fzMine().length<FANTASY_ROSTER)acts.appendChild(_fzBtn("fz-go","Add to my roster",function(){fantasyDraft(n);}));
+    if(!_fzDone())acts.appendChild(_fzBtn("fz-go quiet",_fzQueued(n)?"★ In your queue":"☆ Add to queue",function(){fantasyQueueToggle(n);}));
+    if(acts.children&&acts.children.length)c.appendChild(acts);
+  }
+  bg.appendChild(c);
+  return bg;
+}
+function openFantasy(roomId,tab){
   roomId=roomId||lbRoom;
   if(!_roomById(roomId)){toast("Pick a room first");openRoomSheet();return;}
-  if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.at=0;}
+  if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.league=null;_fz.queue=[];_fz.at=0;_fz.sig="";_fz.team=null;_fz.q="";}
+  _fz.fighter=null;if(tab)_fz.tab=tab;
   document.getElementById("fantasyBg").classList.add("open");
   fantasyLoad(roomId,fantasySeason());
 }
-function closeFantasy(){document.getElementById("fantasyBg").classList.remove("open");}
+function closeFantasy(){_fzStop();_fz.fighter=null;document.getElementById("fantasyBg").classList.remove("open");}
 // The 🏟️ button beside 👥 on Ranks shows only while a room is selected.
 function _syncFantasyBtn(){
   var b=document.getElementById("lbFantasyBtn");if(!b)return;
@@ -13767,7 +14469,7 @@ var _escClosers=[
   ["acctBg",function(){closeAcct();}],
   ["termsBg",function(){closeTermsSheet();}],
   ["notifBg",function(){closeNotifSheet();}],
-  ["fantasyBg",function(){closeFantasy();}],
+  ["fantasyBg",function(){if(_fz.fighter){_fz.fighter=null;renderFantasy();}else closeFantasy();}],
   ["roomBg",function(){closeRoomSheet();}],
   ["inviteBg",function(){closeInvite();}],
   ["nmBg",function(){closeNameModal();}],
