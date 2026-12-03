@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T21:46:50Z",
+  "generated_at": "2026-12-03T22:51:46Z",
   "summary": {
     "events": 10,
     "block": 0,
@@ -8,19 +8,25 @@
   "findings": [
     {
       "severity": "WARN",
+      "check": "start-time-changed",
+      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): main-card start moved 14:00 \u2192 13:00 ET",
+      "event": "UFC Fight Night: Adesanya vs. Kopylov",
+      "date": "2026-12-05"
+    },
+    {
+      "severity": "WARN",
+      "check": "start-time-changed",
+      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): prelim start moved 11:00 \u2192 10:00 ET",
+      "event": "UFC Fight Night: Adesanya vs. Kopylov",
+      "date": "2026-12-05"
+    },
+    {
+      "severity": "WARN",
       "check": "odds-missing-some",
       "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): 1 of 14 bouts have no odds",
       "event": "UFC Fight Night: Adesanya vs. Kopylov",
       "date": "2026-12-05",
       "days_out": 2
-    },
-    {
-      "severity": "WARN",
-      "check": "odds-missing-some",
-      "message": "UFC 335: Oliveira vs. Lopes (9d out): 3 of 9 bouts have no odds",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 9
     },
     {
       "severity": "WARN",
@@ -36,14 +42,6 @@
       "check": "stats-fetch-failed",
       "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): Anvarbek Daniyalbekov stats lookup failed (2026-12-03)",
       "fighter": "Anvarbek Daniyalbekov",
-      "event": "UFC Fight Night: Adesanya vs. Kopylov",
-      "date": "2026-12-05",
-      "days_out": 2
-    },
-    {
-      "severity": "WARN",
-      "check": "time-unconfirmed",
-      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): start times not confirmed against UFC.com (no UFC.com page matched this card)",
       "event": "UFC Fight Night: Adesanya vs. Kopylov",
       "date": "2026-12-05",
       "days_out": 2

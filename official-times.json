@@ -1,16 +1,88 @@
 {
- "generated_at": "2026-12-03T20:45:45Z",
+ "generated_at": "2026-12-03T22:50:29Z",
  "source": "https://www.ufc.com",
  "cards": {
   "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
    "name": "UFC Fight Night: Adesanya vs. Kopylov",
    "date": "2026-12-05",
-   "checked_at": "2026-12-03T20:45:45Z",
+   "checked_at": "2026-12-03T22:50:29Z",
+   "url": "https://www.ufc.com/event/ufc-fight-night-december-05-2026",
    "status": 200,
-   "error": "no UFC.com page matched this card",
-   "tried": [
-    "/event/ufc-fight-night-december-5-2026"
-   ]
+   "segments": {
+    "main": {
+     "et": "13:00",
+     "date": "2026-12-05",
+     "utc": "2026-12-05T18:00:00Z"
+    },
+    "prelim": {
+     "et": "10:00",
+     "date": "2026-12-05",
+     "utc": "2026-12-05T15:00:00Z"
+    }
+   },
+   "bouts": {
+    "main": [
+     [
+      "Israel Adesanya",
+      "Roman Kopylov"
+     ],
+     [
+      "Ian Machado Garry",
+      "Yaroslav Amosov"
+     ],
+     [
+      "Luke Riley",
+      "Gabriel Santos"
+     ],
+     [
+      "Levan Chokheli",
+      "Islam Dulatov"
+     ],
+     [
+      "Mairon Santos",
+      "Akbar Abdullaev"
+     ],
+     [
+      "Magomed Tuchalov",
+      "Ion Cutelaba"
+     ]
+    ],
+    "prelim": [
+     [
+      "Uran Satybaldiev",
+      "Ivan Gnizditskiy"
+     ],
+     [
+      "Abdul Hussein",
+      "Hecher Sosa"
+     ],
+     [
+      "Mateusz Rębecki",
+      "Elves Brener"
+     ],
+     [
+      "Modestino Rodrigues",
+      "Matthieu Duclos"
+     ],
+     [
+      "Bruno Silva",
+      "Jafel Filho"
+     ],
+     [
+      "Pavel Andrusca",
+      "Mahammadali Osmanli"
+     ],
+     [
+      "Marco Tulio",
+      "JunYong Park"
+     ],
+     [
+      "Anvarbek Daniyalbekov",
+      "Robert Bryczek"
+     ]
+    ]
+   },
+   "confirmed_at": "2026-12-03T22:50:29Z"
   },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
