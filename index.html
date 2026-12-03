@@ -768,6 +768,9 @@ body.sport-other .ps-all{display:none}
 .fz-mine-n{flex:1;min-width:0}
 .room-form .nm-input{flex:1;margin:0;min-width:0}
 .room-form .nm-btn{width:auto;padding:0 16px;flex-shrink:0}
+.fz-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fz-sugg-hd,.fz-sugg-none{flex:0 0 100%;font:500 11.5px var(--font-body);color:var(--muted)}
+.fz-sugg-b{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:500 13px var(--font-body)}
 .lb-modebar .ftab{white-space:nowrap}
 /* Outlined when on, rather than filled like a selected tab. Two solid red pills
    side by side read as one group of four tabs where only one can be chosen —
@@ -2088,7 +2091,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="nm-box fz-box" role="dialog" aria-modal="true" aria-labelledby="fantasyTitle">
     <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
     <div id="fantasyBody"></div>
-    <datalist id="fantasyPool"></datalist>
   </div>
 </div>
 <div class="nm-bg" id="delBg">
@@ -11259,6 +11261,33 @@ function fantasyPool(){
   if(typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS)Object.keys(FIGHTER_STATS).sort().forEach(add);
   return out;
 }
+// Names folded for searching: lower case, no accents, words split on anything
+// else. A query fits a name when every word of it starts a word of the name.
+function _fzFold(n){return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function _fzMatches(q,pool,max){
+  var qw=_fzFold(q).split(" ").filter(Boolean),out=[];
+  if(!qw.length)return out;
+  for(var i=0;i<pool.length&&out.length<max;i++){
+    var nw=_fzFold(pool[i]).split(" ");
+    if(qw.every(function(w){return nw.some(function(x){return x.indexOf(w)===0;});}))out.push(pool[i]);
+  }
+  return out;
+}
+var FANTASY_SUGGEST=8;
+// The tappable list under the draft box: with nothing typed, the fighters on
+// the next cards; with a name started, the fighters it fits. Never a taken one.
+function _fzSuggest(box,inp){
+  var taken=_fzTaken(),pool=fantasyPool().filter(function(n){return !taken[nmKey(n)];});
+  var q=inp.value,list=q.trim()?_fzMatches(q,pool,FANTASY_SUGGEST):pool.slice(0,FANTASY_SUGGEST);
+  box.innerHTML="";
+  if(!list.length){box.appendChild(_fzEl("div","fz-sugg-none",q.trim()?"No fighter fits that. Try a surname.":"No fighters to draft"));return;}
+  if(!q.trim())box.appendChild(_fzEl("div","fz-sugg-hd","On the next cards"));
+  list.forEach(function(n){
+    var b=_fzEl("button","fz-sugg-b",n);b.type="button";
+    b.onclick=function(){inp.value=n;_fzSuggest(box,inp);};
+    box.appendChild(b);
+  });
+}
 // A player's name: the board's newest nickname for them, else the one they
 // drafted under, else a placeholder. Never their user id.
 function _fzNick(uid,fallback){
@@ -11298,7 +11327,11 @@ function fantasyDraft(name){
   if(_fz.season!==fantasySeason()){toast("That season's draft is closed");return Promise.resolve(null);}
   var pool=fantasyPool(),k=fantasyKey(name),id=nmKey(name),hit=null;
   for(var i=0;i<pool.length;i++)if(fantasyKey(pool[i])===k||(id&&nmKey(pool[i])===id)){hit=pool[i];break;}
-  if(!hit){toast("Pick a fighter from the list");return Promise.resolve(null);}
+  // Part of a name ("Ian", "garry") drafts the one fighter it fits, never a guess.
+  if(!hit&&name){var fits=_fzMatches(name,pool,pool.length),tk=_fzTaken(),open=fits.filter(function(n){return !tk[nmKey(n)];});
+    if(fits.length===1)hit=fits[0];else if(open.length===1)hit=open[0];
+    else if(fits.length>1){toast("More than one fighter fits \u201c"+name+"\u201d: tap one in the list");return Promise.resolve(null);}}
+  if(!hit){toast(name?"No UFC fighter called \u201c"+name+"\u201d":"Type or tap a fighter to draft");return Promise.resolve(null);}
   if(_fzTaken()[nmKey(hit)]){toast(hit+" is already on a roster");return Promise.resolve(null);}
   if(_fzMine().length>=FANTASY_ROSTER){toast("Your roster is full ("+FANTASY_ROSTER+" fighters)");return Promise.resolve(null);}
   if(_fz.busy)return Promise.resolve(null);
@@ -11382,13 +11415,14 @@ function renderFantasy(){
     box.appendChild(line);
   });
   if(mine.length<FANTASY_ROSTER){
-    var taken=_fzTaken(),dl=document.getElementById("fantasyPool");
-    if(dl){dl.innerHTML="";fantasyPool().forEach(function(n){if(!taken[nmKey(n)]){var o=document.createElement("option");o.value=n;dl.appendChild(o);}});}
     var form=_fzEl("div","room-form");
-    var inp=_fzEl("input","nm-input");inp.id="fantasyPick";inp.setAttribute("list","fantasyPool");inp.setAttribute("placeholder","Fighter to draft");
+    var inp=_fzEl("input","nm-input");inp.id="fantasyPick";inp.setAttribute("placeholder","Search a fighter");
     inp.setAttribute("aria-label","Fighter to draft");inp.setAttribute("autocomplete","off");inp.maxLength=60;
     var go=_fzEl("button","nm-btn","Draft");go.type="button";go.onclick=function(){fantasyDraft(inp.value);};
-    form.appendChild(inp);form.appendChild(go);box.appendChild(form);
+    var sugg=_fzEl("div","fz-sugg");sugg.id="fantasySugg";
+    inp.oninput=function(){_fzSuggest(sugg,inp);};
+    form.appendChild(inp);form.appendChild(go);box.appendChild(form);box.appendChild(sugg);
+    _fzSuggest(sugg,inp);
   }
 }
 function openFantasy(roomId){
