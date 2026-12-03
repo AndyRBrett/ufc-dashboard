@@ -52,6 +52,7 @@ other.
 | `npm run check:kick`  | the scraper not being dispatched on a card day or in fight week |
 | `npm run check:lock`  | a bout still pickable after the fight before it ended or its segment's opener started (or locked before then) |
 | `npm run check:recap` | the post-card recap crediting a title, rank or score the board and belt don't |
+| `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1372,6 +1373,19 @@ taken narrowest first (account, network, then the app-wide ones), so a capped
 account never spends shared capacity. No What's New entry or FightBot guide line
 while it's off: add both in the PR that switches it on by default, if ever.
 Applied by hand; in `privacy.html`.
+
+## Watch-party ticker (no backend)
+
+FN Mode's live view has `#fnl-ticker` above the reaction bar (the
+`// fn-ticker:start` block): newest first, at most 12 lines. `tkSync`, called
+from `updateFNLive`, adds one line per bout that becomes decided, with who
+called it and who missed from `_fnPicksByFight` (worked out at render time, so
+picks that load after the result still show). The first sync of a card only
+marks what's already over, so opening mid-card doesn't replay the night.
+Reactions come from the existing `picks-live` broadcast (`_fnOnReaction`) and
+your own `fnReact`; only the five button emoji count, and one person's burst
+folds into ×N within 20 seconds. With a room selected on Ranks, both are
+limited to `_curRoom().members`. Nothing is stored or sent; text only.
 
 ## The engine migration moves code, never numbers
 
