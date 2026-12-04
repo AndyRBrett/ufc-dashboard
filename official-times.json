@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-03T23:55:45Z",
+ "generated_at": "2026-12-04T01:40:42Z",
  "source": "https://www.ufc.com",
  "cards": {
   "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
    "name": "UFC Fight Night: Adesanya vs. Kopylov",
    "date": "2026-12-05",
-   "checked_at": "2026-12-03T23:55:45Z",
+   "checked_at": "2026-12-04T01:40:42Z",
    "url": "https://www.ufc.com/event/ufc-fight-night-december-05-2026",
    "status": 200,
    "segments": {
@@ -82,12 +82,12 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-03T23:55:45Z"
+   "confirmed_at": "2026-12-04T01:40:42Z"
   },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "checked_at": "2026-12-03T12:15:44Z",
+   "checked_at": "2026-12-04T00:36:02Z",
    "url": "https://www.ufc.com/event/ufc-335",
    "status": 200,
    "segments": {
@@ -123,7 +123,7 @@
      ],
      [
       "Damian Pinas",
-      "Baisangur Susurkaev"
+      "Chris Ewert"
      ],
      [
       "Kyler Phillips",
@@ -138,6 +138,10 @@
      [
       "Chris Gutierrez",
       "Cody Haddon"
+     ],
+     [
+      "Quentin Pasley",
+      "Junior Tafa"
      ]
     ],
     "early": [
@@ -146,16 +150,12 @@
       "Michelle Montague"
      ],
      [
-      "Quentin Pasley",
-      "Junior Tafa"
-     ],
-     [
       "Roque Conceicao",
       "Nilson Rojas"
      ]
     ]
    },
-   "confirmed_at": "2026-12-03T12:15:44Z"
+   "confirmed_at": "2026-12-04T00:36:02Z"
   }
  }
 }

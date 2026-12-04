@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T23:56:58Z",
+  "generated_at": "2026-12-04T01:41:27Z",
   "events_tracked": 10,
   "stale_events": 1,
   "parse_failure_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 29,
+    "resets_in_days": 28,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -89,17 +89,17 @@
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
       "status": "ok",
-      "last_changed_at": "2026-12-03T22:51:46Z",
+      "last_changed_at": "2026-12-04T01:41:27Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 14,
-      "line_movement": -14,
+      "line_movement": -23,
       "odds_market_priced": true
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-03T22:51:46Z",
+      "last_changed_at": "2026-12-04T01:41:27Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
@@ -109,7 +109,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-03T23:56:58Z",
+      "last_changed_at": "2026-12-04T01:41:27Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -149,7 +149,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-03T23:56:58Z",
+      "last_changed_at": "2026-12-04T01:41:27Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,

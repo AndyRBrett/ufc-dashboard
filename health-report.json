@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T23:56:58Z",
+  "generated_at": "2026-12-04T01:41:27Z",
   "summary": {
     "events": 10,
     "block": 0,
@@ -9,28 +9,28 @@
     {
       "severity": "WARN",
       "check": "odds-missing-some",
-      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): 1 of 14 bouts have no odds",
+      "message": "UFC Fight Night: Adesanya vs. Kopylov (1d out): 1 of 14 bouts have no odds",
       "event": "UFC Fight Night: Adesanya vs. Kopylov",
       "date": "2026-12-05",
-      "days_out": 2
+      "days_out": 1
     },
     {
       "severity": "WARN",
       "check": "record-blank",
-      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): Anvarbek Daniyalbekov has no record",
+      "message": "UFC Fight Night: Adesanya vs. Kopylov (1d out): Anvarbek Daniyalbekov has no record",
       "fighter": "Anvarbek Daniyalbekov",
       "event": "UFC Fight Night: Adesanya vs. Kopylov",
       "date": "2026-12-05",
-      "days_out": 2
+      "days_out": 1
     },
     {
       "severity": "WARN",
       "check": "stats-fetch-failed",
-      "message": "UFC Fight Night: Adesanya vs. Kopylov (2d out): Anvarbek Daniyalbekov stats lookup failed (2026-12-03)",
+      "message": "UFC Fight Night: Adesanya vs. Kopylov (1d out): Anvarbek Daniyalbekov stats lookup failed (2026-12-04)",
       "fighter": "Anvarbek Daniyalbekov",
       "event": "UFC Fight Night: Adesanya vs. Kopylov",
       "date": "2026-12-05",
-      "days_out": 2
+      "days_out": 1
     }
   ]
 }
