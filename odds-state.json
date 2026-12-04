@@ -1,8 +1,8 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-04T14:55:42.142029+00:00",
+  "last_fetch_at": "2026-12-04T17:00:50.425321+00:00",
   "last_status": 200,
-  "lines_digest": "a1d8b1576e62199db68ae4c864d9d15d652d3cad",
+  "lines_digest": "bca92ecc483615bdce723fe877a29f2757265860",
   "markets": {
     "2026-12-05": {
       "fighters": [
@@ -34,6 +34,8 @@
         "chokheli",
         "lee",
         "oliveira",
+        "foote",
+        "bougamoun",
         "pavey",
         "urquhart",
         "riley",
@@ -52,8 +54,8 @@
         "abraham",
         "haro"
       ],
-      "listed": 24,
-      "priced": 24
+      "listed": 25,
+      "priced": 25
     },
     "2026-12-12": {
       "fighters": [
@@ -216,25 +218,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-04T14:55:42.142029+00:00",
+  "markets_at": "2026-12-04T17:00:50.425321+00:00",
   "next_event_days_out": 1,
   "providers": {
     "the-odds-api": {
-      "bouts": 60,
-      "last_fetch_at": "2026-12-04T14:55:42.142029+00:00",
-      "last_ok_at": "2026-12-04T14:55:42.142029+00:00",
+      "bouts": 61,
+      "last_fetch_at": "2026-12-04T17:00:50.425321+00:00",
+      "last_ok_at": "2026-12-04T17:00:50.425321+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 375
+      "requests_remaining": 370
     },
     "the-odds-api-backup": {
-      "bouts": 60,
-      "last_fetch_at": "2026-12-04T14:55:42.142029+00:00",
-      "last_ok_at": "2026-12-04T14:55:42.142029+00:00",
+      "bouts": 61,
+      "last_fetch_at": "2026-12-04T17:00:50.425321+00:00",
+      "last_ok_at": "2026-12-04T17:00:50.425321+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 475
+      "requests_remaining": 474
     }
   },
-  "requests_remaining": 375
+  "requests_remaining": 370
 }
