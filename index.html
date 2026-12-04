@@ -12165,8 +12165,12 @@ function _rsSave(){
 }
 // Rounds scheduled: 5 for a title fight or a main event, else 3 (or more if
 // the result says the bout went further).
+// Non-title bouts booked for five rounds that the card's labels can't show,
+// keyed like _rsBoutKey. Garry vs. Amosov is the 2026-12-05 co-main.
+var RS_FIVE_ROUNDS={"ian machado garry|yaroslav amosov":1};
 function roundCount(f){
-  var n=f&&(f.title||/main event/i.test(f.lbl||""))?5:3;
+  var five=f&&f.f1&&f.f2&&RS_FIVE_ROUNDS[_rsBoutKey(f.f1.n,f.f2.n)];
+  var n=f&&(f.title||five||/main event/i.test(f.lbl||""))?5:3;
   return Math.max(n,Math.min(5,Number(f&&f.round)||0));
 }
 // The player's card for a bout as {round: [score for f.f1, score for f.f2]}.

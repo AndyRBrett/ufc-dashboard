@@ -1671,6 +1671,11 @@ _ODDS_NAME_ALIASES = {
     # doesn't forgive), so Horiguchi -187 / Almabayev +158 sat in the feed
     # with the flyweight main-card bout at odds:null.
     "asu almabaev": "Asu Almabayev",
+    # Adesanya vs. Kopylov (2026-12-05): the books spell him "Elves Brenner",
+    # the card and UFC.com "Elves Brener" (a doubled letter the token rule
+    # doesn't forgive), so Rebecki -135 / Brenner +111 sat in the feed with the
+    # prelim at odds:null.
+    "elves brenner": "Elves Brener",
 }
 
 
@@ -3249,6 +3254,26 @@ def _ufcstats_last_fight_date(url):
         return None
 
 
+# UFCStats detail ids that belong to a NAMESAKE of the card's fighter, keyed by
+# the card name clean()ed + lowercased. A blocked id is never chosen by search,
+# and a cached entry pointing at one is dropped so the fighter is searched
+# afresh (or left without stats) rather than carrying another man's numbers.
+_UFCSTATS_NOT_THIS_FIGHTER = {
+    # Adesanya vs. Kopylov (2026-12-05): the cache had Bruno Gustavo da Silva
+    # (flyweight, 15-9-2 per UFC.com, born 1990) on a 1995-born namesake's page
+    # with one fight (vs. George Mangos), so the card showed 8-1-0 and his model
+    # inputs, FightBot notes and fantasy card were the other man's.
+    "bruno gustavo da silva": ("0d68c7bfdff1dc34",),
+}
+
+
+def _ufcstats_blocked(name, href):
+    """True when *href* is a UFCStats page known to be a namesake of *name*."""
+    blocked = _UFCSTATS_NOT_THIS_FIGHTER.get(clean(name or "").lower(), ())
+    tail = (href or "").rstrip("/").rsplit("/", 1)[-1]
+    return bool(tail) and tail in blocked
+
+
 def _search_ufcstats(name):
     """Search UFCStats for *name* by name-token initial. Returns (url, record) or None.
 
@@ -3259,6 +3284,7 @@ def _search_ufcstats(name):
     was never even loaded, and the tie-break below never ran because only one
     candidate had been seen.
     """
+    card_name = name
     name = _UFCSTATS_NAME_ALIASES.get(clean(name).lower(), name)
     toks = _name_tokens(name)
     if not toks:
@@ -3281,6 +3307,8 @@ def _search_ufcstats(name):
                     _ufcstats_letter_cache.pop(letter, None)
                 continue
             for row_first, row_last, href, w, l, d in rows:
+                if _ufcstats_blocked(card_name, href):
+                    continue
                 if _name_tokens_match(row_first, row_last, name):
                     strong = _name_tokens_match(row_first, row_last, name, strict=True)
                     matches.append((href, w, l, d, strong))
@@ -4354,6 +4382,43 @@ def _existing_results(doc):
     return out
 
 
+# Records checked by hand against UFC.com and ESPN for a card the automatic
+# sources got wrong: card name -> (record, last UTC date the pin holds). A pin
+# sets the card side and the stats-cache record on every rebuild until that
+# date, and never once the bout has a result (the record moves on then).
+_RECORD_PINS = {
+    # Adesanya vs. Kopylov (2026-12-05). UFCStats has served a browser check
+    # since late November, so these never refreshed: da Silva carried a
+    # namesake's 8-1-0, Gnizditskiy and Osmanli pre-autumn records, and
+    # Daniyalbekov none at all (14-1-0 per Fightmatrix and mmasucka; ESPN
+    # stops at 8-0 in 2023).
+    "Bruno Gustavo da Silva": ("15-9-2", "2026-12-06"),
+    "Ivan Gnizditskiy":       ("7-0-0",  "2026-12-06"),
+    "Mehemmedeli Osmanli":    ("13-2-0", "2026-12-06"),
+    "Anvarbek Daniyalbekov":  ("14-1-0", "2026-12-06"),
+}
+
+
+def apply_record_pins(events, stats_cache, now, pins=None):
+    """Apply _RECORD_PINS to the undecided bouts of *events* (in place)."""
+    pins = _RECORD_PINS if pins is None else pins
+    today = now.strftime("%Y-%m-%d")
+    for ev in events:
+        for fight in ev.get("fights", []):
+            if fight.get("winner") or fight.get("method"):
+                continue
+            for side in (fight.get("f1") or {}, fight.get("f2") or {}):
+                pin = pins.get(side.get("name"))
+                if not pin or today > pin[1]:
+                    continue
+                rec = pin[0]
+                if side.get("record") != rec:
+                    print(f"  Record pin [{side['name']}]: "
+                          f"{side.get('record') or '(blank)'} -> {rec}", file=sys.stderr)
+                side["record"] = rec
+                stats_cache.setdefault(side["name"], {})["rec"] = rec
+
+
 def step_build_events(doc, now):
     """
     Rebuild EVENTS from Wikipedia and The Odds API, refresh fighter stats, and
@@ -4649,6 +4714,10 @@ def step_build_events(doc, now):
                 n = side.get("name")
                 if n and n != "TBD":
                     all_fighters[n] = all_fighters.get(n, False) or urgent
+    for n in all_fighters:
+        if _ufcstats_blocked(n, stats_cache.get(n, {}).get("url")):
+            print(f"  UFCStats: dropping cached namesake page for {n}", file=sys.stderr)
+            del stats_cache[n]
     to_fetch = []
     conflicts = stats_url_conflicts(stats_cache)
     for n in sorted(all_fighters):
@@ -4713,6 +4782,7 @@ def step_build_events(doc, now):
                         side["record"] = cached["rec"]
                     elif prev_records.get(side["name"]):
                         side["record"] = prev_records[side["name"]]
+    apply_record_pins(new_events, stats_cache, now)
 
     # Rematch detection via UFCStats opponent history. Opponent lists hold only
     # COMPLETED bouts (the upcoming fight is excluded at fetch time), matched on
