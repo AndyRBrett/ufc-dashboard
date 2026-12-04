@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T00:37:21Z",
+  "generated_at": "2026-12-04T01:41:27Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24352,7 +24352,7 @@
           "f1": "Israel Adesanya",
           "f2": "Roman Kopylov",
           "lbl": "Main Event",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24373,6 +24373,11 @@
               "at": "2026-12-03T22:51:46Z",
               "f1_odds": -173,
               "f2_odds": 141
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -182,
+              "f2_odds": 147
             }
           ],
           "open": {
@@ -24387,7 +24392,7 @@
           "f1": "Ian Machado Garry",
           "f2": "Yaroslav Amosov",
           "lbl": "Co-Main",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24403,6 +24408,11 @@
               "at": "2026-12-03T20:46:33Z",
               "f1_odds": -167,
               "f2_odds": 136
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -163,
+              "f2_odds": 133
             }
           ],
           "open": {
@@ -24517,7 +24527,7 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24533,6 +24543,11 @@
               "at": "2026-12-03T22:51:46Z",
               "f1_odds": -144,
               "f2_odds": 119
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -146,
+              "f2_odds": 121
             }
           ],
           "open": {
@@ -24547,7 +24562,7 @@
           "f1": "Abdul Hussein",
           "f2": "Hecher Sosa",
           "lbl": "Prelim",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24558,6 +24573,11 @@
               "at": "2026-12-03T18:36:22Z",
               "f1_odds": -186,
               "f2_odds": 151
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -189,
+              "f2_odds": 153
             }
           ],
           "open": {
@@ -24622,12 +24642,17 @@
           "f1": "Pavel Andrusca",
           "f2": "Mehemmedeli Osmanli",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
               "f1_odds": -137,
               "f2_odds": 113
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -135,
+              "f2_odds": 111
             }
           ],
           "open": {
@@ -25914,12 +25939,17 @@
           "f1": "Chase Hooper",
           "f2": "Chris Padilla",
           "lbl": "Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
               "f1_odds": 169,
               "f2_odds": -200
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": 173,
+              "f2_odds": -205
             }
           ],
           "open": {
@@ -25954,12 +25984,17 @@
           "f1": "Roque Conceicao Jr.",
           "f2": "Nilson Rojas",
           "lbl": "Early Prelim",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
               "f1_odds": -190,
               "f2_odds": 161
+            },
+            {
+              "at": "2026-12-04T01:41:27Z",
+              "f1_odds": -240,
+              "f2_odds": 201
             }
           ],
           "open": {
@@ -28693,7 +28728,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Padilla",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 169,
         "close": null,
         "clv": null
@@ -29351,7 +29386,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Yaroslav Amosov",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": -172,
         "close": null,
         "clv": null
@@ -29859,7 +29894,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chase Hooper",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -200,
         "close": null,
         "clv": null
@@ -30038,7 +30073,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Roque Conceicao Jr.",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 161,
         "close": null,
         "clv": null
@@ -30475,7 +30510,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Mehemmedeli Osmanli",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -137,
         "close": null,
         "clv": null
@@ -31301,7 +31336,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Pavel Andrusca",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 113,
         "close": null,
         "clv": null
@@ -31485,7 +31520,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Israel Adesanya",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 129,
         "close": null,
         "clv": null
@@ -33310,7 +33345,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Ian Machado Garry",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": 138,
         "close": null,
         "clv": null
@@ -33484,7 +33519,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": -145,
         "close": null,
         "clv": null
@@ -33513,7 +33548,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": 118,
         "close": null,
         "clv": null
@@ -33542,7 +33577,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Hecher Sosa",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": -189,
         "close": null,
         "clv": null
@@ -33571,7 +33606,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Abdul Hussein",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": 151,
         "close": null,
         "clv": null
@@ -33736,7 +33771,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Roman Kopylov",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -159,
         "close": null,
         "clv": null
@@ -33888,7 +33923,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Nilson Rojas",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -190,
         "close": null,
         "clv": null
