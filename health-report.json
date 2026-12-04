@@ -1,18 +1,9 @@
 {
-  "generated_at": "2026-12-04T03:01:29Z",
+  "generated_at": "2026-12-04T04:06:23Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 1
+    "warn": 0
   },
-  "findings": [
-    {
-      "severity": "WARN",
-      "check": "odds-missing-some",
-      "message": "UFC Fight Night: Adesanya vs. Kopylov (1d out): 1 of 14 bouts have no odds",
-      "event": "UFC Fight Night: Adesanya vs. Kopylov",
-      "date": "2026-12-05",
-      "days_out": 1
-    }
-  ]
+  "findings": []
 }

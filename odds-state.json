@@ -1,8 +1,8 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-04T01:40:43.155618+00:00",
+  "last_fetch_at": "2026-12-04T04:05:22.665269+00:00",
   "last_status": 200,
-  "lines_digest": "d01fdc1c7162c24ba566cf2a64c213cb72e38b08",
+  "lines_digest": "8c92f2695ac2bb8acdd50477a4751975ce249369",
   "markets": {
     "2026-12-05": {
       "fighters": [
@@ -216,25 +216,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-04T01:40:43.155618+00:00",
+  "markets_at": "2026-12-04T04:05:22.665269+00:00",
   "next_event_days_out": 1,
   "providers": {
     "the-odds-api": {
       "bouts": 60,
-      "last_fetch_at": "2026-12-04T01:40:43.155618+00:00",
-      "last_ok_at": "2026-12-04T01:40:43.155618+00:00",
+      "last_fetch_at": "2026-12-04T04:05:22.665269+00:00",
+      "last_ok_at": "2026-12-04T04:05:22.665269+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 400
+      "requests_remaining": 395
     },
     "the-odds-api-backup": {
       "bouts": 60,
-      "last_fetch_at": "2026-12-04T01:40:43.155618+00:00",
-      "last_ok_at": "2026-12-04T01:40:43.155618+00:00",
+      "last_fetch_at": "2026-12-04T04:05:22.665269+00:00",
+      "last_ok_at": "2026-12-04T04:05:22.665269+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 480
+      "requests_remaining": 479
     }
   },
-  "requests_remaining": 400
+  "requests_remaining": 395
 }
