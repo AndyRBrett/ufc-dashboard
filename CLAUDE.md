@@ -192,6 +192,12 @@ between the scrape and the commit.
   **Remove it before any App Store launch:** the feed is unlicensed (App Store
   checklist in `docs/MODERNIZATION.md`). `RESULTS_ESPN=0` switches it off.
   `tests/test_espn_results.py` holds it.
+- **The Live tab shows ESPN's round and clock.** While a started bout has no
+  result, `// espn-live:start` in `index.html` reads ESPN's scoreboard from the
+  browser (at most every 30 s, never in the background) and shows "Live · R2,
+  1:48", or "Fight over — result coming…" once ESPN has it final. A failed read
+  leaves "waiting on result". Same App Store rule: remove it, and
+  `site.api.espn.com` from the CSP. `check:espnlive` holds it.
 - **Non-UFC cards get fight mode too.** A PFL / RIZIN / DWCS card in
   `events-extra.json` dated today or yesterday (UTC), with a bout missing its
   `winner`, makes `kick-scraper` live (`extraLive`) and opens `extra.py`'s gate

@@ -192,6 +192,9 @@ jobs:
         run: npm run check:locks
       - name: Fight Lab test
         run: npm run check:lab
+      - name: ESPN live round test
+        if: inputs.scope != 'data'
+        run: npm run check:espnlive
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history
