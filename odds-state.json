@@ -1,39 +1,9 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-05T19:40:35.278376+00:00",
+  "last_fetch_at": "2026-12-05T23:35:21.280553+00:00",
   "last_status": 200,
-  "lines_digest": "9913b51567ce8209a5157a331faa60dfee913fb8",
+  "lines_digest": "43cd60cef74aa33427a7b4ca4c00dbb75c3811c3",
   "markets": {
-    "2026-12-05": {
-      "fighters": [
-        "lee",
-        "oliveira",
-        "burlinson",
-        "nazarnia",
-        "foote",
-        "bougamoun",
-        "pavey",
-        "urquhart",
-        "kamaran",
-        "holmes",
-        "santos",
-        "riley",
-        "hardwick",
-        "hughes",
-        "bungard",
-        "aliu",
-        "garry",
-        "amosov",
-        "kopylov",
-        "adesanya",
-        "ahady",
-        "o'sullivan",
-        "abraham",
-        "haro"
-      ],
-      "listed": 12,
-      "priced": 12
-    },
     "2026-12-12": {
       "fighters": [
         "padilla",
@@ -44,6 +14,10 @@
         "dyer",
         "cavalcanti",
         "montague",
+        "green",
+        "gordon",
+        "wellmaker",
+        "yannis",
         "pasley",
         "tafa",
         "conceicao",
@@ -57,8 +31,8 @@
         "oliveira",
         "lopes"
       ],
-      "listed": 10,
-      "priced": 10
+      "listed": 12,
+      "priced": 12
     },
     "2026-12-31": {
       "fighters": [
@@ -195,25 +169,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-05T19:40:35.278376+00:00",
+  "markets_at": "2026-12-05T23:35:21.280553+00:00",
   "next_event_days_out": 0,
   "providers": {
     "the-odds-api": {
-      "bouts": 49,
-      "last_fetch_at": "2026-12-05T19:40:35.278376+00:00",
-      "last_ok_at": "2026-12-05T19:40:35.278376+00:00",
+      "bouts": 39,
+      "last_fetch_at": "2026-12-05T23:35:21.280553+00:00",
+      "last_ok_at": "2026-12-05T23:35:21.280553+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 325
+      "requests_remaining": 320
     },
     "the-odds-api-backup": {
-      "bouts": 48,
-      "last_fetch_at": "2026-12-05T19:40:35.278376+00:00",
-      "last_ok_at": "2026-12-05T19:40:35.278376+00:00",
+      "bouts": 39,
+      "last_fetch_at": "2026-12-05T23:35:21.280553+00:00",
+      "last_ok_at": "2026-12-05T23:35:21.280553+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 465
+      "requests_remaining": 464
     }
   },
-  "requests_remaining": 325
+  "requests_remaining": 320
 }
