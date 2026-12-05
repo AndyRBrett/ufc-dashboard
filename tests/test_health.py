@@ -9,7 +9,7 @@ publishes a broken card or freezes results mid-event.
 Run with:  python -m pytest -q
 """
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import health
 
@@ -520,3 +520,27 @@ def test_the_mismatch_warns_and_never_blocks():
     assert summary["block"] == 0
     assert any("Jean Silva" in f["message"] for f in findings
                if f["check"] == "profile-mismatch")
+
+
+def test_a_stats_source_that_stopped_answering_warns_once_a_card_is_near():
+    # UFCStats' block (2026-11-27) went unseen for a week: the record fallback
+    # kept every record filled, so no per-fighter gap check fired.
+    import json
+    card = [("UFC Fight Night: A vs. B", "2026-08-08", [fight("A", "B")])]
+    url = "https://en.wikipedia.org/wiki/%s"
+    old = (NOW - timedelta(days=5)).isoformat()
+    failed = (NOW - timedelta(hours=6)).isoformat()
+
+    def run(entries):
+        findings, _ = health.check(data_js(card, stats=json.dumps(entries)), now=NOW)
+        return "stats-source-stale" in kinds(findings, "WARN")
+
+    broken = {n: {"rec": "1-0-0", "url": url % n, "fetched_at": old, "fetch_failed": failed} for n in "AB"}
+    assert run(broken)
+    # Entries read days ago and not due again are healthy, not a failing source
+    # (Codex on #369): the cache is only re-read every STATS_REFRESH_DAYS.
+    assert not run({n: {"rec": "1-0-0", "url": url % n, "fetched_at": old} for n in "AB"})
+    # A read that worked after the failures means the source answers.
+    assert not run({**broken, "C": {"rec": "3-0-0", "fetched_at": (NOW - timedelta(hours=1)).isoformat()}})
+    # Fighters with no article fail every time by design and don't count.
+    assert not run({n: {"rec": "1-0-0", "fetched_at": old, "fetch_failed": failed} for n in "AB"})

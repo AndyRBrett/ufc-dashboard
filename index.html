@@ -3623,8 +3623,23 @@ function noFightData(s){
   if(s.form&&s.form.length)return false;
   return !(parseFloat(s.slpm)||parseFloat(s.acc)||parseFloat(s.td)||parseFloat(s.tdd));
 }
+// Strike/takedown rates (slpm, acc, td, tdd) are kept from the last source that
+// carried them (UFCStats, to 2026-11-26); Wikipedia, which the scraper reads
+// now, has none. A fighter first seen since has no rates at all: unknown, not 0.
+function noRates(s){return !!s&&s.slpm==null&&s.acc==null&&s.td==null&&s.tdd==null;}
+// How old the numbers on screen are, or "" when they're current: the date the
+// rates were read (flagged once the fighter has fought since), else the date
+// the whole entry last refreshed when that's over three weeks back.
+function statsAsOf(s,nowMs){
+  if(!s)return "";
+  var fmt=function(iso){var d=new Date(String(iso).slice(0,10)+"T00:00:00Z");return isNaN(d)?"":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});};
+  if(s.rates_at&&!noRates(s)){var r=fmt(s.rates_at);if(r)return "Strike and takedown numbers as of "+r+(s.rates_stale?", before their latest fight":"");}
+  var t=Date.parse(s.fetched_at||"");
+  if(!isNaN(t)&&(nowMs||Date.now())-t>21*864e5){var u=fmt(s.fetched_at);if(u)return "Stats last updated "+u;}
+  return "";
+}
 // Stat value for display: "—" when the fighter has no fight data to derive it from.
-function statVal(s,v,suffix){return noFightData(s)?"—":(v||0)+(suffix||"");}
+function statVal(s,v,suffix){return (noFightData(s)||v==null)?"—":(v||0)+(suffix||"");}
 // Whole-years age from a scraped DOB string. Returns null when the DOB is
 // missing/unparseable or lands outside a plausible fighter range (guards
 // against bad scrapes). Shared by the fighter card and the compare sheet.
@@ -5450,12 +5465,12 @@ function openStats(idx,side){
     var bf=document.createElement("div");bf.className="mbar-fill";
     bf.style.width=p+"%";b.appendChild(bf);w.appendChild(b);return w;
   }
-  if(_nd){
+  if(_nd||noRates(s)){
     // No fight table to derive percentages from — say so instead of drawing two
     // empty 0% bars, which read as measured weaknesses rather than missing data.
     var nb=document.createElement("div");
     nb.style.cssText="background:var(--card2);border-radius:8px;padding:12px;border:1px solid var(--border);font-size:12px;color:var(--muted);text-align:center";
-    nb.textContent="No UFC fight data yet — striking and grappling numbers appear after their first bout.";
+    nb.textContent=_nd?"No UFC fight data yet — striking and grappling numbers appear after their first bout.":"Striking and grappling numbers aren't available for this fighter yet.";
     bars.appendChild(nb);
   }else{
     bars.appendChild(mbar("Striking Accuracy",s.acc));
@@ -5471,6 +5486,12 @@ function openStats(idx,side){
     finsec.appendChild(finRow("Submission",s.sub||0,Math.round((s.sub||0)/_mwins*100)));
     if(_dec>=0)finsec.appendChild(finRow("Decision",_dec,Math.round(_dec/_mwins*100)));
     bars.appendChild(finsec);
+  }
+  var _asOf=statsAsOf(s);
+  if(_asOf){
+    var ao=document.createElement("div");ao.className="stats-asof";
+    ao.style.cssText="margin-top:8px;font-size:11px;color:var(--muted);text-align:center";
+    ao.textContent=_asOf+".";bars.appendChild(ao);
   }
   document.getElementById("statsModal").classList.add("open");
   lockScroll();
@@ -7006,11 +7027,14 @@ function openCmp(f1,f2){
     // nd1/nd2: this side has no fight data, so its numbers are unknown, not zero.
     // Such a row shows "—" and is left unscored — highlighting a "winner" or
     // splitting the bar against a missing value invents a comparison.
-    var nd1=noFightData(s1),nd2=noFightData(s2);
-    function cmpRow(lbl,v1,v2,higher){
-      var unknown=nd1||nd2;
-      if(nd1)v1="—";
-      if(nd2)v2="—";
+    // nr1/nr2: no strike/takedown rates on file (noRates), so only the rate
+    // rows are unknown for that side; KO/Sub wins still come from the record.
+    var nd1=noFightData(s1),nd2=noFightData(s2),nr1=noRates(s1),nr2=noRates(s2);
+    function cmpRow(lbl,v1,v2,higher,rate){
+      var u1=nd1||(rate&&nr1),u2=nd2||(rate&&nr2);
+      var unknown=u1||u2;
+      if(u1)v1="—";
+      if(u2)v2="—";
       var n1=parseFloat(v1)||0,n2=parseFloat(v2)||0;
       var f1w=!unknown&&(higher?n1>=n2:n1<=n2);
       var f2w=!unknown&&!f1w;
@@ -7027,10 +7051,10 @@ function openCmp(f1,f2){
       bw.appendChild(bl);bw.appendChild(br);row.appendChild(bw);
       return row;
     }
-    el.appendChild(cmpRow("Sig Str / Min",s1.slpm,s2.slpm,true));
-    el.appendChild(cmpRow("Striking Acc %",(s1.acc||0)+"%",(s2.acc||0)+"%",true));
-    el.appendChild(cmpRow("TD Defense %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true));
-    el.appendChild(cmpRow("TD Avg / 15",s1.td,s2.td,true));
+    el.appendChild(cmpRow("Sig Str / Min",s1.slpm,s2.slpm,true,true));
+    el.appendChild(cmpRow("Striking Acc %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
+    el.appendChild(cmpRow("TD Defense %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
+    el.appendChild(cmpRow("TD Avg / 15",s1.td,s2.td,true,true));
     el.appendChild(cmpRow("KO/TKO Wins",s1.ko,s2.ko,true));
     el.appendChild(cmpRow("Sub Wins",s1.sub,s2.sub,true));
     if(nd1||nd2){
@@ -7039,6 +7063,14 @@ function openCmp(f1,f2){
       cn.textContent=(nd1&&nd2?"Neither fighter has":(nd1?f1.n:f2.n)+" has no")+" UFC fight data yet — these rows can't be compared.";
       el.appendChild(cn);
     }
+    var notes=[];
+    if(!nd1&&!nd2&&(nr1||nr2))notes.push((nr1&&nr2?"Neither fighter has":(nr1?f1.n:f2.n)+" has no")+" strike or takedown numbers on file yet.");
+    [[f1,s1],[f2,s2]].forEach(function(p){var a=statsAsOf(p[1]);if(a)notes.push(p[0].n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".");});
+    notes.forEach(function(t){
+      var an=document.createElement("div");an.className="stats-asof";
+      an.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:4px 0 0";
+      an.textContent=t;el.appendChild(an);
+    });
   }
   var a1=_ageFromDob(s1&&s1.dob),a2=_ageFromDob(s2&&s2.dob);
   var hasPhysical=(s1&&(s1.ht||s1.rch||s1.stn))||(s2&&(s2.ht||s2.rch||s2.stn))||a1!=null||a2!=null;
