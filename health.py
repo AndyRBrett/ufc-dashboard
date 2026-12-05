@@ -337,6 +337,7 @@ OFFICIAL_STALE_HOURS = 24
 # (2026-11-27 to 12-05) because the record fallback kept every record filled,
 # so the per-fighter gap checks never fired.
 STATS_SOURCE_STALE_HOURS = 48
+STATS_SOURCE_FAILURES = 2      # failed reads of known articles before it's the source
 
 
 def _seg_of(lbl):
@@ -669,17 +670,32 @@ def check(text, baseline_text=None, now=None, odds_state=None, official=None):
                         f"({st['fetch_failed'][:10]})", fighter=name, **tag)
 
     # --- the stats source itself has gone quiet ----------------------------
+    # Judged from failed lookups, not from how old the stamps are: healthy
+    # entries are only re-read every STATS_REFRESH_DAYS, so an old stamp alone
+    # is normal (Codex on #369). Only fighters whose article we've read before
+    # count, since a fighter with no article fails every time by design. The
+    # source is failing when several of them failed within the window and
+    # nothing has been read successfully since the first of those failures.
     imminent = [ev for ev in upcoming
                 if (days_out(ev["date"], today) is not None
                     and days_out(ev["date"], today) <= IMMINENT_DAYS and ev["fights"])]
     if imminent and stats:
-        stamps = [st.get("fetched_at") for st in stats.values() if isinstance(st, dict)]
-        newest = max((t for t in (_ts(x) for x in stamps if x) if t), default=None)
-        age_h = (now - newest).total_seconds() / 3600 if newest else None
-        if age_h is not None and age_h > STATS_SOURCE_STALE_HOURS:
+        card_names = {f[side] for ev in imminent for f in ev["fights"] for side in ("f1", "f2")}
+        failures = []
+        for name in card_names:
+            st = stats.get(name)
+            if not isinstance(st, dict) or "wikipedia.org/wiki/" not in (st.get("url") or ""):
+                continue
+            failed, ok = _ts(st.get("fetch_failed")), _ts(st.get("fetched_at"))
+            if failed and (ok is None or failed > ok) and \
+                    (now - failed).total_seconds() / 3600 <= STATS_SOURCE_STALE_HOURS:
+                failures.append(failed)
+        newest_ok = max((t for t in (_ts(st.get("fetched_at")) for st in stats.values()
+                                     if isinstance(st, dict)) if t), default=None)
+        if len(failures) >= STATS_SOURCE_FAILURES and (newest_ok is None or newest_ok < min(failures)):
             add("WARN", "stats-source-stale",
-                f"No fighter stats have refreshed in {age_h / 24:.1f} days"
-                f" with {imminent[0]['name']} coming up: the stats source is failing",
+                f"{len(failures)} stats lookups for {imminent[0]['name']} fighters failed"
+                f" and none has succeeded since: the stats source is failing",
                 event=imminent[0]["name"], date=imminent[0]["date"])
 
     # --- cached profiles that belong to somebody else ----------------------
