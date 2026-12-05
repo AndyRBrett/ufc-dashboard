@@ -1,28 +1,9 @@
 {
-  "generated_at": "2026-12-05T09:32:19Z",
+  "generated_at": "2026-12-05T09:36:41Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 2
+    "warn": 0
   },
-  "findings": [
-    {
-      "severity": "WARN",
-      "check": "record-blank",
-      "message": "UFC 335: Oliveira vs. Lopes (7d out): Chris Gutierrez has no record",
-      "fighter": "Chris Gutierrez",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 7
-    },
-    {
-      "severity": "WARN",
-      "check": "stats-fetch-failed",
-      "message": "UFC 335: Oliveira vs. Lopes (7d out): Chris Gutierrez stats lookup failed (2026-12-05)",
-      "fighter": "Chris Gutierrez",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 7
-    }
-  ]
+  "findings": []
 }
