@@ -9,7 +9,7 @@ publishes a broken card or freezes results mid-event.
 Run with:  python -m pytest -q
 """
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import health
 
@@ -520,3 +520,18 @@ def test_the_mismatch_warns_and_never_blocks():
     assert summary["block"] == 0
     assert any("Jean Silva" in f["message"] for f in findings
                if f["check"] == "profile-mismatch")
+
+
+def test_a_stats_source_that_stopped_refreshing_warns_once_a_card_is_near():
+    # UFCStats' block (2026-11-27) went unseen for a week: the record fallback
+    # kept every record filled, so no per-fighter gap check fired.
+    card = [("UFC Fight Night: A vs. B", "2026-08-08", [fight("A", "B")])]
+    old = (NOW - timedelta(days=5)).isoformat()
+    stats = '{"A":{"rec":"1-0-0","fetched_at":"%s"},"B":{"rec":"2-0-0","fetched_at":"%s"}}' % (old, old)
+    findings, _ = health.check(data_js(card, stats=stats), now=NOW)
+    assert "stats-source-stale" in kinds(findings, "WARN")
+
+    fresh = (NOW - timedelta(hours=3)).isoformat()
+    stats = '{"A":{"rec":"1-0-0","fetched_at":"%s"},"B":{"rec":"2-0-0","fetched_at":"%s"}}' % (old, fresh)
+    findings, _ = health.check(data_js(card, stats=stats), now=NOW)
+    assert "stats-source-stale" not in kinds(findings, "WARN")

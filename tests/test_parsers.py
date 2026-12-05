@@ -8,7 +8,6 @@ fast in CI and act as a safety net before the scraper can overwrite data.js.
 Run with:  python -m pytest -q
 """
 import copy
-import hashlib
 import json
 import re
 
@@ -683,19 +682,6 @@ def test_existing_odds_are_read_from_the_published_cards():
 
 # --- UFCStats fighter disambiguation ---------------------------------------
 
-def test_search_ufcstats_prefers_most_experienced_namesake(monkeypatch):
-    # Two distinct fighters named "Diego Lopes" exist on UFCStats. The active
-    # UFC contender (27-8) must win over the lesser-known namesake (19-3),
-    # regardless of listing order — otherwise the wrong record/stats get cached.
-    rows = [
-        ("Diego", "Lopes", "http://ufcstats.com/fighter-details/aaa", 19, 3, 0),
-        ("Diego", "Lopes", "http://ufcstats.com/fighter-details/bbb", 27, 8, 0),
-    ]
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda letter: rows)
-    assert scrape._search_ufcstats("Diego Lopes") == (
-        "http://ufcstats.com/fighter-details/bbb", "27-8-0")
-
-
 def test_name_tokens_match_regressions_still_hold():
     m = scrape._name_tokens_match
     # Plain names, namesakes, first-name abbreviations, accents, name order.
@@ -855,78 +841,9 @@ def test_name_tokens_match_still_rejects_distinct_fighters():
     assert not m("Gilbert", "Burns", "Kevin Burns")
 
 
-def test_search_ufcstats_applies_name_alias(monkeypatch):
-    # A fighter whose UFCStats surname is a different word entirely (nickname
-    # promoted to surname) shares no surname with the card name, so no token
-    # matcher can bridge it — that's what the alias table is for.
-    # Every letter returns a non-empty page so the empty-page retry (which
-    # sleeps) never triggers — only the name matching is under test here.
-    other = [("Someone", "Else", "http://x/else", 1, 1, 0)]
-    rows = {"m": [("Jose", "Montanha", "http://x/mnt", 6, 1, 0)]}
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, other))
-    assert scrape._search_ufcstats("Jose Luiz") == ("http://x/mnt", "6-1-0")
-    # Unaliased names are untouched by the lookup.
-    assert scrape._search_ufcstats("Jose Aldo") is None
-
-
-def test_search_ufcstats_resolves_a_given_name_nickname(monkeypatch):
-    # Sherdog has him as Osman "Ozzy" Diaz: the card uses the legal given name,
-    # UFCStats the nickname. The surname matches, so this is not the Montanha
-    # case — but "Osman"/"Ozzy" share only a first letter, so the token matcher
-    # cannot and must not bridge it. He showed no record on a UFC 331 main-card
-    # week. Real row: ufcstats fighter-details/6967153c7edb4d87, 10-4-0.
-    # Every other initial returns a non-empty page, as the alias test above
-    # does: an empty one reads as a failed/partial scan and makes
-    # _search_ufcstats take its real two-second retry sleep. Each assertion
-    # below touches a missing initial (o, a, r), so returning [] would put six
-    # seconds of wall time into every run of the suite.
-    other = [("Someone", "Else", "http://x/else", 1, 1, 0)]
-    rows = {"d": [("Ozzy", "Diaz", "http://x/ozzy", 10, 4, 0),
-                  ("Adrian", "Diaz", "http://x/adrian", 3, 2, 0)]}
-    monkeypatch.setattr(
-        scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, other))
-    assert scrape._search_ufcstats("Osman Diaz") == ("http://x/ozzy", "10-4-0")
-    # The alias resolves one fighter, not every Diaz: an unaliased namesake
-    # still has to match on his own name.
-    assert scrape._search_ufcstats("Adrian Diaz") == ("http://x/adrian", "3-2-0")
-    assert scrape._search_ufcstats("Ricardo Diaz") is None
-    # And the matcher itself still refuses the pair, so the alias is load-bearing
-    # rather than redundant — if this ever starts passing, the token rule has
-    # been loosened enough to match any O-named Diaz.
-    assert not scrape._name_tokens_match("Ozzy", "Diaz", "Osman Diaz")
-
-
-def test_search_ufcstats_resolves_bia_mesquita(monkeypatch):
-    # The card has "Beatriz Mesquita"; UFC.com, ESPN and UFCStats have "Bia".
-    # "be"/"bi" fails the given-name test, so she showed no record on UFC 334.
-    # Non-empty pages for every other initial, as above, to skip the retry sleep.
-    other = [("Someone", "Else", "http://x/else", 1, 1, 0)]
-    rows = {"m": [("Bia", "Mesquita", "http://x/bia", 8, 0, 0)]}
-    monkeypatch.setattr(
-        scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, other))
-    assert scrape._search_ufcstats("Beatriz Mesquita") == ("http://x/bia", "8-0-0")
-    assert not scrape._name_tokens_match("Bia", "Mesquita", "Beatriz Mesquita")
-
-
-def test_search_ufcstats_matches_particle_surname(monkeypatch):
-    # "De Ridder" is filed under D on UFCStats; the search must look under the
-    # particle's initial, not just the card's last token ("Ridder" → R).
-    rows = {"d": [("Reinier", "De Ridder", "http://x/rdr", 21, 4, 0)]}
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, []))
-    assert scrape._search_ufcstats("Reinier de Ridder") == ("http://x/rdr", "21-4-0")
-
-
-def test_search_ufcstats_single_match_unchanged(monkeypatch):
-    # A unique name must still resolve to its one row (no behavior change).
-    rows = [("Steve", "Garcia", "http://ufcstats.com/fighter-details/ccc", 19, 5, 0)]
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda letter: rows)
-    assert scrape._search_ufcstats("Steve Garcia") == (
-        "http://ufcstats.com/fighter-details/ccc", "19-5-0")
-
-
 # --- fighter-stats fetch cadence (_needs_stats_fetch) ----------------------
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 _NOW = datetime(2026, 7, 10, tzinfo=timezone.utc)
 
@@ -938,7 +855,7 @@ def _iso(days_ago):
 def _complete(**over):
     # A fully-populated, freshly-fetched cache entry.
     e = {"rec": "20-1-0", "form": [{"r": "W", "m": "KO"}], "opp": ["Some Guy"],
-         "res": ["W KO/TKO R1 2025"], "url": "http://ufcstats.com/x", "fetched_at": _iso(1)}
+         "res": ["W KO/TKO R1 2025"], "url": "https://en.wikipedia.org/wiki/Some_Guy", "fetched_at": _iso(1)}
     e.update(over)
     return e
 
@@ -963,8 +880,8 @@ def test_needs_fetch_stale_failure_retries():
 
 def test_needs_fetch_incomplete_uses_cheap_cached_url():
     # Missing form/opp → refetch, but not via the (costly) search path.
-    assert scrape._needs_stats_fetch({"rec": "5-0-0", "opp": []}, _NOW) == (True, False)
-    assert scrape._needs_stats_fetch({"rec": "5-0-0", "form": []}, _NOW) == (True, False)
+    assert scrape._needs_stats_fetch({"rec": "5-0-0", "opp": [], "url": "https://en.wikipedia.org/wiki/X"}, _NOW) == (True, False)
+    assert scrape._needs_stats_fetch({"rec": "5-0-0", "form": [], "url": "https://en.wikipedia.org/wiki/X"}, _NOW) == (True, False)
 
 
 def test_needs_fetch_backfills_per_fight_results_cheaply():
@@ -973,52 +890,6 @@ def test_needs_fetch_backfills_per_fight_results_cheaply():
     entry = _complete()
     del entry["res"]
     assert scrape._needs_stats_fetch(entry, _NOW) == (True, False)
-
-
-def _ufcstats_row(result, opp, event_date, method, detail, rnd):
-    return (f'<tr><td><p><a>{result}</a></p></td>'
-            f'<td><p><a>Natalia Silva</a></p><p><a>{opp}</a></p></td>'
-            '<td></td><td></td><td></td><td></td>'
-            f'<td><p><a>UFC Event</a></p><p>{event_date}</p></td>'
-            f'<td><p>{method}</p><p>{detail}</p></td><td><p>{rnd}</p></td><td><p>5:00</p></td></tr>')
-
-
-def test_fetch_fighter_stats_records_result_per_opponent(monkeypatch):
-    html = ('<html><ul><li class="b-list__box-list-item">SLpM: 4.81</li></ul>'
-            '<table><tbody class="b-fight-details__table-body">'
-            '<tr><td><p><a>next</a></p></td><td><p><a>Natalia Silva</a></p><p><a>Zhang Weili</a></p></td>'
-            '<td></td><td></td><td></td><td></td><td><p>UFC 333</p><p>Nov. 14, 2026</p></td><td></td><td></td><td></td></tr>'
-            + _ufcstats_row("win", "Rose Namajunas", "Jun. 28, 2025", "U-DEC", "", "5")
-            + _ufcstats_row("loss", "Jasmine Jasudavicius", "Mar. 12, 2022", "KO/TKO", "Punches", "2")
-            + _ufcstats_row("draw", "Someone Else", "Jan. 01, 2019", "S-DEC", "", "3")
-            + _ufcstats_row("win", "Sub Guy", "Feb. 02, 2020", "SUB", "Armbar", "1")
-            + '</tbody></table></html>')
-
-    class R:
-        status_code = 200
-        text = html
-    monkeypatch.setattr(scrape, "_ufcstats_get", lambda *a, **k: R())
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    s = scrape.fetch_fighter_stats("Natalia Silva", cached_url="http://ufcstats.com/x")
-    assert s["opp"] == ["Rose Namajunas", "Jasmine Jasudavicius", "Someone Else", "Sub Guy"]
-    assert s["res"] == ["W U-Dec R5 2025", "L KO/TKO R2 2022", "D S-Dec R3 2019", "W Sub R1 2020"]
-    assert len(s["res"]) == len(s["opp"])
-
-
-def test_fetch_fighter_stats_failed_detail_is_a_failure_not_an_empty_profile(monkeypatch):
-    # A throttled or erroring detail page must not come back as an all-zero
-    # profile that would overwrite the cached history.
-    class Down:
-        status_code = 503
-        text = ""
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    monkeypatch.setattr(scrape, "_ufcstats_get", lambda *a, **k: Down())
-    assert scrape.fetch_fighter_stats("Natalia Silva", cached_url="http://ufcstats.com/x") is None
-
-    def boom(*a, **k):
-        raise ConnectionError("reset")
-    monkeypatch.setattr(scrape, "_ufcstats_get", boom)
-    assert scrape.fetch_fighter_stats("Natalia Silva", cached_url="http://ufcstats.com/x") is None
 
 
 def test_needs_fetch_legacy_entry_without_timestamp_revalidates():
@@ -1315,44 +1186,6 @@ def test_time_override_pins_international_card_and_skips_espn(monkeypatch):
     assert (dm, dp) == ("15:00", "12:00")
     assert scrape.resolve_event_times(
         "UFC Fight Night: Ankalaev vs. Rountree Jr.", "2026-07-25", dm, dp) == ("15:00", "12:00")
-
-
-# --- UFCStats proof-of-work interstitial (_parse/_solve) -------------------
-
-# A trimmed copy of the real interstitial served by UFCStats (2026-07-10).
-_INTERSTITIAL = (
-    "<html><body><script>(function(){"
-    "function sha256(msg){/* ... */}"
-    'var nonce="eecec3fc625fd3ce",\n'
-    "    target=new Array(2+1).join('0');"
-    "var n=0;while(sha256(nonce+':'+n).slice(0,target.length)!==target){n++;}"
-    "var xhr=new XMLHttpRequest();xhr.open('POST',\"/__c\",true);"
-    "xhr.send('nonce='+encodeURIComponent(nonce)+'&n='+n);})();</script></body></html>"
-)
-
-
-def test_parse_ufcstats_challenge_extracts_nonce_difficulty_path():
-    assert scrape._parse_ufcstats_challenge(_INTERSTITIAL) == ("eecec3fc625fd3ce", 2, "/__c")
-
-
-def test_parse_ufcstats_challenge_none_on_real_page():
-    assert scrape._parse_ufcstats_challenge(
-        '<table class="b-statistics__table"><tr><td>Jon</td></tr></table>') is None
-    assert scrape._parse_ufcstats_challenge("") is None
-
-
-def test_solve_ufcstats_pow_matches_browser_solution():
-    # The real challenge above was solved by the site's own JS at n=293.
-    n = scrape._solve_ufcstats_pow("eecec3fc625fd3ce", 2)
-    assert n == 293
-    # And the solution genuinely satisfies the difficulty target.
-    assert hashlib.sha256(f"eecec3fc625fd3ce:{n}".encode()).hexdigest().startswith("00")
-
-
-def test_solve_ufcstats_pow_is_minimal():
-    # No earlier n may satisfy the target (the site expects the smallest solution).
-    for k in range(293):
-        assert not hashlib.sha256(f"eecec3fc625fd3ce:{k}".encode()).hexdigest().startswith("00")
 
 
 # --- last-known record preservation (extract_card_records) -----------------
@@ -1889,14 +1722,15 @@ def test_failed_lookup_retries_immediately_for_an_imminent_card():
     # 3-day cooldown ran to Aug 9, so a blank record was guaranteed through the
     # event. Proximity has to beat the cooldown.
     now = datetime(2026, 8, 7, 12, 0, tzinfo=timezone.utc)
-    entry = {"fetch_failed": "2026-08-06T11:00:00+00:00"}
+    entry = {"fetch_failed": "2026-08-06T11:00:00+00:00", "fail_src": "wikipedia"}
     assert scrape._needs_stats_fetch(entry, now) == (False, False)          # far card
     assert scrape._needs_stats_fetch(entry, now, urgent=True) == (True, True)
 
 
 def test_urgent_refetch_also_repairs_a_blank_record():
     now = datetime(2026, 8, 7, 12, 0, tzinfo=timezone.utc)
-    entry = {"rec": "", "form": [], "opp": [], "fetched_at": "2026-08-07T00:00:00+00:00"}
+    entry = {"rec": "", "form": [], "opp": [], "res": [], "fetched_at": "2026-08-07T00:00:00+00:00",
+             "url": "https://en.wikipedia.org/wiki/X"}
     assert scrape._needs_stats_fetch(entry, now) == (False, False)
     assert scrape._needs_stats_fetch(entry, now, urgent=True) == (True, True)
 
@@ -1904,8 +1738,8 @@ def test_urgent_refetch_also_repairs_a_blank_record():
 def test_urgent_does_not_refetch_a_complete_fresh_entry():
     # Urgency must not turn every run into a full re-scrape of the whole card.
     now = datetime(2026, 8, 7, 12, 0, tzinfo=timezone.utc)
-    entry = {"rec": "10-0-0", "form": [{"r": "W"}], "opp": ["X"],
-             "fetched_at": "2026-08-07T00:00:00+00:00"}
+    entry = {"rec": "10-0-0", "form": [{"r": "W"}], "opp": ["X"], "res": ["W"],
+             "fetched_at": "2026-08-07T00:00:00+00:00", "url": "https://en.wikipedia.org/wiki/X"}
     assert scrape._needs_stats_fetch(entry, now, urgent=True) == (False, False)
 
 
@@ -2270,83 +2104,6 @@ def test_backup_key_provider_is_a_no_op_without_a_second_key(monkeypatch):
     assert scrape.fetch_odds_backup_key() == {}
 
 
-# --- same-name fighter disambiguation --------------------------------------
-#
-# UFCStats files several fighters under one name and the scraper has to pick.
-# The old rule ("most total fights") picked the retired journeyman every time a
-# prospect shared his name: Petr Yan resolved to an 11-13 fighter born in 1980
-# and Jean Silva to a 48-year-old with one UFC bout. Nothing errored — a wrong
-# but plausible record went onto a live card and into the fight model.
-
-def test_ufcstats_dates_parse_in_both_formats_the_site_uses():
-    assert scrape.parse_ufcstats_date("UFC 300: Pereira vs. Hill Apr. 13, 2024") == date(2024, 4, 13)
-    assert scrape.parse_ufcstats_date("September 5, 2026") == date(2026, 9, 5)
-    assert scrape.parse_ufcstats_date("no date at all") is None
-    assert scrape.parse_ufcstats_date("Smarch 40, 2026") is None
-    assert scrape.parse_ufcstats_date(None) is None
-
-
-def test_the_recently_active_fighter_wins_over_the_bigger_record():
-    # The real case: a 15-2 prospect fighting this year against a 19-12-3
-    # namesake who last fought in 2012.
-    prospect, veteran = ("/prospect", 15, 2, 0), ("/veteran", 19, 12, 3)
-    ordered = scrape.order_ufcstats_matches(
-        [veteran, prospect],
-        {"/veteran": date(2012, 5, 1), "/prospect": date(2026, 8, 1)})
-    assert ordered[0] == prospect
-
-
-def test_an_undateable_candidate_never_outranks_a_dated_one():
-    # A page we couldn't read tells us nothing; it must not win on record size.
-    big_unknown, small_active = ("/unknown", 30, 5, 0), ("/active", 8, 1, 0)
-    ordered = scrape.order_ufcstats_matches(
-        [big_unknown, small_active],
-        {"/unknown": None, "/active": date(2026, 6, 1)})
-    assert ordered[0] == small_active
-
-
-def test_with_no_dates_at_all_it_falls_back_to_the_old_experience_rule():
-    # UFCStats unreachable for every candidate: keep the previous behaviour
-    # rather than picking arbitrarily.
-    a, b = ("/a", 19, 12, 3), ("/b", 15, 2, 0)
-    assert scrape.order_ufcstats_matches([b, a], {}) == [a, b]
-
-
-def test_candidates_are_gathered_from_every_letter_page(monkeypatch):
-    # The Petr Yan case. UFCStats lists the wrong namesake surname-first ("Yan
-    # Petr"), which files him under P — and P is searched before Y, so the old
-    # loop returned from the P page and never loaded Y at all. Only one candidate
-    # was ever seen, which is why the recency tie-break didn't fire.
-    pages = {
-        "p": [("Yan", "Petr", "/namesake", 11, 13, 0)],       # surname-first row
-        "y": [("Petr", "Yan", "/real", 17, 6, 0)],
-    }
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda ch: pages.get(ch, []))
-    monkeypatch.setattr(scrape, "_ufcstats_last_fight_date",
-                        lambda url: date(2010, 1, 1) if url == "/namesake" else date(2026, 6, 7))
-    assert scrape._search_ufcstats("Petr Yan") == ("/real", "17-6-0")
-
-
-def test_a_fighter_listed_under_both_initials_is_not_double_counted(monkeypatch):
-    same = ("Petr", "Yan", "/real", 17, 6, 0)
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", lambda ch: [same])
-    probed = []
-    monkeypatch.setattr(scrape, "_ufcstats_last_fight_date",
-                        lambda url: probed.append(url) or date(2026, 6, 7))
-    assert scrape._search_ufcstats("Petr Yan") == ("/real", "17-6-0")
-    # One candidate after de-duplication → no disambiguation fetches at all.
-    assert probed == []
-
-
-def test_a_name_that_isnt_there_returns_nothing_without_retrying(monkeypatch):
-    calls = []
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter",
-                        lambda ch: calls.append(ch) or [("Some", "Body", "/x", 1, 0, 0)])
-    assert scrape._search_ufcstats("Nobody Here") is None
-    # Pages loaded fine, so the empty-page retry must not fire: 2 letters, once.
-    assert len(calls) == 2
-
-
 # --- a wrong profile has to repair itself ----------------------------------
 #
 # The trap the Petr Yan case exposed: a WRONG cache entry looks exactly as fresh
@@ -2359,7 +2116,8 @@ NOW_STATS = datetime(2026, 9, 7, 2, 0, tzinfo=timezone.utc)
 
 def _cached(dob, fetched_at, **over):
     entry = {"rec": "17-6-0", "dob": dob, "form": [{"r": "W", "m": "Dec"}],
-             "opp": ["A Fighter"], "fetched_at": fetched_at}
+             "opp": ["A Fighter"], "res": ["W Dec R3 2025"], "fetched_at": fetched_at,
+             "url": "https://en.wikipedia.org/wiki/A_Fighter"}
     entry.update(over)
     return entry
 
@@ -2433,36 +2191,6 @@ def test_a_skipped_pull_never_blanks_the_exhaustion_state(monkeypatch, tmp_path)
     # A run that did call the primary still updates it.
     scrape.apply_pull_status(state, 200, 480)
     assert (state["last_status"], state["requests_remaining"]) == (200, 480)
-
-
-def test_an_incomplete_letter_scan_is_retried_before_anything_is_chosen(monkeypatch):
-    # P page returns the namesake, Y page blips empty on the first pass. Choosing
-    # then would cache the namesake — the Petr Yan mis-match by another route.
-    calls = []
-
-    def letter(ch):
-        # Count BEFORE recording this call: counting after made the first "y"
-        # look like the second, so the page never came back empty and the test
-        # passed against the very implementation it was written to catch.
-        seen = calls.count(ch)
-        calls.append(ch)
-        if ch == "p":
-            return [("Yan", "Petr", "/namesake", 11, 13, 0)]
-        return [] if seen == 0 else [("Petr", "Yan", "/real", 17, 6, 0)]
-
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter", letter)
-    monkeypatch.setattr(scrape, "_ufcstats_last_fight_date",
-                        lambda url: date(2010, 1, 1) if url == "/namesake" else date(2026, 6, 7))
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    assert scrape._search_ufcstats("Petr Yan") == ("/real", "17-6-0")
-
-
-def test_a_partial_scan_still_answers_on_the_final_attempt(monkeypatch):
-    # A page that is empty on BOTH passes must not cost us the match we do have.
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter",
-                        lambda ch: [("Petr", "Yan", "/real", 17, 6, 0)] if ch == "y" else [])
-    monkeypatch.setattr(scrape.time, "sleep", lambda *_: None)
-    assert scrape._search_ufcstats("Petr Yan") == ("/real", "17-6-0")
 
 
 def test_age_alone_never_condemns_a_profile():
@@ -2582,40 +2310,12 @@ def test_stats_loop_is_budgeted_and_ordered():
     assert re.search(r"if stats_budget_spent\([\s\S]{0,200}\):\s*\n[\s\S]{0,300}?break", loop)
 
 
-def test_search_ufcstats_prefers_a_real_given_name_over_a_two_letter_one(monkeypatch):
-    # "Al" made Alex and Alice Pereira one name, and recency picked Alex: Alice
-    # showed his 13-4-0 record, 1987 birth date and Gane/Ankalaev opponents on
-    # the 2026-10-10 card. A candidate whose given name really matches wins.
-    other = [("Someone", "Else", "http://x/else", 1, 1, 0)]
-    rows = {"p": [("Alex", "Pereira", "http://x/alex", 13, 4, 0),
-                  ("Alice", "Pereira", "http://x/alice", 7, 1, 0)]}
-    monkeypatch.setattr(
-        scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, other))
-    monkeypatch.setattr(
-        scrape, "_ufcstats_last_fight_date",
-        lambda url: {"http://x/alex": "2026-08-01", "http://x/alice": "2026-04-01"}[url])
-    assert scrape._search_ufcstats("Alice Pereira") == ("http://x/alice", "7-1-0")
-    assert scrape._search_ufcstats("Alex Pereira") == ("http://x/alex", "13-4-0")
-    # A lone loose candidate is still taken: the loose rule is what finds
-    # Joe/Joseph and Mike/Michael, so it chooses, it never refuses.
-    rows["p"] = [("Joseph", "Pereira", "http://x/joseph", 5, 0, 0)]
-    assert scrape._search_ufcstats("Joe Pereira") == ("http://x/joseph", "5-0-0")
-
-
 def test_token_match_strict_reading():
     m = scrape._name_tokens_match
     assert m("Alex", "Pereira", "Alice Pereira")               # loose: still a candidate
     assert not m("Alex", "Pereira", "Alice Pereira", strict=True)
     assert m("Jonathan", "Jones", "Jon Jones", strict=True)    # whole-prefix variant
     assert m("Conor", "McGregor", "Conor McGregor", strict=True)
-
-
-def test_search_ufcstats_aliases_zhelezniakova(monkeypatch):
-    other = [("Someone", "Else", "http://x/else", 1, 1, 0)]
-    rows = {"z": [("Daria", "Zhelezniakova", "http://x/dz", 10, 3, 0)]}
-    monkeypatch.setattr(
-        scrape, "_load_ufcstats_letter", lambda letter: rows.get(letter, other))
-    assert scrape._search_ufcstats("Darya Zheleznyakova") == ("http://x/dz", "10-3-0")
 
 
 def test_stats_url_conflicts_flags_two_people_on_one_page_once():
@@ -2641,6 +2341,6 @@ def test_stats_url_conflicts_flags_two_people_on_one_page_once():
 def test_needs_stats_fetch_researches_a_conflict():
     now = datetime(2026, 10, 9, 20, tzinfo=timezone.utc)
     fresh = {"rec": "13-4-0", "form": [], "opp": ["Ciryl Gane"], "res": ["L"],
-             "url": "http://x/alex", "fetched_at": now.isoformat()}
+             "url": "https://en.wikipedia.org/wiki/Alex", "fetched_at": now.isoformat()}
     assert scrape._needs_stats_fetch(fresh, now) == (False, False)
     assert scrape._needs_stats_fetch(fresh, now, conflict=True) == (True, True)

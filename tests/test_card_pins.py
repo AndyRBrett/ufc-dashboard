@@ -63,13 +63,5 @@ def test_the_namesake_ufcstats_page_is_blocked():
     assert not scrape._ufcstats_blocked("Bruno Gustavo da Silva", None)
 
 
-def test_search_skips_a_blocked_page(monkeypatch):
-    bad = "http://www.ufcstats.com/fighter-details/0d68c7bfdff1dc34"
-    monkeypatch.setattr(scrape, "_load_ufcstats_letter",
-                        lambda letter: [("Bruno", "Silva", bad, "8", "1", "0")])
-    monkeypatch.setattr(scrape.time, "sleep", lambda s: None)
-    assert scrape._search_ufcstats("Bruno Gustavo da Silva") is None
-
-
 def test_the_books_spelling_of_brener_reaches_the_card():
     assert scrape._odds_name("Elves Brenner") == "Elves Brener"
