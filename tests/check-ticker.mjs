@@ -123,6 +123,27 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   ctx.tkSync(ev, fights);
   check("a draw or no contest gets a line with no winner", /🏁 Ana Lima vs Bea Kowal: Draw/.test(lines(ctx)) && !/Called it|Missed/.test(lines(ctx)));
 }
+{
+  // Folded, the feed is one line: reactions since the last result as counts.
+  const ctx = makeCtx();
+  const fights = [bout("Ana Lima", "Bea Kowal")];
+  ctx.tkSync(ev, fights);
+  const sum = () => { ctx.tkRender(); return ctx.__els["fnl-tksum"]; };
+  check("with nothing in the feed the summary line hides", sum().hidden === true && sum().textContent === "");
+  Object.assign(fights[0], { winner: "Bea Kowal", method: "KO/TKO", round: 1, state: "post" });
+  ctx.tkSync(ev, fights);
+  check("after a result the summary is its headline", sum().hidden === false && sum().textContent === "🏁 Bea Kowal def. Ana Lima · KO/TKO · R1");
+  ctx.tkOnReaction({ e: "💀", by: "🥊 AB", uid: "u1" }, 1000);
+  ctx.tkOnReaction({ e: "💀", by: "🥊 AB", uid: "u1" }, 2000);
+  ctx.tkOnReaction({ e: "😱", by: "🥊 AB", uid: "u1" }, 3000);
+  ctx.tkOnReaction({ e: "🔥", by: "<b>x</b>", uid: "u2" }, 4000);
+  ctx.tkOnReaction({ e: "😱", by: "🥊 AB", uid: "u1" }, 90000);
+  check("reactions since it fold into counts in button order, with who, ahead of the result",
+    sum().textContent === "🔥 😱×2 💀×2 · AB, <b>x</b>  ·  🏁 Bea Kowal def. Ana Lima · KO/TKO · R1");
+  for (let i = 0; i < 6; i++) ctx.tkOnReaction({ e: "👏", by: "P" + i, uid: "p" + i }, 100000 + i);
+  check("…naming three people and counting the rest", / · P5, P4, P3 \+\d+/.test(sum().textContent));
+}
+check("the summary line is a button that opens the full feed", /<button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle\(\)"/.test(html) && /#fnLiveBody:not\(\.fnl-feed-open\) \.fnl-ticker\{display:none\}/.test(html));
 check("the ticker's picks keep the prelims when Ranks shows Main Card only",
   /_fnPicksAllBouts=lbScope==="main"\?_fnIndexPicks\(boardStandings\(_boardRows,roomScope\(\{[^}]*mainCard:false\}\)\)\):_fnPicksByFight;/.test(html) &&
   /_fnPicksAllBouts\[it\.key\]/.test(blk));
