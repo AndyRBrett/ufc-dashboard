@@ -350,6 +350,9 @@ function makeCtx(opts = {}) {
   ctx.__calls = calls; ctx.__els = els; ctx.__inner = innerHTMLWrites;
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
   vm.runInContext(block("rooms"), ctx, { filename: "index.html#rooms" });
+  // The fighter card's stats-date line comes from the page's rate helpers.
+  const ra = html.indexOf("function noRates(s)"), rb = html.indexOf("// Stat value for display", ra);
+  vm.runInContext(html.slice(ra, rb), ctx, { filename: "index.html#rates" });
   vm.runInContext(block("fantasy"), ctx, { filename: "index.html#fantasy" });
   return ctx;
 }
@@ -411,6 +414,7 @@ const rpcs = (ctx, fn) => ctx.__calls.filter((c) => c.url.endsWith("/rpc/" + fn)
   const card = find(body, (n) => n.className === "fz-fc");
   check("tapping a fighter opens a fighter card with record, stats and recent results",
     !!card && texts(card).includes("27-1-0") && texts(card).includes("2.4") && texts(card).some((t) => /W SUB R4 2026 vs Someone/.test(t)) && texts(card).includes("Free agent"));
+  check("…and says its strike numbers have no saved date", texts(card).includes("Strike and takedown numbers (date unavailable)."));
   check("…with an Add button while your roster has room", !!byText(card, "Add to my roster"));
   byText(card, "x").onclick(); await settle();
   check("…which closes again", !find(ctx.__els.fantasyBody, (n) => n.className === "fz-fc"));
