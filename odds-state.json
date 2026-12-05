@@ -1,13 +1,11 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-05T10:25:33.867020+00:00",
+  "last_fetch_at": "2026-12-05T13:30:39.674877+00:00",
   "last_status": 200,
-  "lines_digest": "f41694028152b6b2035930e0457df97f86c8344c",
+  "lines_digest": "7eba57db30d3439d99cc6689310cd13198992063",
   "markets": {
     "2026-12-05": {
       "fighters": [
-        "stefanovic",
-        "uzun",
         "daniyalbekov",
         "bryczek",
         "park",
@@ -42,6 +40,8 @@
         "chokheli",
         "lee",
         "oliveira",
+        "burlinson",
+        "nazarnia",
         "foote",
         "bougamoun",
         "riley",
@@ -53,13 +53,11 @@
         "adesanya",
         "ahady",
         "o'sullivan",
-        "burlinson",
-        "nazarnia",
         "abraham",
         "haro"
       ],
-      "listed": 27,
-      "priced": 27
+      "listed": 26,
+      "priced": 26
     },
     "2026-12-12": {
       "fighters": [
@@ -222,25 +220,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-05T10:25:33.867020+00:00",
+  "markets_at": "2026-12-05T13:30:39.674877+00:00",
   "next_event_days_out": 0,
   "providers": {
     "the-odds-api": {
-      "bouts": 63,
-      "last_fetch_at": "2026-12-05T10:25:33.867020+00:00",
-      "last_ok_at": "2026-12-05T10:25:33.867020+00:00",
+      "bouts": 62,
+      "last_fetch_at": "2026-12-05T13:30:39.674877+00:00",
+      "last_ok_at": "2026-12-05T13:30:39.674877+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 340
+      "requests_remaining": 335
     },
     "the-odds-api-backup": {
-      "bouts": 63,
-      "last_fetch_at": "2026-12-05T10:25:33.867020+00:00",
-      "last_ok_at": "2026-12-05T10:25:33.867020+00:00",
+      "bouts": 62,
+      "last_fetch_at": "2026-12-05T13:30:39.674877+00:00",
+      "last_ok_at": "2026-12-05T13:30:39.674877+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 468
+      "requests_remaining": 467
     }
   },
-  "requests_remaining": 340
+  "requests_remaining": 335
 }
