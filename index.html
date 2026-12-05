@@ -1237,47 +1237,65 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-float{position:absolute;bottom:88px;font-size:34px;animation:fnFloat 2.6s ease-out forwards;will-change:transform,opacity}
 .fnl-float small{display:block;font-size:10px;color:rgba(255,255,255,.6);text-align:center;margin-top:-2px;font-family:var(--font-body)}
 @keyframes fnFloat{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-10px) scale(1.1);opacity:1}100%{transform:translateY(-260px) scale(1);opacity:0}}
-.fnl-hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 14px) 64px 12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
-.fnl-hdr-ev{font-family:var(--font-display);text-transform:uppercase;font-size:17px;letter-spacing:.06em;color:#fff;line-height:1;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The live view is a glance screen: a compact header, then the fight, your
+   pick, the status and your scorecard, then the league and the tape as smaller
+   panels below. Only the feed's newest line and the reactions are pinned. The
+   header names the CARD, small and muted, so it doesn't read as the bout. */
+.fnl-hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 64px 10px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;min-height:44px}
+.fnl-hdr-ev{font:600 12px var(--font-body);letter-spacing:.04em;color:rgba(255,255,255,.55);line-height:1.2;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnl-live-dot{display:inline-flex;align-items:center;gap:5px;font:700 10px var(--font-body);letter-spacing:.1em;color:var(--on-accent);background:var(--red);padding:3px 8px;border-radius:20px;flex-shrink:0}
 .fnl-live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
 .fnl-checked{font-size:10px;color:rgba(255,255,255,.3);flex-shrink:0}
 .fnl-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
-.fnl-fightlbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em;text-align:center;padding:14px 16px 0}
-.fnl-mu{display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:16px;text-align:center}
-.fnl-side{flex:1;min-width:0;border-radius:14px;padding:12px 8px;transition:background .3s,opacity .3s}
+.fnl-fightlbl{flex:1;min-width:0;font:600 10px var(--font-body);color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-mu{display:flex;align-items:flex-start;justify-content:center;gap:6px;padding:4px 12px 2px;text-align:center}
+.fnl-side{flex:1;min-width:0;border-radius:12px;padding:8px 6px;transition:background .3s,opacity .3s}
 .fnl-side.win{background:rgba(40,180,99,.14);box-shadow:inset 0 0 0 1px rgba(40,180,99,.4)}
 .fnl-side.lose{opacity:.4}
-.fnl-side-nm{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(22px,6vw,40px);line-height:1.05;color:#fff;word-break:break-word}
-.fnl-side-rc{font-size:12px;color:rgba(255,255,255,.35);margin-top:3px}
-.fnl-mine-tag{display:inline-block;font:700 8px var(--font-body);letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold-border);border-radius:3px;padding:1px 5px;margin-top:6px;vertical-align:middle}
-.fnl-vs{font-family:var(--font-display);text-transform:uppercase;font-size:20px;color:rgba(255,255,255,.15);align-self:center;flex-shrink:0}
-.fnl-fans{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px;min-height:22px}
-.fnl-chip{display:inline-flex;align-items:center;gap:3px;font:600 10px var(--font-body);background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);padding:3px 7px;border-radius:20px;max-width:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fnl-side-nm{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(19px,5.4vw,30px);line-height:1.05;color:#fff;word-break:break-word}
+.fnl-side-rc{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fnl-mine-tag{display:inline-block;font:700 8px var(--font-body);letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold-border);border-radius:3px;padding:1px 5px;vertical-align:middle}
+.fnl-vs{font-family:var(--font-display);text-transform:uppercase;font-size:15px;color:rgba(255,255,255,.18);align-self:center;flex-shrink:0}
+.fnl-fans{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px;min-height:18px}
+.fnl-chip{display:inline-flex;align-items:center;gap:3px;font:600 10px var(--font-body);background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);padding:2px 6px;border-radius:20px;max-width:88px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .fnl-chip.me{background:var(--gold-dim);color:#fff;box-shadow:inset 0 0 0 1px var(--gold-border)}
 .fnl-chip.correct{background:rgba(40,180,99,.22);color:#cfeed8}
 .fnl-chip.wrong{background:rgba(220,53,69,.18);color:#f3c3c8;opacity:.7}
 .fnl-chip-more{color:rgba(255,255,255,.4);font-size:10px;align-self:center}
-.fnl-result{text-align:center;padding:0 16px 8px;color:rgba(255,255,255,.55);font-size:13px;min-height:18px}
+.fnl-result{text-align:center;padding:2px 16px 6px;color:rgba(255,255,255,.6);font-size:12px;min-height:16px}
 .fnl-result b{color:#fff}
 .fnl-ptbadge{position:fixed;left:50%;top:42%;transform:translateX(-50%);font:800 22px Bebas Neue,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(40,180,99,.92);padding:8px 18px;border-radius:30px;z-index:6;pointer-events:none;animation:fnPt 2.2s ease-out forwards}
 .fnl-ptbadge.miss{background:rgba(220,53,69,.92)}
 @keyframes fnPt{0%{transform:translate(-50%,10px) scale(.7);opacity:0}12%{transform:translate(-50%,0) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
-.fnl-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px}
-.fnl-jump{display:none;background:var(--red);border:none;color:var(--on-accent);font:700 11px var(--font-body);letter-spacing:.06em;padding:8px 16px;border-radius:20px;cursor:pointer}
+/* Prev / Next flank the fight label, so moving between bouts costs no row. */
+.fnl-nav{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+.fnl-arrow{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.8);font:400 24px/1 var(--font-body);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;touch-action:manipulation}
+.fnl-arrow:active{background:rgba(255,255,255,.14)}
+.fnl-jump{display:none;align-self:center;margin:4px 0 0;background:var(--red);border:none;color:var(--on-accent);font:700 11px var(--font-body);letter-spacing:.06em;padding:6px 14px;border-radius:20px;cursor:pointer}
 .fnl-jump.show{display:inline-block}
 /* Pick-split bar, "on the line" stakes, and tale-of-the-tape — fn-live midsection */
-.fnl-split{padding:2px 16px 8px}
-.fnl-split-top{display:flex;align-items:baseline;justify-content:space-between;font:700 13px var(--font-body);margin-bottom:5px}
+.fnl-split{padding:0 16px 8px}
+.fnl-split-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:700 12px var(--font-body);margin-bottom:4px}
 .fnl-split-p1{color:var(--red)}
 .fnl-split-p2{color:var(--gold)}
-.fnl-split-lbl{font:600 9px var(--font-body);color:rgba(255,255,255,.4);letter-spacing:.1em}
-.fnl-split-bar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}
+.fnl-split-lbl{font:600 9px var(--font-body);color:rgba(255,255,255,.45);letter-spacing:.1em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fnl-split-bar{display:flex;height:5px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}
 .fnl-split-bar .s1{background:var(--red);transition:width .4s}
 .fnl-split-bar .s2{background:var(--gold);transition:width .4s}
-.fnl-split-odds{text-align:center;font-size:10px;color:rgba(255,255,255,.4);margin-top:6px;letter-spacing:.04em}
-.fnl-stakes{margin:2px 16px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px}
-.fnl-score{margin:2px 16px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px}.fnl-score[hidden]{display:none}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.rs-title{font-weight:700;color:rgba(255,255,255,.8)}.rs-total{color:rgba(255,255,255,.55)}.rs-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rs-rd{flex:0 0 24px;font-size:11px;color:rgba(255,255,255,.45)}.rs-btn{flex:1 1 0;min-width:0;min-height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.rs-btn:disabled{opacity:.7}.rs-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.rs-verdict{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}.rs-room{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.rs-room-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.rs-room-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.rs-room-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnl-split-odds{color:rgba(255,255,255,.6)}
+/* The league panel: tonight's board as a strip, then what this fight could do
+   to your rank. It used to be pinned under the scroll area, squeezing the
+   scorecard; down here it scrolls with the rest. */
+.fnl-panel{margin:4px 16px 8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 0 4px}
+.fnl-panel-hd{font:600 9px var(--font-body);color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.12em;padding:0 12px 6px}
+.fnl-stakes{margin:4px 12px 4px;border-top:1px solid rgba(255,255,255,.07);padding:8px 0 2px}
+.fnl-more{margin:0 16px 14px}
+.fnl-more>summary{list-style:none;cursor:pointer;font:600 10px var(--font-body);color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.fnl-more>summary::-webkit-details-marker{display:none}
+.fnl-more>summary::after{content:" ▾"}
+.fnl-more[open]>summary::after{content:" ▴"}
+.fnl-more[hidden]{display:none}
+.fnl-score{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-score[hidden]{display:none}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.rs-title{font-weight:700;color:rgba(255,255,255,.8)}.rs-total{color:rgba(255,255,255,.55)}.rs-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rs-rd{flex:0 0 24px;font-size:11px;color:rgba(255,255,255,.45)}.rs-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.rs-btn:disabled{opacity:.7}.rs-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.rs-verdict{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}.rs-room{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.rs-room-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.rs-room-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.rs-room-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnl-stakes-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
 .fnl-stake-row.mine .fnl-stake-out{color:#fff}
@@ -1288,22 +1306,33 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-stake-d{font-size:10px}
 .fnl-stake-d.up{color:#3ad07a}.fnl-stake-d.down{color:#e8505b}
 .fnl-tape{margin:0 16px 12px}
+.fnl-more .fnl-tape{margin:0}
 .fnl-tape-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:9px 0 5px;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-tape-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:600 12px var(--font-body)}
 .fnl-tape-v1{color:var(--red);width:80px;flex-shrink:0;text-align:left}
 .fnl-tape-l{flex:1;font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;text-align:center}
 .fnl-tape-v2{color:var(--gold);width:80px;flex-shrink:0;text-align:right}
-.fnl-stand{flex-shrink:0;border-top:1px solid rgba(255,255,255,.07);padding:10px 12px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fnl-stand{flex-shrink:0;padding:0 12px 4px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fnl-stand-row{flex-shrink:0;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;font:600 11px var(--font-body);color:rgba(255,255,255,.7)}
 .fnl-stand-row.me{background:var(--gold-dim);color:#fff}
 .fnl-stand-rank{font-weight:800;color:rgba(255,255,255,.4)}
 .fnl-stand-pts{color:var(--gold);font-weight:700}
 .fnl-stand-delta{font-size:10px}
 .fnl-stand-delta.up{color:#3ad07a}.fnl-stand-delta.down{color:#e8505b}
-.fnl-ticker{flex-shrink:0;max-height:96px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid rgba(255,255,255,.07);padding:6px 12px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.35;color:var(--muted2)}.fnl-ticker[hidden]{display:none}
+.fnl-ticker{flex-shrink:0;max-height:96px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid rgba(255,255,255,.07);padding:6px 32px 6px 12px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.35;color:var(--muted2);position:relative;cursor:pointer}.fnl-ticker[hidden]{display:none}
+/* Closed, the feed shows only its newest line, its called-it / missed lines run
+   on after it, and a ▾ says there's more. A tap opens the whole feed. */
+.fnl-ticker::after{content:"▾";position:absolute;right:12px;top:6px;color:rgba(255,255,255,.4)}
+.fnl-ticker.open{max-height:40vh}.fnl-ticker.open::after{content:"▴"}
+.fnl-ticker:not(.open) .fnl-tk-row:nth-child(n+2){display:none}
+.fnl-ticker:not(.open) .fnl-tk-row:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-ticker:not(.open) .fnl-tk-row:first-child>div{display:inline}
+.fnl-ticker:not(.open) .fnl-tk-row:first-child>.fnl-tk-sub::before{content:" · "}
 .fnl-tk-row.res{color:var(--text)}.fnl-tk-main{font-weight:600}.fnl-tk-sub{color:var(--muted2)}
-.fnl-react{flex-shrink:0;display:flex;justify-content:space-around;gap:4px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.4)}
-.fnl-react button{flex:1;max-width:64px;height:56px;font-size:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
+/* The view stops above the tab bar, which already takes the home-indicator
+   inset, so the bar needs no safe-area padding of its own. */
+.fnl-react{flex-shrink:0;display:flex;justify-content:space-around;gap:6px;padding:6px 12px 8px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.4)}
+.fnl-react button{flex:1;max-width:60px;height:44px;font-size:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
 .rematch-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);vertical-align:middle;margin-left:8px}
 .ev-qp{background:none;border:1px solid var(--border2);color:var(--muted);font:600 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
@@ -2032,25 +2061,30 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <span class="fnl-checked" id="fnlChecked"></span>
     </div>
     <div class="fnl-scroll">
-      <div class="fnl-fightlbl" id="fnl-fightlbl"></div>
+      <!-- Glance zone: which fight, who's in it, your pick, how it stands, your
+           scorecard. Everything else sits below it as smaller panels. -->
+      <div class="fnl-nav">
+        <button class="fnl-arrow" onclick="fnLiveNav(-1)" aria-label="Previous fight">‹</button>
+        <div class="fnl-fightlbl" id="fnl-fightlbl"></div>
+        <button class="fnl-arrow" onclick="fnLiveNav(1)" aria-label="Next fight">›</button>
+      </div>
+      <button class="fnl-jump" id="fnl-jump" onclick="fnJumpLive()">● Jump to Live</button>
       <div class="fnl-mu">
         <div class="fnl-side" id="fnl-s1"><div class="fnl-side-nm" id="fnl-n1"></div><div class="fnl-side-rc" id="fnl-r1"></div><div class="fnl-fans" id="fnl-fans1"></div></div>
         <div class="fnl-vs">VS</div>
         <div class="fnl-side" id="fnl-s2"><div class="fnl-side-nm" id="fnl-n2"></div><div class="fnl-side-rc" id="fnl-r2"></div><div class="fnl-fans" id="fnl-fans2"></div></div>
       </div>
-      <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-result" id="fnl-result"></div>
+      <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-score" id="fnl-score" hidden></div>
-      <div class="fnl-nav">
-        <button class="fn-nb" onclick="fnLiveNav(-1)">← Prev</button>
-        <button class="fn-nb" onclick="fnLiveNav(1)">Next →</button>
-        <button class="fnl-jump" id="fnl-jump" onclick="fnJumpLive()">● Jump to Live</button>
+      <div class="fnl-panel">
+        <div class="fnl-panel-hd">League tonight</div>
+        <div class="fnl-stand" id="fnl-stand"></div>
+        <div class="fnl-stakes" id="fnl-stakes"></div>
       </div>
-      <div class="fnl-stakes" id="fnl-stakes"></div>
-      <div class="fnl-tape" id="fnl-tape"></div>
+      <details class="fnl-more" id="fnl-more"><summary>Tale of the Tape</summary><div class="fnl-tape" id="fnl-tape"></div></details>
     </div>
-    <div class="fnl-stand" id="fnl-stand"></div>
-    <div class="fnl-ticker" id="fnl-ticker" aria-live="polite" aria-label="What just happened" hidden></div>
+    <div class="fnl-ticker" id="fnl-ticker" role="button" tabindex="0" aria-expanded="false" onclick="fnTickerToggle()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fnTickerToggle();}" aria-live="polite" aria-label="What just happened" hidden></div>
     <div class="fnl-react">
       <button onclick="fnReact('🔥')">🔥</button>
       <button onclick="fnReact('😱')">😱</button>
@@ -6811,13 +6845,15 @@ function fnRenderFans(f){
   [["fnl-fans1",buckets.f1,f.f1.n],["fnl-fans2",buckets.f2,f.f2.n]].forEach(function(spec){
     var el=document.getElementById(spec[0]);if(!el)return;el.innerHTML="";
     var fans=spec[1]||[],resolved=!!f.winner,right=resolved&&f.winner===spec[2];
-    fans.slice(0,8).forEach(function(u){
+    // Four chips a side keep the fighters to a couple of lines; the split bar
+    // below carries the count, and "+N" says how many more backed this side.
+    fans.slice(0,4).forEach(function(u){
       var c=document.createElement("span");
       c.className="fnl-chip"+(u.isMe?" me":"")+(resolved?(right?" correct":" wrong"):"");
       c.textContent=_fnAvatar(u.nickname)+" "+_fnNameShort(u.nickname);
       el.appendChild(c);
     });
-    if(fans.length>8){var more=document.createElement("span");more.className="fnl-chip-more";more.textContent="+"+(fans.length-8);el.appendChild(more);}
+    if(fans.length>4){var more=document.createElement("span");more.className="fnl-chip-more";more.textContent="+"+(fans.length-4);el.appendChild(more);}
     if(!fans.length){var z=document.createElement("span");z.className="fnl-chip-more";z.textContent="—";el.appendChild(z);}
   });
 }
@@ -6855,17 +6891,18 @@ function fnRenderSplit(f){
   var top=document.createElement("div");top.className="fnl-split-top";
   var p1=document.createElement("span");p1.className="fnl-split-p1";p1.textContent=tot?pct1+"%":"";
   var mid=document.createElement("span");mid.className="fnl-split-lbl";mid.textContent=tot?("WHO YA GOT · "+tot+" in"):"NO PICKS IN YET";
+  // The Vegas line rides in the same label, so the crowd and the market are one row.
+  if(f.odds&&(f.odds.f1!=null||f.odds.f2!=null)){
+    var od=document.createElement("span");od.className="fnl-split-odds";
+    od.textContent=" · Vegas "+(f.odds.f1!=null?fmtOdds(f.odds.f1):"—")+" / "+(f.odds.f2!=null?fmtOdds(f.odds.f2):"—");
+    mid.appendChild(od);
+  }
   var p2=document.createElement("span");p2.className="fnl-split-p2";p2.textContent=tot?pct2+"%":"";
   top.appendChild(p1);top.appendChild(mid);top.appendChild(p2);el.appendChild(top);
   var bar=document.createElement("div");bar.className="fnl-split-bar";
   var s1=document.createElement("div");s1.className="s1";s1.style.width=pct1+"%";
   var s2=document.createElement("div");s2.className="s2";s2.style.width=pct2+"%";
   bar.appendChild(s1);bar.appendChild(s2);el.appendChild(bar);
-  if(f.odds&&(f.odds.f1!=null||f.odds.f2!=null)){
-    var od=document.createElement("div");od.className="fnl-split-odds";
-    od.textContent="Vegas  "+(f.odds.f1!=null?fmtOdds(f.odds.f1):"—")+"  /  "+(f.odds.f2!=null?fmtOdds(f.odds.f2):"—");
-    el.appendChild(od);
-  }
 }
 // "On the line": project your standings rank for each outcome of THIS fight. When it
 // resolves, everyone who backed the winner gets 1 pt plus that side's underdog bonus,
@@ -6965,19 +7002,30 @@ function _tapeAppend(el,rows){
     row.appendChild(v1);row.appendChild(l);row.appendChild(v2);el.appendChild(row);
   });
 }
+// In the live view the tape sits folded under "Tale of the Tape" (#fnl-more),
+// which names it, so it carries no header of its own; with no rows the fold hides.
 function fnRenderTape(f){
   var el=document.getElementById("fnl-tape");if(!el)return;el.innerHTML="";
+  var more=document.getElementById("fnl-more");
   var rows=_tapeRows(f,{odds:true});
-  if(!rows.length){el.style.display="none";return;}
-  el.style.display="";
-  var hdr=document.createElement("div");hdr.className="fnl-tape-hdr";hdr.textContent="Tale of the Tape";el.appendChild(hdr);
+  if(more)more.hidden=!rows.length;
+  if(!rows.length)return;
   _tapeAppend(el,rows);
+}
+// The feed under the live view shows its newest line until tapped open.
+function fnTickerToggle(){
+  var el=document.getElementById("fnl-ticker");if(!el)return;
+  var open=!el.classList.contains("open");
+  el.classList.toggle("open",open);el.setAttribute("aria-expanded",open?"true":"false");
+  if(!open)el.scrollTop=0;
 }
 function updateFNLive(){
   if(!fnFights.length)return;
   var f=fnFights[fnIdx];
-  document.getElementById("fnl-ev").textContent=fnEv?fnEv.name.replace("UFC Fight Night: ","").replace("UFC ","UFC "):"";
-  document.getElementById("fnl-fightlbl").textContent=f.lbl+" · "+wcShort(f.wc)+(f.title?" · TITLE":"")+"  ·  Fight "+(fnIdx+1)+" of "+fnFights.length;
+  // The header names the card, not the bout on screen: a Fight Night is named
+  // for its main event, which read as the fight being shown (Andy, 2026-12-05).
+  document.getElementById("fnl-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night:\s*/,"Fight Night · "):"";
+  document.getElementById("fnl-fightlbl").textContent=f.lbl+" · "+wcShort(f.wc)+(f.title?" · TITLE":"")+" · Fight "+(fnIdx+1)+" of "+fnFights.length;
   document.getElementById("fnl-n1").textContent=f.f1.n;document.getElementById("fnl-r1").textContent=f.f1.r||"";
   document.getElementById("fnl-n2").textContent=f.f2.n;document.getElementById("fnl-r2").textContent=f.f2.r||"";
   var s1=document.getElementById("fnl-s1"),s2=document.getElementById("fnl-s2");
@@ -6986,7 +7034,7 @@ function updateFNLive(){
   s2.className="fnl-side"+(f.winner?(f.winner===f.f2.n?" win":" lose"):"");
   // "MY PICK" tag under whichever fighter you backed
   ["fnl-r1","fnl-r2"].forEach(function(id){var e=document.getElementById(id);var ex=e.querySelector(".fnl-mine-tag");if(ex)ex.remove();});
-  if(myPick){var tid=myPick===f.f1.n?"fnl-r1":"fnl-r2";var tag=document.createElement("span");tag.className="fnl-mine-tag";tag.textContent="MY PICK";document.getElementById(tid).appendChild(document.createElement("br"));document.getElementById(tid).appendChild(tag);}
+  if(myPick){var tid=myPick===f.f1.n?"fnl-r1":"fnl-r2";var tag=document.createElement("span");tag.className="fnl-mine-tag";tag.textContent="MY PICK";document.getElementById(tid).appendChild(tag);}
   fnRenderFans(f);
   var res=document.getElementById("fnl-result");
   if(f.winner){res.textContent="";var wb=document.createElement("b");wb.textContent=_fnNameShort(f.winner);res.appendChild(wb);res.appendChild(document.createTextNode(" def. "+_fnNameShort(f.winner===f.f1.n?f.f2.n:f.f1.n)+(f.method?" · "+f.method:"")+(f.round?" · R"+f.round:"")));}
@@ -8180,6 +8228,8 @@ var WHATS_NEW=[
    desc:"Open Watch Plan on an upcoming fight card to see local start times, add them to your calendar, or share the schedule without spoilers."}
   ,{id:"2026-12-03-fantasy-league-app",emoji:"🏟️",title:"Fantasy league, rebuilt",
    desc:"Your room's league now plays like a real fantasy app: a live snake draft with a pick clock and a draft board, a queue that picks for you if time runs out, standings with who moved, weekly scores, a feed, team pages and fighter cards with stats. The room's owner starts the draft."}
+  ,{id:"2026-12-05-live-view-redesign",emoji:"🧭",title:"A calmer live view",
+   desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed shows its newest line until you tap it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12421,7 +12471,7 @@ function fnRenderScore(f){
   var decided=boutDecided(f),n=roundCount(f),card=rsCard(fnEv.date,f),t=rsTotals(card,n);
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   var hd=mk("div","rs-hd");hd.appendChild(mk("span","rs-title","📝 Your scorecard"));
-  hd.appendChild(mk("span","rs-total",_rsCardLine(f,t)||(decided?"":"Tap who won each round")));
+  hd.appendChild(mk("span","rs-total",_rsCardLine(f,t)||""));
   el.appendChild(hd);
   if(decided&&!t.scored){
     el.appendChild(mk("div","rs-note","You didn't score this one."));
@@ -12437,7 +12487,8 @@ function fnRenderScore(f){
       });
       el.appendChild(row);
     }
-    if(!decided)el.appendChild(mk("div","rs-note","Tap a name for 10-9, twice for 10-8, three times to clear."));
+    // How to score shows until the first round is in; after that the rows say it.
+    if(!decided&&!t.scored)el.appendChild(mk("div","rs-note","Tap a name for 10-9, twice for 10-8, three times to clear."));
   }
   if(!decided)return;
   el.appendChild(mk("div","rs-verdict",_rsVerdictText(f,rsVerdict(f,card))));
