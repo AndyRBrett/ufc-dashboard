@@ -183,7 +183,8 @@ const btns = (ctx) => all(ctx.__els["fnl-score"], (n) => n.tag === "button");
     ctx.roundCount(bout("a b", "c d", { lbl: "Main Event" })) === 5 && ctx.roundCount(bout("a b", "c d", { title: true })) === 5 && ctx.roundCount(bout("a b", "c d")) === 3);
   check("a five-round co-main on the list gets 5, in either corner order",
     ctx.roundCount(bout("Ian Machado Garry", "Yaroslav Amosov", { lbl: "Co-Main" })) === 5 &&
-    ctx.roundCount(bout("Yaroslav Amosov", "Ian Machado Garry")) === 5);
+    ctx.roundCount(bout("Yaroslav Amosov", "Ian Machado Garry")) === 5 &&
+    ctx.roundCount(bout("Sergei Pavlovich", "Alex Pereira", { lbl: "Co-Main" })) === 5);
   ctx.fnRenderScore(ctx.fnFights[0]);
   check("before the bout starts there's no scorecard", ctx.__els["fnl-score"].hidden === true);
 }

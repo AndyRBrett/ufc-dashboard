@@ -4483,6 +4483,13 @@ _RECORD_PINS = {
     "Ivan Gnizditskiy":       ("7-0-0",  "2026-12-06"),
     "Mehemmedeli Osmanli":    ("13-2-0", "2026-12-06"),
     "Anvarbek Daniyalbekov":  ("14-1-0", "2026-12-06"),
+    # Oliveira vs. Lopes (UFC 335, 2026-12-12). Haddon's May 30 2026 win over
+    # Qileng Aori never reached his record (9-1-0 per Sherdog, ESPN and
+    # next-fight). Ewert, Susurkaev's short-notice replacement, has no
+    # Wikipedia article, so his record was blank (9-2-0 per Sherdog's fight
+    # list: wins at MFL 4 and 5 after the DWCS and LFA 228 losses).
+    "Cody Haddon":            ("9-1-0",  "2026-12-13"),
+    "Christopher Ewert":      ("9-2-0",  "2026-12-13"),
 }
 
 
