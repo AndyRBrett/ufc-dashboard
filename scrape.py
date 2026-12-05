@@ -7,7 +7,7 @@ bad data write can never corrupt the app itself.
 Data sources:
   Wikipedia  — event cards, fight results, fighter rankings
   Odds API   — live moneylines
-  UFCStats   — fighter career statistics
+  Wikipedia  — fighter records, bios and UFC fight history (stats)
   Supabase   — pick data for push notifications
 """
 
@@ -24,7 +24,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
-from bs4 import BeautifulSoup
 
 # The publish gate owns the "how much of a card may disappear at once" policy,
 # and this module has to apply the same answer: a card the scraper shortens but
@@ -66,17 +65,6 @@ WIKI_HDR     = {
         "UFC-Dashboard/1.0 "
         "(https://github.com/AndyRBrett/ufc-dashboard; andyrbrett@gmail.com)"
     )
-}
-# UFCStats returns a 200 with an empty results table when it doesn't like the
-# client (a plain library User-Agent is a common trigger), so identify as a real
-# browser for those requests specifically.
-UFCSTATS_HDR = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
 }
 SUPABASE_URL  = os.environ.get("SUPABASE_URL", "https://gkccophrdqtqcowmblre.supabase.co")
 # Supplied via the SUPABASE_ANON env var (set as a GitHub Actions secret). The anon
@@ -1424,12 +1412,16 @@ def parse_upcoming_card(wikitext):
         def_idx = next((i for i, l in enumerate(lines) if l.lower().strip() in ("def.", "def", "d.")), -1)
         if vs_idx > 0:
             wc_raw = lines[0]
-            f1 = clean_wiki(lines[vs_idx - 1])
-            f2 = clean_wiki(lines[vs_idx + 1]) if vs_idx + 1 < len(lines) else "TBD"
+            raw1 = lines[vs_idx - 1]
+            raw2 = lines[vs_idx + 1] if vs_idx + 1 < len(lines) else ""
+            f1 = clean_wiki(raw1)
+            f2 = clean_wiki(raw2) if raw2 else "TBD"
         elif def_idx > 0:
             wc_raw = lines[0]
-            f1 = clean_wiki(lines[def_idx - 1])
-            f2 = clean_wiki(lines[def_idx + 1]) if def_idx + 1 < len(lines) else ""
+            raw1 = lines[def_idx - 1]
+            raw2 = lines[def_idx + 1] if def_idx + 1 < len(lines) else ""
+            f1 = clean_wiki(raw1)
+            f2 = clean_wiki(raw2) if raw2 else ""
         else:
             continue
         def _extract_rank(name):
@@ -1444,6 +1436,9 @@ def parse_upcoming_card(wikitext):
         f2 = re.sub(r"\s*\((ic|c)\)\s*", "", f2, flags=re.IGNORECASE).strip()
         if not f1 or len(f1) < 2:
             continue
+        # The article each name links to, for the stats lookup (fetch_fighter_stats).
+        remember_card_wiki_title(f1, raw1)
+        remember_card_wiki_title(f2, raw2)
         fights.append({
             "f1":      f1,
             "f1_rk":   f1_rk,
@@ -1645,8 +1640,7 @@ def _valid_odds(f1_odds, f2_odds):
 
 
 # The books' spelling -> the card's, for a fighter the feed files under a name
-# no token rule can reach. Same contract as _UFCSTATS_NAME_ALIASES below: a
-# genuinely different name, never a variant spelling. Keys are clean()ed +
+# no token rule can reach. A genuinely different name, never a variant spelling. Keys are clean()ed +
 # lowercased.
 _ODDS_NAME_ALIASES = {
     # Fights as Cerminara since her marriage; the books still list her maiden
@@ -2917,129 +2911,508 @@ def reprice_card(card, odds_index, existing_odds):
 
 
 # ---------------------------------------------------------------------------
-# Fighter stats  (UFCStats)
+# Fighter stats  (Wikipedia)
 # ---------------------------------------------------------------------------
+#
+# UFCStats has answered every request with a JavaScript "Checking your
+# browser" page since 2026-11-27, and it is the site's own block: the scraper
+# no longer reads it at all (no solver, no browser-like headers). Record, bio
+# and UFC fight history now come from the fighter's Wikipedia page, read
+# through the MediaWiki API with WIKI_HDR, which is what Wikimedia's API rules
+# ask for. Wikipedia carries no per-minute striking or grappling rates, so
+# slpm/acc/td/tdd are carried over from the last good fetch, with
+# ``rates_at`` saying when they were read and ``rates_stale`` set once the
+# fighter has fought since (the app shows both). A fighter first seen after the
+# switch has no rates until a licensed source is added.
 
-_ufcstats_letter_cache = {}
+# The Wikipedia page each card fighter links to, captured when a card is parsed
+# ({{MMAevent bout}} lines link "[[Bruno Silva (fighter, born 1990)|Bruno
+# Silva]]"). It is the strongest identity signal there is: the event page's
+# editors already chose the right namesake. Keyed by the card name.
+_CARD_WIKI_TITLES = {}
 
-# UFCStats gates its pages behind a SHA-256 proof-of-work interstitial: the page
-# ships a `nonce` and a difficulty, the client finds an `n` whose
-# sha256("nonce:n") begins with that many hex zeros, POSTs it to /__c, and is
-# handed a `_fmc` cookie (valid ~7 days) that unlocks the real content. It is a
-# hashcash challenge, not a browser check, so it replays cleanly in requests —
-# solved once per run and reused across every fighter fetch via a shared session.
-_ufcstats_session = None
+_WIKI_LINK_RE = re.compile(r"\[\[\s*([^\]|#]+?)\s*(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+_WIKI_BASE = "https://en.wikipedia.org/wiki/"
 
-
-def _get_ufcstats_session():
-    global _ufcstats_session
-    if _ufcstats_session is None:
-        _ufcstats_session = requests.Session()
-        _ufcstats_session.headers.update(UFCSTATS_HDR)
-    return _ufcstats_session
-
-
-def _parse_ufcstats_challenge(html):
-    """Parse the PoW interstitial. Returns (nonce, difficulty, post_path) or None."""
-    m_nonce = re.search(r'nonce\s*=\s*"([0-9a-fA-F]+)"', html)
-    m_diff  = re.search(r"new Array\(\s*(\d+)\s*\+\s*1\s*\)\.join\(", html)
-    if not (m_nonce and m_diff):
-        return None
-    m_path = re.search(r"""open\(\s*['"]POST['"]\s*,\s*['"]([^'"]+)['"]""", html)
-    return m_nonce.group(1), int(m_diff.group(1)), (m_path.group(1) if m_path else "/__c")
+# The rate stats Wikipedia doesn't carry, kept from the last source that did.
+STATS_RATE_KEYS = ("slpm", "acc", "td", "tdd")
 
 
-def _solve_ufcstats_pow(nonce, difficulty, _cap=20_000_000):
-    """Smallest n where sha256('nonce:n') has `difficulty` leading hex zeros."""
-    target = "0" * difficulty
-    for n in range(_cap):
-        if hashlib.sha256(f"{nonce}:{n}".encode()).hexdigest()[:difficulty] == target:
-            return n
-    raise RuntimeError(f"UFCStats PoW unsolved within {_cap} (difficulty {difficulty})")
+def card_wiki_title(raw_line):
+    """The article a card line links to ("[[Target|Shown]]" → "Target"), or ""."""
+    m = _WIKI_LINK_RE.search(raw_line or "")
+    if not m:
+        return ""
+    title = m.group(1).strip()
+    # A red link to a page that would be a fighter's is still a title worth
+    # trying; links into other namespaces (File:, Category:) are not.
+    return "" if ":" in title else title
 
 
-def _ufcstats_get(url, params=None, timeout=20):
-    """GET a UFCStats URL, transparently clearing the proof-of-work interstitial."""
-    sess = _get_ufcstats_session()
-    r = sess.get(url, params=params, timeout=timeout)
-    for _ in range(2):  # normally one solve unlocks the whole session for ~7 days
-        ch = _parse_ufcstats_challenge(r.text) if r.status_code == 200 else None
-        if not ch:
-            break
-        nonce, difficulty, post_path = ch
-        try:
-            n = _solve_ufcstats_pow(nonce, difficulty)
-            sess.post(
-                requests.compat.urljoin(r.url, post_path),
-                data=f"nonce={nonce}&n={n}",
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-                timeout=timeout,
-            )
-        except (requests.RequestException, RuntimeError) as e:
-            print(f"  UFCStats challenge solve failed: {e}", file=sys.stderr)
-            break
-        r = sess.get(url, params=params, timeout=timeout)
-    return r
+def remember_card_wiki_title(name, raw_line):
+    """Note the article the card links *name* to; "" when the card names them
+    without a link, which on Wikipedia means they have no article of their own."""
+    if name:
+        title = card_wiki_title(raw_line)
+        if title or not _CARD_WIKI_TITLES.get(name):
+            _CARD_WIKI_TITLES[name] = title
 
 
-def _load_ufcstats_letter(letter):
-    """Fetch all fighters whose last name starts with *letter* from UFCStats. Cached."""
-    letter = letter.lower()
-    if letter in _ufcstats_letter_cache:
-        return _ufcstats_letter_cache[letter]
-    try:
-        r = _ufcstats_get(
-            "http://www.ufcstats.com/statistics/fighters",
-            params={"char": letter, "page": "all"},
-            timeout=20,
-        )
-        if r.status_code != 200:
-            print(f"  UFCStats letter page ({letter}): HTTP {r.status_code}", file=sys.stderr)
-            _ufcstats_letter_cache[letter] = []
-            return []
-        soup = BeautifulSoup(r.text, "html.parser")
-        entries = []
-        for row in soup.select("table.b-statistics__table tbody tr"):
-            cells = row.select("td")
-            if len(cells) < 10:
-                continue
-            fl = cells[0].find("a")
-            ll = cells[1].find("a")
-            if not fl and not ll:
-                continue
-            first = fl.get_text(strip=True) if fl else ""
-            last  = ll.get_text(strip=True) if ll else ""
-            href  = (fl or ll).get("href", "")
-            try:
-                w = int(cells[7].get_text(strip=True) or 0)
-                l = int(cells[8].get_text(strip=True) or 0)
-                d = int(cells[9].get_text(strip=True) or 0)
-            except ValueError:
-                w = l = d = 0
-            entries.append((first, last, href, w, l, d))
-        if not entries:
-            # Capture enough to diagnose a structure/anti-bot change from the CI logs
-            # without another round-trip: page size, tables, plus the page title and a
-            # body preview so a challenge/redirect/error stub is identifiable on sight.
-            tables = soup.find_all("table")
-            classes = sorted({c for t in tables for c in (t.get("class") or [])})
-            title = (soup.title.get_text(strip=True) if soup.title else "")
-            preview = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))[:300]
-            print(
-                f"  UFCStats letter page ({letter}): 0 rows parsed — "
-                f"HTTP {r.status_code}, final_url={r.url}, bytes={len(r.text)}, "
-                f"tables={len(tables)}, table_classes={classes}, "
-                f"has_b-statistics__table={'b-statistics__table' in r.text}, "
-                f"title={title!r}, body={preview!r}",
-                file=sys.stderr,
-            )
-        _ufcstats_letter_cache[letter] = entries
-        time.sleep(0.5)
-        return entries
-    except Exception as e:
-        print(f"  UFCStats letter fetch error ({letter}): {e}", file=sys.stderr)
-        # Don't cache the failure — allow a retry next call for this letter
+def wiki_title_from_url(url):
+    """The article title in a Wikipedia URL we wrote, or ""."""
+    url = url or ""
+    if not url.startswith(_WIKI_BASE):
+        return ""
+    return requests.utils.unquote(url[len(_WIKI_BASE):]).replace("_", " ")
+
+
+def wiki_url(title):
+    return _WIKI_BASE + requests.utils.quote(title.replace(" ", "_"), safe="()_,'.-")
+
+
+def is_wiki_fighter_page(wikitext):
+    """True for an MMA fighter's article, False for a disambiguation page, a
+    namesake who isn't a fighter, or a redirect stub."""
+    if not wikitext or len(wikitext) < 200:
+        return False
+    head = wikitext[:4000].lower()
+    if "{{disambiguation" in head or "{{hndis" in head or "{{dab" in head:
+        return False
+    low = wikitext.lower()
+    return "{{mma record start" in low or (
+        "infobox martial artist" in low
+        and re.search(r"\|\s*(?:mma_?(?:[a-z]+_)?)?wins?\s*=\s*\d", low) is not None)
+
+
+def _is_wiki_disambiguation(wikitext):
+    head = (wikitext or "")[:4000].lower()
+    return ("{{disambiguation" in head or "{{hndis" in head or "{{dab" in head
+            or "may refer to" in head)
+
+
+def wiki_fighter_link_from_disambiguation(name, wikitext):
+    """The entry for *name* the fighter on a disambiguation page, or None.
+
+    "Marco Tulio" is a list of footballers and one fighter; the fighter's line
+    says so ("mixed martial artist", "(fighter)"), and its title must be the
+    same name once accents and the bracketed qualifier are set aside.
+    """
+    want = _fold(name).lower().strip()
+    for line in (wikitext or "").splitlines():
+        ll = line.lower()
+        if "mixed martial" not in ll and "fighter" not in ll and "mma" not in ll:
+            continue
+        for m in _WIKI_LINK_RE.finditer(line):
+            title = m.group(1).strip()
+            base = re.sub(r"\s*\([^)]*\)\s*$", "", title)
+            if _fold(base).lower().strip() == want:
+                return title
+    return None
+
+
+def _split_top(text, sep):
+    """Split *text* on *sep* outside [[...]] and {{...}}."""
+    out, cur, depth, i = [], [], 0, 0
+    while i < len(text):
+        two = text[i:i + 2]
+        if two in ("[[", "{{"):
+            depth += 1
+            cur.append(two)
+            i += 2
+            continue
+        if two in ("]]", "}}"):
+            depth = max(0, depth - 1)
+            cur.append(two)
+            i += 2
+            continue
+        if depth == 0 and text.startswith(sep, i):
+            out.append("".join(cur))
+            cur = []
+            i += len(sep)
+            continue
+        cur.append(text[i])
+        i += 1
+    out.append("".join(cur))
+    return out
+
+
+def _strip_refs(text):
+    text = re.sub(r"<ref[^>]*/>", " ", text, flags=re.S)
+    text = re.sub(r"<ref[^>]*>.*?</ref>", " ", text, flags=re.S)
+    return re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+
+
+def _wiki_cell(raw):
+    """One table cell: drop a 'style=... |' attribute prefix, keep the content."""
+    parts = _split_top(raw, "|")
+    if len(parts) > 1 and "=" in parts[0] and "[[" not in parts[0] and "{{" not in parts[0]:
+        raw = "|".join(parts[1:])
+    return raw.strip()
+
+
+def _wiki_record_rows(wikitext):
+    """The bouts in a fighter's MMA record table, newest first, as cell lists.
+
+    Handles both layouts Wikipedia uses: one cell per line ("|Win") and inline
+    ("| Win || 37–11 || ..."). Header rows ("! Res.") are skipped.
+    """
+    low = wikitext.lower()
+    start = low.find("{{mma record start")
+    if start < 0:
         return []
+    end_m = re.search(r"\{\{\s*end\s*\}\}|\n\|\}", wikitext[start:], re.IGNORECASE)
+    table = wikitext[start: start + end_m.start()] if end_m else wikitext[start:]
+    table = _strip_refs(re.sub(r"<!--.*?-->", "", table, flags=re.S))
+    rows = []
+    chunks = re.split(r"\n\|-[^\n]*", table)
+    # Some tables skip the "|-" before the first bout, so the first chunk holds
+    # the template line and then that bout; keep what follows the template.
+    chunks[0] = chunks[0].partition("\n")[2]
+    for chunk in chunks:
+        cells = []
+        for line in chunk.split("\n"):
+            s = line.strip()
+            if not s or s.startswith("!"):
+                cells = None if s.startswith("!") else cells
+                if cells is None:
+                    break
+                continue
+            if not s.startswith("|") or s.startswith("|}"):
+                if cells:
+                    cells[-1] += " " + s     # a cell wrapped onto the next line
+                continue
+            for part in _split_top(s[1:], "||"):
+                cells.append(_wiki_cell(part))
+        if cells and len(cells) >= 6:
+            rows.append(cells)
+    return rows
+
+
+def _wiki_text(cell):
+    return clean_wiki(cell or "").strip()
+
+
+def _wiki_result(cell):
+    t = _wiki_text(cell).lower()
+    if not t:
+        # The word can sit inside the marker template ("{{no2|Loss}}"), which
+        # the cleaner drops along with the template.
+        m = re.search(r"\b(win|loss|draw|nc|no contest)\b", (cell or "").lower())
+        t = m.group(1) if m else ""
+    if t.startswith("win"):
+        return "win"
+    if t.startswith("loss"):
+        return "loss"
+    if t.startswith("draw"):
+        return "draw"
+    if t.startswith("nc") or t.startswith("no contest"):
+        return "nc"
+    return ""
+
+
+def _method_tags(method):
+    """("KO/TKO", "TKO") — the res-tag method and the form-letter method."""
+    m = method.upper()
+    if "TKO" in m:
+        return "KO/TKO", "TKO"
+    if "KO" in m:
+        return "KO/TKO", "KO"
+    if "SUB" in m:
+        return "Sub", "Sub"
+    if "DEC" in m or "DRAW" in m:
+        # A drawn bout reads "Draw (unanimous)" on Wikipedia; UFCStats tagged it
+        # by its decision ("D M-Dec R3"), so it gets the same tag here.
+        kind = ("U-Dec" if "UNANIMOUS" in m else "S-Dec" if "SPLIT" in m
+                else "M-Dec" if "MAJORITY" in m else "Dec")
+        return kind, "Dec"
+    if "DQ" in m or "DISQUALIF" in m:
+        return "DQ", "DQ"
+    if "OVERTURNED" in m or "NO CONTEST" in m or m.startswith("NC"):
+        return "NC", "NC"
+    short = method.strip()[:8]
+    return short, method.strip()[:3]
+
+
+def _is_ufc_event(event_cell):
+    t = _wiki_text(event_cell).upper()
+    return "UFC" in t or "ULTIMATE FIGHTER" in t
+
+
+def wiki_table_record(wikitext):
+    """'W-L-D' from the record column of the newest bout in the table, or ''.
+
+    The table is edited with each result, while the infobox totals often lag a
+    fight behind (Yair Rodríguez's read 20-5 against the table's 21-6 on
+    2026-12-05), so this comes first. A no-contest count in brackets is left
+    out, as the card's record does.
+    """
+    for cells in _wiki_record_rows(wikitext):
+        if not _wiki_result(cells[0]):
+            continue
+        m = re.search(r"(\d+)\s*[–-]\s*(\d+)(?:\s*[–-]\s*(\d+))?", _fold_dashes(cells[1]))
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3) or 0}" if m else ""
+    return ""
+
+
+def _fold_dashes(cell):
+    return re.sub(r"\{\{\s*nowrap\s*\|([^{}]*)\}\}", r"\1", cell or "", flags=re.I).replace("&ndash;", "–")
+
+
+def wiki_fight_history(wikitext):
+    """UFC bouts from a fighter's record table, in the shape UFCStats gave.
+
+    Returns dict(form, opp, res, ko, sub, last_ufc) with the same meaning as the
+    old UFCStats fields: only completed UFC bouts (W/L/D) are listed, newest
+    first; ko/sub count UFC wins by that method; form keeps the last five.
+    last_ufc is the newest UFC bout's date (or None). Bouts in other
+    promotions are in the record ("rec"), not here, as before.
+    """
+    form, opp, res = [], [], []
+    ko = sub = 0
+    last_ufc = None
+    for cells in _wiki_record_rows(wikitext):
+        result = _wiki_result(cells[0])
+        if result not in ("win", "loss", "draw"):
+            continue
+        if len(cells) < 6 or not _is_ufc_event(cells[4]):
+            continue
+        opp_name = re.sub(r"\s*\([^)]*\)\s*$", "", _wiki_text(cells[2])).strip()
+        if not opp_name:
+            continue
+        method = _wiki_text(cells[3])
+        tag_m, form_m = _method_tags(method)
+        when = _record_row_date(_fold(cells[5]).lower()) if len(cells) > 5 else None
+        rnd = _wiki_text(cells[6]) if len(cells) > 6 else ""
+        letter = {"win": "W", "loss": "L", "draw": "D"}[result]
+        bits = [letter]
+        if tag_m:
+            bits.append(tag_m)
+        if rnd.isdigit():
+            bits.append("R" + rnd)
+        if when:
+            bits.append(str(when.year))
+            last_ufc = max(last_ufc, when) if last_ufc else when
+        opp.append(opp_name)
+        res.append(" ".join(bits))
+        if len(form) < 5:
+            form.append({"r": letter, "m": form_m})
+        if result == "win":
+            if tag_m == "KO/TKO":
+                ko += 1
+            elif tag_m == "Sub":
+                sub += 1
+    return {"form": form, "opp": opp, "res": res, "ko": ko, "sub": sub, "last_ufc": last_ufc}
+
+
+def _infobox_value(wikitext, key):
+    """A {{Infobox martial artist}} field's raw value on its own line, or ""."""
+    m = re.search(r"^\s*\|\s*" + key + r"\s*=\s*(.*?)\s*$", wikitext, re.IGNORECASE | re.MULTILINE)
+    return _strip_refs(m.group(1)).strip() if m else ""
+
+
+def wiki_dob(wikitext):
+    """'Oct 17, 1989' (UFCStats' format) from birth_date, or ""."""
+    raw = _infobox_value(wikitext, "birth_date")
+    m = re.search(r"\{\{\s*birth[ _]date(?:[ _]and[ _]age)?\s*((?:\|[^|}]*)+)\}\}", raw, re.IGNORECASE)
+    if m:
+        nums = [p.strip() for p in m.group(1).split("|") if re.fullmatch(r"\s*\d{1,4}\s*", p)]
+        if len(nums) >= 3:
+            try:
+                return date(int(nums[0]), int(nums[1]), int(nums[2])).strftime("%b %d, %Y")
+            except ValueError:
+                return ""
+    txt = clean_wiki(raw)
+    for fmt_re, order in ((r"([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})", "mdy"),
+                          (r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", "dmy")):
+        mm = re.search(fmt_re, txt)
+        if mm:
+            mon, d, y = (mm.group(1), mm.group(2), mm.group(3)) if order == "mdy" else (
+                mm.group(2), mm.group(1), mm.group(3))
+            mo = MONTH_MAP.get(mon.lower()[:3]) or MONTH_MAP.get(mon.lower())
+            if mo:
+                try:
+                    return date(int(y), mo, int(d)).strftime("%b %d, %Y")
+                except ValueError:
+                    return ""
+    return ""
+
+
+def _convert_args(raw):
+    m = re.search(r"\{\{\s*(?:convert|cvt)\s*\|([^}]*)\}\}", raw, re.IGNORECASE)
+    return [p.strip() for p in m.group(1).split("|")] if m else []
+
+
+def wiki_height(wikitext):
+    """'5\\' 10"' (UFCStats' format) from height, or ""."""
+    raw = _infobox_value(wikitext, "height")
+    if not raw:
+        return ""
+    inches = None
+    m = re.search(r"\{\{\s*height\s*\|([^}]*)\}\}", raw, re.IGNORECASE)
+    if m:
+        kv = dict(p.split("=", 1) for p in m.group(1).split("|") if "=" in p)
+        kv = {k.strip().lower(): v.strip() for k, v in kv.items()}
+        try:
+            if "ft" in kv:
+                inches = float(kv["ft"]) * 12 + float(kv.get("in") or 0)
+            elif "m" in kv:
+                inches = float(kv["m"]) * 100 / 2.54
+            elif "cm" in kv:
+                inches = float(kv["cm"]) / 2.54
+        except ValueError:
+            inches = None
+    else:
+        a = _convert_args(raw)
+        try:
+            if len(a) >= 4 and a[1] == "ft" and a[3] == "in":
+                inches = float(a[0]) * 12 + float(a[2])
+            elif len(a) >= 2 and a[1] == "ft":
+                inches = float(a[0]) * 12
+            elif len(a) >= 2 and a[1] == "cm":
+                inches = float(a[0]) / 2.54
+            elif len(a) >= 2 and a[1] == "m":
+                inches = float(a[0]) * 100 / 2.54
+        except ValueError:
+            inches = None
+        if inches is None:
+            mm = re.search(r"(\d)\s*(?:ft|′|')\s*(\d{1,2}(?:\.\d)?)?", clean_wiki(raw))
+            if mm:
+                inches = int(mm.group(1)) * 12 + float(mm.group(2) or 0)
+    if not inches or not 48 <= inches <= 90:
+        return ""
+    total = int(round(inches))
+    return f"{total // 12}' {total % 12}\""
+
+
+def wiki_reach(wikitext):
+    """'74"' (UFCStats' format) from reach, or ""."""
+    raw = _infobox_value(wikitext, "reach")
+    if not raw:
+        return ""
+    inches = None
+    a = _convert_args(raw)
+    try:
+        if len(a) >= 2 and a[1] == "in":
+            inches = float(a[0])
+        elif len(a) >= 2 and a[1] == "cm":
+            inches = float(a[0]) / 2.54
+    except ValueError:
+        inches = None
+    if inches is None:
+        mm = re.search(r"(\d{2}(?:\.\d)?)\s*(?:in\b|inches|″|\")", clean_wiki(raw))
+        if mm:
+            inches = float(mm.group(1))
+    if not inches or not 50 <= inches <= 95:
+        return ""
+    return f"{int(round(inches))}\""
+
+
+def wiki_stance(wikitext):
+    raw = clean_wiki(_infobox_value(wikitext, "stance"))
+    raw = re.sub(r"\s*\(.*?\)\s*", " ", raw).strip()
+    for known in ("Orthodox", "Southpaw", "Switch", "Open Stance", "Sideways"):
+        if known.lower() in raw.lower():
+            return known
+    return ""
+
+
+def resolve_fighter_wiki_page(name, cached_url=None, force=False):
+    """(title, wikitext) of *name*'s Wikipedia article, or (None, "").
+
+    Tried in order: the page the card links to, the page cached last time
+    (skipped on ``force``), the bare name, then "Name (fighter)". The last two
+    are guesses, so they're skipped when a card names the fighter without a
+    link: Wikipedia links every fighter who has an article, so a page found at
+    that name would be a namesake's. Only an MMA fighter's article is accepted,
+    and a disambiguation page is followed only to its fighter entry.
+    """
+    tried = []
+    guesses = () if name in _CARD_WIKI_TITLES and not _CARD_WIKI_TITLES[name] else (
+        name, f"{name} (fighter)")
+    for title in (_CARD_WIKI_TITLES.get(name),
+                  None if force else wiki_title_from_url(cached_url), *guesses):
+        if not title or title in tried:
+            continue
+        tried.append(title)
+        wt = fetch_wikitext(title.replace(" ", "_"), follow_redirects=True)
+        if is_wiki_fighter_page(wt):
+            return title, wt
+        if _is_wiki_disambiguation(wt):
+            pick = wiki_fighter_link_from_disambiguation(name, wt)
+            if pick and pick not in tried:
+                tried.append(pick)
+                wt = fetch_wikitext(pick.replace(" ", "_"), follow_redirects=True)
+                if is_wiki_fighter_page(wt):
+                    return pick, wt
+    return None, ""
+
+
+def fetch_fighter_stats(name, cached_url=None, prev=None, force=False):
+    """Stats for one fighter from Wikipedia, shaped like the old UFCStats entry.
+
+    *prev* is the cached entry: its striking/grappling rates are carried over
+    (Wikipedia has none) with ``rates_at`` naming when they were read. Returns a
+    dict, or None when no fighter article was found or it couldn't be read, in
+    which case the caller keeps what it had.
+    """
+    prev = prev or {}
+    try:
+        print(f"  Wiki stats [{name}]", file=sys.stderr)
+        title, wt = resolve_fighter_wiki_page(name, cached_url=cached_url, force=force)
+        if not title:
+            print(f"  Wiki stats: no fighter article for {name}", file=sys.stderr)
+            return None
+        hist = wiki_fight_history(wt)
+        out = {
+            "rec": wiki_table_record(wt) or _wiki_record(wt),
+            "ht": wiki_height(wt), "rch": wiki_reach(wt),
+            "stn": wiki_stance(wt), "dob": wiki_dob(wt),
+            "ko": hist["ko"], "sub": hist["sub"],
+            "form": hist["form"], "opp": hist["opp"], "res": hist["res"],
+            "url": wiki_url(title),
+        }
+    except Exception as e:  # a parse bug must never cost the run its commit
+        print(f"  Wiki stats error for {name}: {e}", file=sys.stderr)
+        return None
+    if not out["rec"] and not out["opp"]:
+        print(f"  Wiki stats: {title!r} has no readable record; keeping cached stats",
+              file=sys.stderr)
+        return None
+    # Never trade a known bio field for a blank one: an infobox can omit a
+    # field UFCStats had (stance, mostly).
+    for k in ("ht", "rch", "stn", "dob"):
+        if not out[k] and prev.get(k):
+            out[k] = prev[k]
+    carry_rates(out, prev, hist["last_ufc"])
+    print(
+        f"  Stats {name}: rec={out['rec']} ht={out['ht']!r} rch={out['rch']!r} "
+        f"form={len(out['form'])} opp={len(out['opp'])} rates={'slpm' in out}",
+        file=sys.stderr,
+    )
+    return out
+
+
+def carry_rates(out, prev, last_ufc):
+    """Copy slpm/acc/td/tdd from *prev* into *out*, dated by ``rates_at``.
+
+    The date is the one already on the rates, or for a UFCStats-era entry the
+    day it was fetched. ``rates_stale`` is set once the fighter has had a UFC
+    bout after that date, since the career averages no longer include it.
+    """
+    if not any(k in prev for k in STATS_RATE_KEYS):
+        return
+    for k in STATS_RATE_KEYS:
+        if k in prev:
+            out[k] = prev[k]
+    at = prev.get("rates_at") or (
+        (prev.get("fetched_at") or "")[:10] if "ufcstats.com" in (prev.get("url") or "") else "")
+    if at:
+        out["rates_at"] = at
+        try:
+            if last_ufc and last_ufc > date.fromisoformat(at):
+                out["rates_stale"] = True
+        except ValueError:
+            pass
 
 
 _NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
@@ -3123,8 +3496,8 @@ def _token_lists_match(t, row, strict=False):
     that equals or wholly prefixes the other (Jon/Jonathan). The loose rule is
     what bridges Joe/Joseph and Mike/Michael, but it also reads Alex and Alice
     as one name: Alice Pereira was handed Alex Pereira's UFCStats page (record,
-    age, height, opponents) on the 2026-10-10 card. _search_ufcstats uses the
-    strict reading to choose between candidates, never to refuse a lone one.
+    age, height, opponents) on the 2026-10-10 card. The old UFCStats search used
+    the strict reading to choose between candidates, never to refuse a lone one.
     """
     # Exact token set (any order): particle surnames, suffixes, reversed order.
     if set(t) == set(row):
@@ -3159,101 +3532,6 @@ def _token_lists_match(t, row, strict=False):
     )
 
 
-# Card name → the name UFCStats files the fighter under. Last resort, for the
-# handful of fighters where one side carries a NICKNAME the other doesn't: a
-# nickname standing in for the surname (no shared surname left to pin identity
-# on) or for the given name (no morphology connecting the two words). Neither is
-# a variant spelling, so no token rule can bridge it without conflating
-# strangers. Everything that IS bridgeable (particles, suffixes, dropped given
-# names, reversed order, split syllables) belongs in _name_tokens_match, not
-# here. Keys are clean()ed + lowercased.
-_UFCSTATS_NAME_ALIASES = {
-    # Wikipedia/Sherdog list him as Jose "Montanha" Luiz; UFCStats and the UFC
-    # both file him under Montanha, so the card name shares no surname with the
-    # UFCStats row and his record rendered blank.
-    "jose luiz": "Jose Montanha",
-    # Sherdog has him as Osman "Ozzy" Diaz: the card uses the legal given name,
-    # UFCStats and the UFC use the nickname. The surname lines up here, so this
-    # is the given-name case above — and the two given names share only their
-    # first letter, which no rule can exploit. The existing two-character test
-    # ("os" vs "oz") correctly refuses them, and relaxing it to one character
-    # would match every other O-named Diaz on the roster. Left blank he showed
-    # no record on a UFC 331 main-card week.
-    "osman diaz": "Ozzy Diaz",
-    # Wikipedia transliterates her "Darya Zheleznyakova"; UFC.com (and so
-    # UFCStats) has "Daria Zhelezniakova". The surnames differ, so no token rule
-    # can bridge them, and she had no record on the 2026-10-10 card.
-    "darya zheleznyakova": "Daria Zhelezniakova",
-    # The card (Wikipedia) uses her given name "Beatriz"; UFC.com, ESPN and so
-    # UFCStats file her as "Bia Mesquita". "be" vs "bi" fails the two-character
-    # given-name test, so she had no record or stats on UFC 334 (2026-11-14).
-    "beatriz mesquita": "Bia Mesquita",
-}
-
-
-# How many same-name candidates are worth a disambiguating page fetch. Ambiguity
-# is rare, so this only ever costs requests on the handful of names that need it.
-_UFCSTATS_DISAMBIG_MAX = 4
-# "Sep. 05, 2026" / "September 5, 2026" as UFCStats writes fight dates.
-_UFCSTATS_DATE_RE = re.compile(r"([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})")
-
-
-def parse_ufcstats_date(text):
-    """The first 'Mon DD, YYYY' date in *text* as a date, or None."""
-    m = _UFCSTATS_DATE_RE.search(text or "")
-    if not m:
-        return None
-    month = MONTH_MAP.get(m.group(1)[:3].lower())
-    if not month:
-        return None
-    try:
-        return datetime(int(m.group(3)), month, int(m.group(2))).date()
-    except ValueError:
-        return None
-
-
-def order_ufcstats_matches(matches, last_dates):
-    """Order same-name UFCStats rows, best match first. Pure.
-
-    The old rule was "most total fights", on the theory that the busiest record
-    belongs to the active roster member. It doesn't, and the failure is silent:
-    a two-time UFC prospect loses to any retired journeyman who shares his name.
-    Petr Yan resolved to an 11-13 fighter born in 1980 and Jean Silva to a
-    48-year-old with a single UFC bout — both wrong records on a live card, and
-    both fed straight into the fight model, which then "disagreed" with the
-    market by 40+ points on the strength of the wrong man's stats.
-
-    Recency is the signal that actually separates them: whoever fought most
-    recently is the one a current card means. Total fights stays as the
-    tie-break, for candidates whose last-fight date couldn't be read.
-    """
-    def key(m):
-        d = last_dates.get(m[0])
-        return (d is not None, d or date.min, m[1] + m[2] + m[3])
-    return sorted(matches, key=key, reverse=True)
-
-
-def _ufcstats_last_fight_date(url):
-    """Date of the most recent bout listed on a UFCStats fighter page, or None."""
-    try:
-        r = _ufcstats_get(url, timeout=15)
-        if r.status_code != 200:
-            return None
-        soup = BeautifulSoup(r.text, "html.parser")
-        dates = []
-        for row in soup.select("tbody.b-fight-details__table-body tr"):
-            cells = row.select("td")
-            if len(cells) < 7:
-                continue
-            d = parse_ufcstats_date(cells[6].get_text(" ", strip=True))
-            if d:
-                dates.append(d)
-        return max(dates) if dates else None
-    except Exception as e:
-        print(f"  UFCStats: could not date {url}: {e}", file=sys.stderr)
-        return None
-
-
 # UFCStats detail ids that belong to a NAMESAKE of the card's fighter, keyed by
 # the card name clean()ed + lowercased. A blocked id is never chosen by search,
 # and a cached entry pointing at one is dropped so the fighter is searched
@@ -3272,99 +3550,6 @@ def _ufcstats_blocked(name, href):
     blocked = _UFCSTATS_NOT_THIS_FIGHTER.get(clean(name or "").lower(), ())
     tail = (href or "").rstrip("/").rsplit("/", 1)[-1]
     return bool(tail) and tail in blocked
-
-
-def _search_ufcstats(name):
-    """Search UFCStats for *name* by name-token initial. Returns (url, record) or None.
-
-    Candidates are gathered from EVERY letter page before one is chosen. Stopping
-    at the first page with a hit is what put an 11-13-0 fighter born in 1980 on
-    the card as Petr Yan: UFCStats lists that namesake surname-first ("Yan Petr"),
-    which files him under P, and P is searched before Y — so the real Yan's page
-    was never even loaded, and the tie-break below never ran because only one
-    candidate had been seen.
-    """
-    card_name = name
-    name = _UFCSTATS_NAME_ALIASES.get(clean(name).lower(), name)
-    toks = _name_tokens(name)
-    if not toks:
-        return None
-    # Search the initial of every name token: a particle surname is filed under
-    # the particle ("De Ridder" → D), and reversed name order or a compound
-    # surname can put the fighter under any of their tokens' letters.
-    letters = []
-    for tok in toks:
-        if tok[0] not in letters:
-            letters.append(tok[0])
-    for attempt in range(2):  # one retry on empty result
-        matches, empty = [], False
-        for letter in letters:
-            rows = _load_ufcstats_letter(letter)
-            if not rows:
-                empty = True
-                if attempt == 0:
-                    # Letter page returned empty — clear cache so the retry refetches.
-                    _ufcstats_letter_cache.pop(letter, None)
-                continue
-            for row_first, row_last, href, w, l, d in rows:
-                if _ufcstats_blocked(card_name, href):
-                    continue
-                if _name_tokens_match(row_first, row_last, name):
-                    strong = _name_tokens_match(row_first, row_last, name, strict=True)
-                    matches.append((href, w, l, d, strong))
-        # De-duplicate: a fighter can appear on more than one letter page when
-        # both of their name tokens share an initial with the search.
-        seen, unique = set(), []
-        for m in matches:
-            if m[0] in seen:
-                continue
-            seen.add(m[0])
-            unique.append(m)
-        # A candidate whose given name really is this one's beats one that only
-        # shares its first two letters (Alice Pereira vs Alex Pereira): recency
-        # below would otherwise pick whichever namesake fought last.
-        if any(m[4] for m in unique):
-            unique = [m for m in unique if m[4]]
-        matches = [m[:4] for m in unique]
-        # A partial scan must never decide. If one initial's page came back empty
-        # while another's returned a namesake, choosing now caches the namesake —
-        # the Petr Yan mis-match re-created by a transient blip. Retry first; on
-        # the final attempt a partial answer beats no answer.
-        if matches and empty and attempt == 0:
-            print(
-                f"  UFCStats: incomplete scan for {name!r} "
-                f"({len(matches)} match(es), a letter page came back empty) — retrying",
-                file=sys.stderr,
-            )
-            time.sleep(2)
-            continue
-        if matches:
-            if len(matches) > 1:
-                print(
-                    f"  UFCStats: {len(matches)} fighters match {name!r} — "
-                    f"picking the most recently active",
-                    file=sys.stderr,
-                )
-                probes = matches[:_UFCSTATS_DISAMBIG_MAX]
-                last_dates = {
-                    m[0]: _ufcstats_last_fight_date(m[0]) for m in probes
-                }
-                matches = order_ufcstats_matches(probes, last_dates)
-                print(
-                    "  UFCStats: "
-                    + ", ".join(
-                        f"{m[1]}-{m[2]}-{m[3]} last {last_dates.get(m[0]) or '?'}"
-                        for m in matches
-                    ),
-                    file=sys.stderr,
-                )
-            href, w, l, d = matches[0]
-            return (href, f"{w}-{l}-{d}" if (w or l) else "")
-        if not empty:
-            break            # pages loaded fine, the name simply isn't there
-        if attempt == 0:
-            time.sleep(2)
-    return None
 
 
 def _norm_name(n):
@@ -3419,6 +3604,8 @@ def _record_row_date(row_l):
         except ValueError:
             return None
 
+    # Named options ({{dts|format=dmy|2026|March|28}}) come before the date.
+    row_l = re.sub(r'(\{\{\s*dts\s*)((?:\|\s*[a-z]+\s*=[^|}]*)+)', r'\1', row_l)
     for y, mo, d in re.findall(r'\{\{\s*dts\s*\|\s*(\d{4})\s*\|\s*([a-z]+|\d{1,2})\s*\|\s*(\d{1,2})', row_l):
         mo = MONTH_MAP.get(mo) if mo.isalpha() else mo
         got = mk(y, mo, d) if mo else None
@@ -3501,23 +3688,42 @@ def _fighter_wiki_past_fight(wikitext, opp_name, before=None, today=None):
 
 
 def _wiki_record(wikitext):
-    """Derive a 'W-L-D' record from a fighter's Wikipedia infobox.
+    """Derive a 'W-L-D' record from a fighter's Wikipedia page.
 
-    {{Infobox martial artist}} carries ``wins`` / ``losses`` / ``draws`` fields,
-    which is a far more stable source than scraping a rendered stats table — and
-    the fallback that keeps records fresh when UFCStats is unavailable. Returns ''
-    when the fields can't be found (no infobox, or a non-fighter page).
+    Most pages today split the record by method, in the infobox
+    (``mma_ko_win``, ``mma_sub_win`` … ``mma_draw``) and in {{MMArecordbox}}
+    (``ko-wins``, ``sub-losses`` …), so the totals are the sums; older pages
+    give ``wins`` / ``losses`` / ``draws`` (or ``mma_win``) directly. Returns ''
+    when no record fields can be found (no infobox, or a non-fighter page).
     """
     if not wikitext:
         return ""
-    def field(name):
-        # Anchor on the '|' so 'wins' doesn't also match 'amateur wins' / 'ko wins'.
-        m = re.search(r'\|\s*' + name + r'\s*=\s*(\d+)', wikitext, re.IGNORECASE)
-        return m.group(1) if m else None
-    w, l = field("wins"), field("losses")
-    if w is None or l is None:
-        return ""
-    return f"{w}-{l}-{field('draws') or '0'}"
+
+    def num(key):
+        # Anchor on the '|' so 'wins' doesn't also match 'amateur wins'.
+        m = re.search(r'\|\s*(?:' + key + r')\s*=\s*(\d+)', wikitext, re.IGNORECASE)
+        return int(m.group(1)) if m else None
+
+    def total(keys):
+        vals = [num(k) for k in keys]
+        return None if all(v is None for v in vals) else sum(v or 0 for v in vals)
+
+    methods = ("ko", "sub", "dec", "dq", "other")
+    for w, l, d in (
+        (r"mma_?wins?", r"mma_?loss(?:es)?", r"mma_?draws?"),
+        (r"wins", r"losses", r"draws"),
+    ):
+        wins, losses = num(w), num(l)
+        if wins is not None and losses is not None:
+            return f"{wins}-{losses}-{num(d) or 0}"
+    for win_k, loss_k, draw_k in (
+        ([f"mma_{m}_win" for m in methods], [f"mma_{m}_loss" for m in methods], ["mma_draw"]),
+        ([f"{m}-wins" for m in methods], [f"{m}-losses" for m in methods], ["draws"]),
+    ):
+        wins, losses = total(win_k), total(loss_k)
+        if wins is not None or losses is not None:
+            return f"{wins or 0}-{losses or 0}-{total(draw_k) or 0}"
+    return ""
 
 
 # Layer 4's verdict per bout, kept across runs. A full rebuild re-checks every
@@ -3758,9 +3964,9 @@ def stats_url_conflicts(cache):
 def _needs_stats_fetch(entry, now, urgent=False, conflict=False):
     """Decide whether a fighter's cached stats should be (re)fetched this run.
 
-    Returns (fetch: bool, force_search: bool). ``force_search`` requests the
-    authoritative UFCStats *search* path (which re-derives the win-loss record)
-    rather than a cheap re-hit of the cached detail URL.
+    Returns (fetch: bool, force_search: bool). ``force_search`` resolves the
+    fighter's Wikipedia article afresh (card link, then name) rather than
+    re-reading the cached page title.
 
     ``urgent`` marks a fighter booked on a card inside STATS_URGENT_DAYS: the
     failure cooldown and the refresh window are both bypassed, because a gap that
@@ -3772,6 +3978,11 @@ def _needs_stats_fetch(entry, now, urgent=False, conflict=False):
     """
     if not entry:
         return True, True                       # brand new → full search fetch
+    if not wiki_title_from_url(entry.get("url")) and entry.get("fail_src") != "wikipedia":
+        # Cached from UFCStats (or never resolved): move it to Wikipedia now. Its
+        # fetch_failed, if any, records UFCStats' block, not a Wikipedia miss,
+        # so it doesn't hold the fighter in a cooldown. Bounded by the budget.
+        return True, True
     if urgent and (entry.get("fetch_failed") or not entry.get("rec")):
         return True, True                       # imminent card + known gap → retry now
     failed = entry.get("fetch_failed")
@@ -3798,162 +4009,6 @@ def _needs_stats_fetch(entry, now, urgent=False, conflict=False):
     if "res" not in entry and entry.get("url"):
         return True, False                      # predates per-fight results → backfill once
     return False, False
-
-
-def _fight_result_tag(result_txt, cells):
-    """One completed UFCStats row as a compact tag aligned with ``opp``.
-
-    "W Dec R3 2024", "L KO/TKO R2 2025", "D Dec R3 2019": result letter, the
-    method's first line (KO/TKO, SUB, U-DEC …, shortened), round and year. It
-    is what lets FightBot answer "who has X lost to" from the cache instead of
-    a bare opponent list with no outcome. Any piece it can't read is left out,
-    never guessed.
-    """
-    def first_p(cell):
-        ps = cell.select("p")
-        return (ps[0] if ps else cell).get_text(" ", strip=True)
-    bits = ["W" if result_txt == "win" else ("L" if result_txt == "loss" else "D")]
-    if len(cells) > 7:
-        m = first_p(cells[7]).upper()
-        if m:
-            if "KO" in m:
-                bits.append("KO/TKO")
-            elif "SUB" in m:
-                bits.append("Sub")
-            elif "DEC" in m:
-                kind = {"U": "U-Dec", "S": "S-Dec", "M": "M-Dec"}.get(m[:1]) if "-" in m else None
-                bits.append(kind or "Dec")
-            elif "DQ" in m:
-                bits.append("DQ")
-            elif "OVERTURNED" in m or "NC" in m:
-                bits.append("NC")
-            else:
-                bits.append(m[:8])
-    if len(cells) > 8:
-        rnd = first_p(cells[8])
-        if rnd.isdigit():
-            bits.append("R" + rnd)
-    if len(cells) > 6:
-        dm = _UFCSTATS_DATE_RE.search(cells[6].get_text(" ", strip=True))
-        if dm:
-            bits.append(dm.group(3))
-    return " ".join(bits)
-
-
-def fetch_fighter_stats(name, cached_url=None):
-    """Fetch career stats for one fighter from UFCStats. Returns a dict or None."""
-    if cached_url:
-        detail_url = cached_url
-        rec = ""
-        print(f"  UFCStats direct [{name}]", file=sys.stderr)
-    else:
-        print(f"  UFCStats search [{name}]", file=sys.stderr)
-        hit = _search_ufcstats(name)
-        if not hit:
-            print(f"  UFCStats: no match for {name}", file=sys.stderr)
-            return None
-        detail_url, rec = hit
-        if not detail_url:
-            return None
-
-    slpm = acc = td = tdd = 0.0
-    ko = sub = 0
-    ht = rch = stn = dob = ""
-    form = []
-    opponents = []
-    results = []      # aligned with opponents: "L KO/TKO R2 2025"
-    detail_ok = False
-    time.sleep(0.5)
-    try:
-        dr = _ufcstats_get(detail_url, timeout=15)
-        if dr.status_code == 200:
-            detail_ok = True
-            dsoup = BeautifulSoup(dr.text, "html.parser")
-            for li in dsoup.select("li.b-list__box-list-item"):
-                txt = li.get_text(strip=True)
-                if ":" not in txt:
-                    continue
-                key, _, val = txt.partition(":")
-                key     = key.strip().lower()
-                raw_val = val.strip()
-                val     = raw_val.replace("%", "").replace("---", "0") or "0"
-                try:
-                    if "slpm" in key:
-                        slpm = round(float(val), 2)
-                    elif "str. acc" in key or "str.acc" in key:
-                        acc = int(round(float(val)))
-                    elif "td avg" in key:
-                        td = round(float(val), 2)
-                    elif "td def" in key:
-                        tdd = int(round(float(val)))
-                    elif "height" in key and raw_val not in ("---", "--", ""):
-                        ht = raw_val
-                    elif "reach" in key and raw_val not in ("---", "--", ""):
-                        rch = raw_val
-                    elif "stance" in key and raw_val not in ("---", "--", ""):
-                        stn = raw_val
-                    elif "dob" in key and raw_val not in ("---", "--", ""):
-                        dob = raw_val
-                except (ValueError, TypeError):
-                    pass
-            for frow in dsoup.select("tbody.b-fight-details__table-body tr"):
-                cells_d = frow.select("td")
-                if len(cells_d) < 8:
-                    continue
-                result_txt = cells_d[0].get_text(strip=True).lower()
-                method_txt = cells_d[7].get_text(strip=True) if len(cells_d) > 7 else ""
-                ml = method_txt.lower()
-                if result_txt == "win":
-                    if "ko" in ml or "tko" in ml:
-                        ko += 1
-                    elif "sub" in ml:
-                        sub += 1
-                if result_txt in ("win", "loss", "draw") and len(form) < 5:
-                    r_char = "W" if result_txt == "win" else ("L" if result_txt == "loss" else "D")
-                    if "tko" in ml:    ms_str = "TKO"
-                    elif "ko" in ml:   ms_str = "KO"
-                    elif "sub" in ml:  ms_str = "Sub"
-                    elif "dec" in ml:  ms_str = "Dec"
-                    elif "dq" in ml:   ms_str = "DQ"
-                    else:              ms_str = method_txt.strip()[:3]
-                    form.append({"r": r_char, "m": ms_str})
-                # Opponent name: cells_d[1] has two <a> tags — self then opponent.
-                # Only record COMPLETED bouts: UFCStats lists a fighter's next
-                # scheduled fight as a "next" row, and counting that upcoming
-                # opponent made the rematch check fire for every booked bout.
-                if result_txt in ("win", "loss", "draw"):
-                    opp_links = cells_d[1].select("a")
-                    if len(opp_links) >= 2:
-                        opp_name = opp_links[1].get_text(strip=True)
-                        if opp_name:
-                            opponents.append(opp_name)
-                            results.append(_fight_result_tag(result_txt, cells_d))
-    except Exception as e:
-        detail_ok = False
-        print(f"  UFCStats detail error: {e}", file=sys.stderr)
-    if not detail_ok:
-        # An all-zero profile with empty form/opp/res would replace the cached
-        # entry wholesale and be stamped fresh, erasing a good history (the
-        # one-time "res" backfill refetches every booked fighter at once, so a
-        # throttled run would have wiped them all). None marks a failure the
-        # caller retries, keeping what it had.
-        print(f"  UFCStats detail unavailable for {name}; keeping cached stats", file=sys.stderr)
-        return None
-
-    print(
-        f"  Stats {name}: slpm={slpm} acc={acc} td={td} tdd={tdd} "
-        f"ko={ko} sub={sub} rec={rec} ht={ht!r} form={len(form)}",
-        file=sys.stderr,
-    )
-    return {
-        "slpm": slpm, "acc": acc, "td": td, "tdd": tdd,
-        "ko": ko, "sub": sub, "rec": rec,
-        "ht": ht, "rch": rch, "stn": stn, "dob": dob,
-        "form": form,
-        "opp": opponents,
-        "res": results,
-        "url": detail_url,
-    }
 
 
 def extract_stats_cache(doc):
@@ -4716,7 +4771,8 @@ def step_build_events(doc, now):
                     all_fighters[n] = all_fighters.get(n, False) or urgent
     for n in all_fighters:
         if _ufcstats_blocked(n, stats_cache.get(n, {}).get("url")):
-            print(f"  UFCStats: dropping cached namesake page for {n}", file=sys.stderr)
+            # A cached namesake's numbers go too, so nothing carries them over.
+            print(f"  Stats: dropping cached namesake page for {n}", file=sys.stderr)
             del stats_cache[n]
     to_fetch = []
     conflicts = stats_url_conflicts(stats_cache)
@@ -4739,16 +4795,16 @@ def step_build_events(doc, now):
             print(f"Stats budget spent: {len(to_fetch) - i} "
                   f"refresh(es) left for the next run", file=sys.stderr)
             break
-        # force_search bypasses the cached detail URL so the record is re-derived
-        # from the UFCStats search page — the only source that carries it.
-        cached_url = None if force_search else stats_cache.get(fname, {}).get("url")
-        prev_rec = stats_cache.get(fname, {}).get("rec", "")
-        s = fetch_fighter_stats(fname, cached_url=cached_url)
+        # force_search skips the cached page title, so the article is resolved
+        # afresh from the card's link and the name (a conflict, an implausible
+        # profile, a stale entry).
+        prev = stats_cache.get(fname, {})
+        cached_url = None if force_search else prev.get("url")
+        prev_rec = prev.get("rec", "")
+        s = fetch_fighter_stats(fname, cached_url=cached_url, prev=prev, force=force_search)
         if s:
             if not s.get("rec"):
-                # A cached-URL hit carries no record; if UFCStats search also had
-                # none, fall back to Wikipedia rather than blanking a known record.
-                s["rec"] = prev_rec or fetch_wiki_record(fname)
+                s["rec"] = prev_rec        # an infobox without totals never blanks a record
             elif prev_rec and s["rec"] != prev_rec:
                 print(f"  Record change [{fname}]: {prev_rec} -> {s['rec']}", file=sys.stderr)
             s["fetched_at"] = now.isoformat()
@@ -4756,23 +4812,18 @@ def step_build_events(doc, now):
                 s["shared_ok"] = s["url"]     # searched for this conflict; don't repeat it
             stats_cache[fname] = s            # replace wholesale → clears any prior fetch_failed
         else:
-            # UFCStats is unavailable for this fighter. Never fabricate an empty
-            # opponent list (that used to poison rematch detection); mark the
-            # failure for a bounded retry, but still refresh the record from
-            # Wikipedia so a UFCStats outage can't freeze it.
+            # No readable article this run. Keep every cached field (an empty
+            # opponent list would poison rematch detection) and mark the failure
+            # for a bounded retry; the app dates what it shows from fetched_at.
             entry = stats_cache.setdefault(fname, {})
-            wrec = fetch_wiki_record(fname)
-            if wrec and wrec != entry.get("rec"):
-                if entry.get("rec"):
-                    print(f"  Record change [{fname}] (wiki): {entry['rec']} -> {wrec}", file=sys.stderr)
-                entry["rec"] = wrec
             entry["fetch_failed"] = now.isoformat()
+            entry["fail_src"] = "wikipedia"
         time.sleep(1)
     print(f"Stats cache: {len(stats_cache)} fighters", file=sys.stderr)
 
-    # Back-fill fighter records: prefer the freshly-fetched UFCStats record, but
-    # fall back to the last-known record already on the card so a rebuild never
-    # blanks a fighter UFCStats/Wikipedia couldn't resolve this run.
+    # Back-fill fighter records: prefer the freshly-fetched record, but fall
+    # back to the last-known record already on the card so a rebuild never
+    # blanks a fighter Wikipedia couldn't resolve this run.
     for ev in new_events:
         for fight in ev["fights"]:
             for side in (fight["f1"], fight["f2"]):

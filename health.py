@@ -159,6 +159,15 @@ def parse_data(text):
     return events
 
 
+def _ts(value):
+    """An ISO timestamp as an aware datetime, or None when unreadable."""
+    try:
+        t = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
 def parse_stats_cache(text):
     m = re.search(r"var FIGHTER_STATS=(\{.*?\});", text, re.DOTALL)
     if not m:
@@ -323,6 +332,11 @@ OFFICIAL_CONFIRM_DAYS = IMMINENT_DAYS
 # A reading older than this, for a card within CRITICAL_DAYS, may have missed a
 # late move.
 OFFICIAL_STALE_HOURS = 24
+# No fighter's stats refreshed in this long, with a card coming up, means the
+# stats source has stopped answering. UFCStats' block went unseen for a week
+# (2026-11-27 to 12-05) because the record fallback kept every record filled,
+# so the per-fighter gap checks never fired.
+STATS_SOURCE_STALE_HOURS = 48
 
 
 def _seg_of(lbl):
@@ -653,6 +667,20 @@ def check(text, baseline_text=None, now=None, odds_state=None, official=None):
                     add("WARN", "stats-fetch-failed",
                         f"{ev['name']} ({d}d out): {name} stats lookup failed "
                         f"({st['fetch_failed'][:10]})", fighter=name, **tag)
+
+    # --- the stats source itself has gone quiet ----------------------------
+    imminent = [ev for ev in upcoming
+                if (days_out(ev["date"], today) is not None
+                    and days_out(ev["date"], today) <= IMMINENT_DAYS and ev["fights"])]
+    if imminent and stats:
+        stamps = [st.get("fetched_at") for st in stats.values() if isinstance(st, dict)]
+        newest = max((t for t in (_ts(x) for x in stamps if x) if t), default=None)
+        age_h = (now - newest).total_seconds() / 3600 if newest else None
+        if age_h is not None and age_h > STATS_SOURCE_STALE_HOURS:
+            add("WARN", "stats-source-stale",
+                f"No fighter stats have refreshed in {age_h / 24:.1f} days"
+                f" with {imminent[0]['name']} coming up: the stats source is failing",
+                event=imminent[0]["name"], date=imminent[0]["date"])
 
     # --- cached profiles that belong to somebody else ----------------------
     # Not restricted to imminent cards, and not a gap check: a wrong profile is
