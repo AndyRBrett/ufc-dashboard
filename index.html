@@ -1319,20 +1319,21 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-stand-pts{color:var(--gold);font-weight:700}
 .fnl-stand-delta{font-size:10px}
 .fnl-stand-delta.up{color:#3ad07a}.fnl-stand-delta.down{color:#e8505b}
-.fnl-ticker{flex-shrink:0;max-height:96px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid rgba(255,255,255,.07);padding:6px 32px 6px 12px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.35;color:var(--muted2);position:relative;cursor:pointer}.fnl-ticker[hidden]{display:none}
-/* Closed, the feed shows only its newest line, its called-it / missed lines run
-   on after it, and a ▾ says there's more. A tap opens the whole feed. */
-.fnl-ticker::after{content:"▾";position:absolute;right:12px;top:6px;color:rgba(255,255,255,.4)}
-.fnl-ticker.open{max-height:40vh}.fnl-ticker.open::after{content:"▴"}
-.fnl-ticker:not(.open) .fnl-tk-row:nth-child(n+2){display:none}
-.fnl-ticker:not(.open) .fnl-tk-row:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fnl-ticker:not(.open) .fnl-tk-row:first-child>div{display:inline}
-.fnl-ticker:not(.open) .fnl-tk-row:first-child>.fnl-tk-sub::before{content:" · "}
+/* The feed is one line until tapped: #fnl-tksum folds the reactions since the
+   last result into counts ("😱 💀×2 👏 · AB") beside that result, instead of a
+   stacked line per reaction. A tap opens the full feed (#fnl-ticker) above the
+   reactions; another tap folds it back. */
+.fnl-tksum{flex-shrink:0;display:block;width:100%;border:none;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--muted2);font:500 12px/1.3 var(--font-body);text-align:left;padding:7px 30px 7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;cursor:pointer}
+.fnl-tksum[hidden]{display:none}
+.fnl-tksum::after{content:"▾";position:absolute;right:12px;top:7px;color:rgba(255,255,255,.4)}
+.fnl-feed-open .fnl-tksum::after{content:"▴"}
+.fnl-ticker{flex-shrink:0;max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 6px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.35;color:var(--muted2)}.fnl-ticker[hidden]{display:none}
+#fnLiveBody:not(.fnl-feed-open) .fnl-ticker{display:none}
 .fnl-tk-row.res{color:var(--text)}.fnl-tk-main{font-weight:600}.fnl-tk-sub{color:var(--muted2)}
 /* The view stops above the tab bar, which already takes the home-indicator
    inset, so the bar needs no safe-area padding of its own. */
-.fnl-react{flex-shrink:0;display:flex;justify-content:space-around;gap:6px;padding:6px 12px 8px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.4)}
-.fnl-react button{flex:1;max-width:60px;height:44px;font-size:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
+.fnl-react{flex-shrink:0;display:flex;justify-content:space-around;gap:6px;padding:5px 12px 6px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.4)}
+.fnl-react button{flex:1;max-width:56px;height:40px;font-size:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
 .rematch-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);vertical-align:middle;margin-left:8px}
 .ev-qp{background:none;border:1px solid var(--border2);color:var(--muted);font:600 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
@@ -2084,7 +2085,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       </div>
       <details class="fnl-more" id="fnl-more"><summary>Tale of the Tape</summary><div class="fnl-tape" id="fnl-tape"></div></details>
     </div>
-    <div class="fnl-ticker" id="fnl-ticker" role="button" tabindex="0" aria-expanded="false" onclick="fnTickerToggle()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fnTickerToggle();}" aria-live="polite" aria-label="What just happened" hidden></div>
+    <button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle()" aria-expanded="false" aria-controls="fnl-ticker" hidden></button>
+    <div class="fnl-ticker" id="fnl-ticker" aria-live="polite" aria-label="What just happened" hidden></div>
     <div class="fnl-react">
       <button onclick="fnReact('🔥')">🔥</button>
       <button onclick="fnReact('😱')">😱</button>
@@ -7012,12 +7014,14 @@ function fnRenderTape(f){
   if(!rows.length)return;
   _tapeAppend(el,rows);
 }
-// The feed under the live view shows its newest line until tapped open.
+// The feed under the live view is one summary line (#fnl-tksum) until tapped;
+// a tap opens the full feed, another folds it back.
 function fnTickerToggle(){
-  var el=document.getElementById("fnl-ticker");if(!el)return;
-  var open=!el.classList.contains("open");
-  el.classList.toggle("open",open);el.setAttribute("aria-expanded",open?"true":"false");
-  if(!open)el.scrollTop=0;
+  var body=document.getElementById("fnLiveBody");if(!body)return;
+  var open=!body.classList.contains("fnl-feed-open");
+  body.classList.toggle("fnl-feed-open",open);
+  var b=document.getElementById("fnl-tksum");if(b)b.setAttribute("aria-expanded",open?"true":"false");
+  var el=document.getElementById("fnl-ticker");if(el&&!open)el.scrollTop=0;
 }
 function updateFNLive(){
   if(!fnFights.length)return;
@@ -8229,7 +8233,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-03-fantasy-league-app",emoji:"🏟️",title:"Fantasy league, rebuilt",
    desc:"Your room's league now plays like a real fantasy app: a live snake draft with a pick clock and a draft board, a queue that picks for you if time runs out, standings with who moved, weekly scores, a feed, team pages and fighter cards with stats. The room's owner starts the draft."}
   ,{id:"2026-12-05-live-view-redesign",emoji:"🧭",title:"A calmer live view",
-   desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed shows its newest line until you tap it."}
+   desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed folds into one line of reaction counts until you tap it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12656,6 +12660,29 @@ function tkRender(){
     }
     el.appendChild(row);
   });
+  var sum=document.getElementById("fnl-tksum");
+  if(sum){var line=tkSummary(shown);sum.textContent=line;sum.hidden=!line;}
+}
+// The feed in one line, for its folded state: the reactions since the latest
+// result folded into counts in button order ("😱 💀×2 👏") with up to three of
+// the people who sent them, and that result's headline. Whichever came last
+// leads. Names stay text (textContent).
+function tkSummary(shown){
+  var res=null,cnt={},who=[],seenWho={},nReact=0;
+  for(var i=0;i<shown.length;i++){
+    var it=shown[i];
+    if(it.kind==="result"){res=it;break;}
+    cnt[it.e]=(cnt[it.e]||0)+(it.n||1);nReact++;
+    var nm=_fnNameShort(it.by)||"Someone";
+    if(!seenWho[nm]){seenWho[nm]=true;who.push(nm);}
+  }
+  var parts=[];
+  if(nReact){
+    var em=TK_EMOJI.filter(function(e){return cnt[e];}).map(function(e){return cnt[e]>1?e+"×"+cnt[e]:e;}).join(" ");
+    parts.push(em+" · "+(who.length>3?who.slice(0,3).join(", ")+" +"+(who.length-3):who.join(", ")));
+  }
+  if(res)parts.push(tkResultText(res)[0]);
+  return parts.join("  ·  ");
 }
 // fn-ticker:end
 // invites:start

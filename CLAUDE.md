@@ -1455,6 +1455,11 @@ Reactions come from the existing `picks-live` broadcast (`_fnOnReaction`) and
 your own `fnReact`; only the five button emoji count, and one person's burst
 folds into ×N within 20 seconds. With a room selected on Ranks, both are
 limited to `_curRoom().members`. Nothing is stored or sent; text only.
+Folded (the default), the feed is one line, `#fnl-tksum` (`tkSummary`): the
+reactions since the latest result as counts in button order with up to three
+senders, beside that result's headline. Tapping it opens the full feed
+(`.fnl-feed-open` on `#fnLiveBody`). A line per reaction stacked up and took
+the screen (Andy, 2026-12-05); keep the folded view to one line.
 
 ## The engine migration moves code, never numbers
 
