@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T10:21:06Z",
+  "generated_at": "2026-12-05T10:26:13Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24592,7 +24592,7 @@
           "f1": "Magomed Tuchalov",
           "f2": "Ion Cutelaba",
           "lbl": "Main Card",
-          "points": 8,
+          "points": 9,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24633,6 +24633,11 @@
               "at": "2026-12-05T04:17:08Z",
               "f1_odds": -182,
               "f2_odds": 149
+            },
+            {
+              "at": "2026-12-05T10:26:13Z",
+              "f1_odds": -176,
+              "f2_odds": 146
             }
           ],
           "open": {
@@ -24647,7 +24652,7 @@
           "f1": "Uran Satybaldiev",
           "f2": "Ivan Gnizditskiy",
           "lbl": "Prelim",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24683,6 +24688,11 @@
               "at": "2026-12-05T01:17:02Z",
               "f1_odds": -148,
               "f2_odds": 123
+            },
+            {
+              "at": "2026-12-05T10:26:13Z",
+              "f1_odds": -150,
+              "f2_odds": 124
             }
           ],
           "open": {
@@ -27619,7 +27629,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Magomed Tuchalov",
         "side": "f2",
-        "points": 8,
+        "points": 9,
         "open": 147,
         "close": null,
         "clv": null
@@ -33814,7 +33824,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Ion Cutelaba",
         "side": "f1",
-        "points": 8,
+        "points": 9,
         "open": -185,
         "close": null,
         "clv": null
@@ -33843,7 +33853,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Ivan Gnizditskiy",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -145,
         "close": null,
         "clv": null
@@ -33872,7 +33882,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Uran Satybaldiev",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 118,
         "close": null,
         "clv": null
