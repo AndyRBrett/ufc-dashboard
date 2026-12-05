@@ -850,6 +850,7 @@ body.sport-other .ps-all{display:none}
 .fz-fc-top{display:flex;align-items:center;gap:14px}.fz-fc-t{min-width:0}
 .fz-fc-n{font:800 20px var(--font-display);color:var(--text)}.fz-fc-s{font:500 13px var(--font-body);color:var(--muted);margin-top:2px}.fz-fc-o{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:var(--card2);font:700 11px var(--font-body);color:var(--text)}
 .fz-fc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 6px}
+.fz-fc-asof{font-size:11px;color:var(--muted);text-align:center;margin:0 0 8px}
 .fz-fc-c{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
 .fz-fc-v{font:700 14px var(--font-body);color:var(--text)}.fz-fc-l{font:600 10px var(--font-body);color:var(--muted);text-align:center}
 .fz-fc-next{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:var(--gold-dim);border:1px solid var(--gold-border);font:600 13px var(--font-body);color:var(--text);margin-top:8px}.fz-fc-next .fz-lbl{margin:0}
@@ -1315,6 +1316,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-tape-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:600 12px var(--font-body)}
 .fnl-tape-v1{color:var(--red);width:80px;flex-shrink:0;text-align:left}
 .fnl-tape-l{flex:1;font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.fnl-tape-asof{font:500 10px var(--font-body);color:rgba(255,255,255,.45);text-align:center;padding:5px 0 0}
 .fnl-tape-v2{color:var(--gold);width:80px;flex-shrink:0;text-align:right}
 .fnl-stand{flex-shrink:0;padding:0 12px 4px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fnl-stand-row{flex-shrink:0;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;font:600 11px var(--font-body);color:rgba(255,255,255,.7)}
@@ -3677,6 +3679,16 @@ function statsAsOf(s,nowMs){
   var t=Date.parse(s.fetched_at||"");
   if(!isNaN(t)&&(nowMs||Date.now())-t>21*864e5){var u=fmt(s.fetched_at);if(u)return "Stats last updated "+u;}
   return "";
+}
+// The rates line for views that show a fighter's strike and takedown numbers
+// next to someone else's (Live tab's Tale of the Tape, Fantasy card): the same
+// words as statsAsOf, or "date unavailable" when the fighter has rates but no
+// saved date for them (most entries carried over from UFCStats). Scoring never
+// reads this. "" when the fighter has no rates to date.
+function ratesDateNote(s,nowMs){
+  if(!s||noRates(s))return "";
+  if(!s.rates_at)return "Strike and takedown numbers (date unavailable)";
+  return statsAsOf(s,nowMs);
 }
 // Stat value for display: "—" when the fighter has no fight data to derive it from.
 function statVal(s,v,suffix){return (noFightData(s)||v==null)?"—":(v||0)+(suffix||"");}
@@ -6813,7 +6825,7 @@ function _fnInfo(f){
   var tape=mk("div","fnl-tape"),rows=_tapeRows(f,{odds:!hasOdds,model:true,age:true,form:true});
   if(rows.length){
     tape.appendChild(mk("div","fnl-tape-hdr","Tale of the Tape"));
-    _tapeAppend(tape,rows);tbox.appendChild(tape);
+    _tapeAppend(tape,rows);_tapeRatesNotes(tape,f,rows);tbox.appendChild(tape);
   }
 }
 // Method of victory and the 🔒 lock for the bout on screen, the same choices
@@ -7008,6 +7020,17 @@ function _tapeAppend(el,rows){
     row.appendChild(v1);row.appendChild(l);row.appendChild(v2);el.appendChild(row);
   });
 }
+// Under a tape that shows strike or takedown rows, one line per fighter with
+// the date those numbers are from (Andy, 2026-12-05), as Profile and Compare do.
+var _TAPE_RATE_ROWS={"Str / Min":1,"Str Acc":1,"TD / 15":1,"TD Def":1};
+function _tapeRatesNotes(el,f,rows){
+  if(!rows.some(function(r){return _TAPE_RATE_ROWS[r[0]];}))return;
+  [f.f1,f.f2].forEach(function(ftr){
+    var a=ratesDateNote(stOf(ftr));if(!a)return;
+    var d=document.createElement("div");d.className="fnl-tape-asof";
+    d.textContent=ftr.n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".";el.appendChild(d);
+  });
+}
 // In the live view the tape sits folded under "Tale of the Tape" (#fnl-more),
 // which names it, so it carries no header of its own; with no rows the fold hides.
 function fnRenderTape(f){
@@ -7017,6 +7040,7 @@ function fnRenderTape(f){
   if(more)more.hidden=!rows.length;
   if(!rows.length)return;
   _tapeAppend(el,rows);
+  _tapeRatesNotes(el,f,rows);
 }
 // The feed under the live view is one summary line (#fnl-tksum) until tapped;
 // a tap opens the full feed, another folds it back.
@@ -12255,6 +12279,7 @@ function _fzFighterCard(n,past){
    ["Strikes/min",st.slpm!=null?String(st.slpm):""],["Str. acc",st.acc!=null?st.acc+"%":""],["TD/15 min",st.td!=null?String(st.td):""],["TD def",st.tdd!=null?st.tdd+"%":""]]
     .forEach(function(x){var g=_fzEl("div","fz-fc-c");g.appendChild(_fzEl("span","fz-fc-v",x[1]||"–"));g.appendChild(_fzEl("span","fz-fc-l",x[0]));grid.appendChild(g);});
   c.appendChild(grid);
+  var _rn=ratesDateNote(st);if(_rn)c.appendChild(_fzEl("div","fz-fc-asof",_rn+"."));
   if(info.next){
     var nx=_fzEl("div","fz-fc-next");
     nx.appendChild(_fzEl("span","fz-lbl","Next fight"));
