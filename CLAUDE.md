@@ -1460,6 +1460,10 @@ reactions since the latest result as counts in button order with up to three
 senders, beside that result's headline. Tapping it opens the full feed
 (`.fnl-feed-open` on `#fnLiveBody`). A line per reaction stacked up and took
 the screen (Andy, 2026-12-05); keep the folded view to one line.
+The live header (`.fnl-hdr`) must stay at least as tall as the fixed FN Mode
+✕ (`.fn-close`: safe area + 12px + 44px), so the ✕ sits inside it and never
+over the fight arrows. A shorter header left it covering the › arrow and Andy
+couldn't leave the view (2026-12-05); smoke checks the ✕ is clear.
 
 ## The engine migration moves code, never numbers
 

@@ -375,8 +375,22 @@ async function main() {
           const e = document.elementFromPoint(r.left + r.width / 2 + dx, r.top + r.height / 2 + dy);
           if (!e || !(e === x || x.contains(e))) hit = false;
         }
+        // In the live view the ✕ must sit clear of every other button (the
+        // fight arrows, Jump to Live) and inside the header band, so a tap
+        // meant for it never lands on something else (2026-12-05).
+        let clear = true;
+        if (m.classList.contains("fn-mode-live")) {
+          const hd = m.querySelector(".fnl-hdr").getBoundingClientRect();
+          if (r.bottom > hd.bottom) clear = false;
+          for (const b of m.querySelectorAll("button,[role=button],a")) {
+            if (b === x || x.contains(b)) continue;
+            const q = b.getBoundingClientRect();
+            if (!q.width || !q.height) continue;
+            if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) clear = false;
+          }
+        }
         return { fixed: cs.position === "fixed", big: r.width >= 44 && r.height >= 44, onTop: z > Math.max(0, ...others),
-          inView: r.top >= 0 && r.bottom <= innerHeight, hit };
+          inView: r.top >= 0 && r.bottom <= innerHeight, hit, clear };
       };
       const realLive = w.fnIsLive, out = {};
       for (const mode of ["live", "pick"]) {
@@ -391,7 +405,7 @@ async function main() {
       return out;
     });
     const fnBad = ["live", "pick"].flatMap((k) => Object.entries(fnClose[k]).filter(([, v]) => !v).map(([n]) => k + ":" + n));
-    assert("FN Mode's ✕ is a fixed 44px target above everything, live and scrolled pick view, and closes it" + (fnBad.length ? " (" + fnBad.join(", ") + ")" : ""), fnBad.length === 0);
+    assert("FN Mode's ✕ is a fixed 44px target above everything, clear of the live view's other buttons, live and scrolled pick view, and closes it" + (fnBad.length ? " (" + fnBad.join(", ") + ")" : ""), fnBad.length === 0);
     // The Picks tab opens this week's card at a glance (one row per bout), not
     // the full history panel.
     const ps = await page.evaluate(() => {

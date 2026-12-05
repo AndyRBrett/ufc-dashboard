@@ -1241,7 +1241,11 @@ button.ps-row:hover{background:var(--btn-bg)}
    pick, the status and your scorecard, then the league and the tape as smaller
    panels below. Only the feed's newest line and the reactions are pinned. The
    header names the CARD, small and muted, so it doesn't read as the bout. */
-.fnl-hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 64px 10px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;min-height:44px}
+/* The header is as tall as the fixed .fn-close (safe area + 12px + 44px) plus a
+   gap, so the ✕ sits inside it, centered on its row, and never over the fight
+   arrows below. The slimmer header in #373 left it hanging over the › arrow
+   (Andy, 2026-12-05). */
+.fnl-hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 68px 8px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;min-height:calc(env(safe-area-inset-top,0px) + 64px)}
 .fnl-hdr-ev{font:600 12px var(--font-body);letter-spacing:.04em;color:rgba(255,255,255,.55);line-height:1.2;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnl-live-dot{display:inline-flex;align-items:center;gap:5px;font:700 10px var(--font-body);letter-spacing:.1em;color:var(--on-accent);background:var(--red);padding:3px 8px;border-radius:20px;flex-shrink:0}
 .fnl-live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
@@ -2040,7 +2044,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   </div>
 </div>
 <div class="fn-mode" id="fnMode">
-  <button class="fn-close" onclick="closeFN()">x</button>
+  <button type="button" class="fn-close" onclick="closeFN()" aria-label="Close">✕</button>
   <div id="fnPreBody">
     <div class="fn-ev" id="fn-ev"></div>
     <div class="fn-wc" id="fn-wc"></div>
