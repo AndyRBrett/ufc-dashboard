@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T07:17:13Z",
+  "generated_at": "2026-12-05T07:22:24Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24867,7 +24867,7 @@
           "f1": "Marco Tulio",
           "f2": "Park Jun-yong",
           "lbl": "Prelim",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-12-03T16:31:19Z",
@@ -24888,6 +24888,11 @@
               "at": "2026-12-05T01:17:02Z",
               "f1_odds": -187,
               "f2_odds": 154
+            },
+            {
+              "at": "2026-12-05T07:22:24Z",
+              "f1_odds": -194,
+              "f2_odds": 159
             }
           ],
           "open": {
@@ -34012,7 +34017,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Park Jun-yong",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -182,
         "close": null,
         "clv": null
@@ -34041,7 +34046,7 @@
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
         "opponent": "Marco Tulio",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 148,
         "close": null,
         "clv": null
