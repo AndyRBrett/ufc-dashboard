@@ -184,6 +184,14 @@ between the scrape and the commit.
 
   `check:kick` holds the three modes. A change to the edge function needs a
   Supabase deploy.
+- **ESPN backs up Wikipedia for live results.** Wikipedia is the source of
+  record, but its editors can trail a bout by half an hour. After each
+  Wikipedia pass, `parse_espn_results` fills only bouts still unfinished from
+  ESPN's scoreboard (STATUS_FINAL, one winner, the card's own spellings), and
+  `correct_results` later brings method and round up to Wikipedia's.
+  **Remove it before any App Store launch:** the feed is unlicensed (App Store
+  checklist in `docs/MODERNIZATION.md`). `RESULTS_ESPN=0` switches it off.
+  `tests/test_espn_results.py` holds it.
 - **Non-UFC cards get fight mode too.** A PFL / RIZIN / DWCS card in
   `events-extra.json` dated today or yesterday (UTC), with a bout missing its
   `winner`, makes `kick-scraper` live (`extraLive`) and opens `extra.py`'s gate

@@ -870,6 +870,107 @@ def fetch_espn_times(ev_name, ev_date):
 
 
 # ---------------------------------------------------------------------------
+# ESPN live results (backup to Wikipedia)
+# ---------------------------------------------------------------------------
+#
+# Wikipedia stays the source of record for results. During a card its editors
+# can lag a bout by 10 to 40 minutes, so the Live tab sat behind (Dec 5, 2026:
+# no result landed for 45 minutes while the scraper ran every 5). ESPN's
+# scoreboard, already fetched above for start times and headshots, marks a bout
+# STATUS_FINAL with a winner within a minute or two of the decision. This fills
+# a bout only when Wikipedia hasn't finished it yet; Wikipedia's reading runs
+# first every pass, and correct_results later brings ESPN's method and round up
+# to Wikipedia's. A bout ESPN has no winner for (draw, no contest) is left to
+# Wikipedia.
+#
+# REMOVE BEFORE ANY APP STORE LAUNCH. ESPN's feed is public but undocumented and
+# unlicensed (see docs/MODERNIZATION.md, App Store checklist). It is fine as a
+# backup for the friends-only web app; a paid or store build must drop it. Set
+# RESULTS_ESPN=0 to switch it off without a code change.
+RESULTS_ESPN = os.environ.get("RESULTS_ESPN", "1") != "0"
+
+_ESPN_METHODS = {"KO/TKO", "Submission", "Decision", "Decision (Unanimous)",
+                 "Decision (Split)", "Decision (Majority)", "DQ"}
+
+
+def _espn_result_method(comp):
+    """The finish method ESPN gives a competition, normalised, or "".
+
+    ESPN carries it only as a `details` entry such as "Unofficial Winner
+    Decision"; anything that doesn't normalise to a known method is dropped
+    rather than shown as free text."""
+    for d in comp.get("details", []) or []:
+        text = str(((d or {}).get("type") or {}).get("text") or "")
+        if "winner" not in text.lower():
+            continue
+        m = norm_method(re.sub(r"(?i)\bunofficial\b|\bwinner\b", " ", text))
+        if m in _ESPN_METHODS:
+            return m
+    return ""
+
+
+def parse_espn_results(payload, ev_name, ev_date, fights):
+    """Pure: Wikipedia-shaped results for bouts of one card that ESPN has final.
+
+    Only the ESPN event whose name carries both headliner surnames, dated within
+    a day of *ev_date* in ET, is read, so a namesake on another card can't be
+    finished by it. Each result names the fighters as the card spells them
+    (`fights` are the card's bouts), so its push key matches Wikipedia's. A bout
+    needs STATUS_FINAL and exactly one competitor marked the winner.
+    """
+    want = _event_surnames(ev_name)
+    if not want:
+        return []
+    try:
+        day = datetime.strptime(ev_date, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return []
+    out = []
+    for ev in (payload or {}).get("events", []) or []:
+        et = _utc_iso_to_et(ev.get("date"))
+        if et is None or abs((et.date() - day).days) > 1:
+            continue
+        names = (str(ev.get("name", "")) + " " + str(ev.get("shortName", ""))).lower()
+        if not (want[0] in names and want[1] in names):
+            continue
+        for comp in ev.get("competitions", []) or []:
+            st = (comp.get("status") or {})
+            typ = st.get("type") or {}
+            if not (typ.get("completed") and typ.get("state") == "post"
+                    and typ.get("name") == "STATUS_FINAL"):
+                continue
+            sides = []
+            for c in comp.get("competitors", []) or []:
+                a = c.get("athlete") or {}
+                n = a.get("displayName") or a.get("fullName") or ""
+                sides.append((n, c.get("winner") is True))
+            if len(sides) != 2 or not all(n for n, _ in sides):
+                continue
+            if [w for _, w in sides].count(True) != 1:
+                continue
+            (wn, _), (ln, _) = sorted(sides, key=lambda s: not s[1])
+            for f in fights:
+                f1n = (f.get("f1") or {}).get("name", "")
+                f2n = (f.get("f2") or {}).get("name", "")
+                if names_match(f1n, wn) and names_match(f2n, ln):
+                    w, lo = f1n, f2n
+                elif names_match(f2n, wn) and names_match(f1n, ln):
+                    w, lo = f2n, f1n
+                else:
+                    continue
+                try:
+                    rnd = int(st.get("period"))
+                except (TypeError, ValueError):
+                    rnd = None
+                out.append({"winner": w, "loser": lo,
+                            "method": _espn_result_method(comp),
+                            "round": rnd if rnd and 1 <= rnd <= 5 else None,
+                            "source": "espn"})
+                break
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Fighter headshots (ESPN)
 #
 # Most UFC fighters' Wikipedia articles carry no photo at all (probed
@@ -4432,8 +4533,7 @@ def step_inject_results(doc, now):
             print(f"WARNING: no results page reachable for {ev_name} "
                   f"({ev_date}) — tried slug '{slug}' and title search; "
                   "results cannot update until this resolves", file=sys.stderr)
-            continue
-        results = parse_results(wt)
+        results = parse_results(wt) if wt else []
         if results:
             total_injected += correct_results(doc, results)
             n = inject_results(doc, results)
@@ -4444,6 +4544,19 @@ def step_inject_results(doc, now):
                 for r in decided:
                     r["event_date"] = ev_date
                 new_results.extend(decided)
+        # ESPN backup: only bouts Wikipedia hasn't finished yet. Runs after
+        # Wikipedia so Wikipedia's reading always wins. Remove before any App
+        # Store launch (see RESULTS_ESPN).
+        if RESULTS_ESPN:
+            espn = parse_espn_results(_espn_scoreboard(ev_date), ev_name, ev_date,
+                                      ev.get("fights", []))
+            n = inject_results(doc, espn)
+            total_injected += n
+            if n:
+                print(f"  ESPN backup filled {n} result(s) for {ev_name}", file=sys.stderr)
+                for r in espn:
+                    r["event_date"] = ev_date
+                new_results.extend(espn)
         time.sleep(1)
 
     if not total_injected:
