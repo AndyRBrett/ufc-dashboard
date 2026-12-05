@@ -6511,7 +6511,10 @@ function fnModeOpen(){var m=document.getElementById("fnMode");return m&&m.classL
 // connect-src with it.
 var ESPN_LIVE_URL="https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard";
 var ESPN_LIVE_GAP_MS=30*1000;
-var _espnLive={at:0,key:"",comps:[],busy:false};
+// A reading older than this is never shown: a lost connection must not leave
+// an old round and clock up as "Live".
+var ESPN_LIVE_STALE_MS=90*1000;
+var _espnLive={at:0,okAt:0,key:"",comps:[],busy:false};
 function _espnLiveSurname(n){
   var w=String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z\s]/g,"").trim().split(/\s+/);
   return w[w.length-1]||"";
@@ -6521,6 +6524,7 @@ function espnLiveStatus(f){
   if(!f||!f.f1||!f.f2)return "";
   var a=_espnLiveSurname(f.f1.n),b=_espnLiveSurname(f.f2.n);
   if(!a||!b)return "";
+  if(!_espnLive.okAt||Date.now()-_espnLive.okAt>ESPN_LIVE_STALE_MS)return "";
   for(var i=0;i<_espnLive.comps.length;i++){
     var c=_espnLive.comps[i]||{},cs=c.competitors||[];
     if(cs.length!==2)continue;
@@ -6544,10 +6548,15 @@ function espnLiveRefresh(ev){
     .then(function(j){
       var comps=[];
       ((j&&j.events)||[]).forEach(function(e){(e.competitions||[]).forEach(function(c){comps.push(c);});});
-      _espnLive={at:Date.now(),key:key,comps:comps,busy:false};
+      var t=Date.now();
+      _espnLive={at:t,okAt:j?t:0,key:key,comps:comps,busy:false};
       if(fnLive&&fnModeOpen())updateFNLive();
     })
-    .catch(function(){_espnLive.busy=false;_espnLive.at=Date.now();_espnLive.key=key;});
+    .catch(function(){
+      // Drop the old reading and redraw, so the tab falls back to "waiting on result".
+      _espnLive={at:Date.now(),okAt:0,key:key,comps:[],busy:false};
+      if(fnLive&&fnModeOpen())updateFNLive();
+    });
 }
 setInterval(function(){
   if(typeof document!=="undefined"&&document.hidden)return;

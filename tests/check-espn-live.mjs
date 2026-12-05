@@ -4,7 +4,8 @@
 // ESPN's "R2, 1:48", a bout ESPN has final reads "post", names match by surname
 // with accents folded and either corner order, another bout or an empty feed
 // reads "", the feed is fetched at most every 30 s and never while hidden, a
-// failed fetch changes nothing, and the page's CSP lets it reach ESPN.
+// reading goes stale after 90 s, a failed fetch drops it, and the page's CSP
+// lets it reach ESPN.
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -62,6 +63,20 @@ const ev = { date: "2026-12-05" };
   check("fetches again after 30 seconds", t.calls.length === 2);
 }
 {
+  let fail = false;
+  const t = makeCtx({ fetchImpl: () => fail ? Promise.reject(new Error("offline")) : ok(FEED)() });
+  const bout = { f1: { n: "Rafael Rebecki" }, f2: { n: "Elves Brener" } };
+  t.ctx.espnLiveRefresh(ev);
+  await flush(); await flush();
+  t.tick(100_000);
+  check("a reading older than 90 seconds is not shown", t.ctx.espnLiveStatus(bout) === "");
+  fail = true; const before = t.renders.n;
+  t.ctx.espnLiveRefresh(ev);
+  await flush(); await flush();
+  check("a failed refresh drops the old reading and redraws the tab",
+    t.renders.n === before + 1 && t.ctx.espnLiveStatus(bout) === "");
+}
+{
   const t = makeCtx({ hidden: true, fetchImpl: ok(FEED) });
   t.ctx.espnLiveRefresh(ev);
   check("nothing is fetched while the app is in the background", t.calls.length === 0);
@@ -70,8 +85,8 @@ const ev = { date: "2026-12-05" };
   const t = makeCtx({ fetchImpl: () => Promise.reject(new Error("CORS")) });
   t.ctx.espnLiveRefresh(ev);
   await flush(); await flush();
-  check("a failed fetch renders nothing and leaves the status empty",
-    t.renders.n === 0 && t.ctx.espnLiveStatus({ f1: { n: "Rafael Rebecki" }, f2: { n: "Elves Brener" } }) === "");
+  check("a failed fetch leaves the status empty",
+     t.ctx.espnLiveStatus({ f1: { n: "Rafael Rebecki" }, f2: { n: "Elves Brener" } }) === "");
 }
 {
   const t = makeCtx({ fetchImpl: ok({ events: [{ competitions: [comp("A Alpha", "B Bravo", "in", "R1, <b>x</b>")] }] }) });
