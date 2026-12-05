@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org https://a.espncdn.com data:; font-src 'self'; connect-src 'self' https://gkccophrdqtqcowmblre.supabase.co wss://gkccophrdqtqcowmblre.supabase.co https://en.wikipedia.org https://api.github.com https://raw.githubusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org https://a.espncdn.com data:; font-src 'self'; connect-src 'self' https://gkccophrdqtqcowmblre.supabase.co wss://gkccophrdqtqcowmblre.supabase.co https://en.wikipedia.org https://api.github.com https://raw.githubusercontent.com https://site.api.espn.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Picked Fight</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e0f12">
@@ -6501,6 +6501,61 @@ function _liveFightIdx(fights){var i=fights.length;while(i>0&&!boutDecided(fight
 // A bout over without a winner: the method the scraper wrote says which.
 function _noWinnerLbl(f){return /draw/i.test(f&&f.method||"")?"Draw":"No contest";}
 function fnModeOpen(){var m=document.getElementById("fnMode");return m&&m.classList.contains("open");}
+// espn-live:start
+// The round and clock ESPN's scoreboard shows for the bout in progress
+// ("R2, 1:48"), in place of "waiting on result" on the Live tab. Read in the
+// browser only while the Live tab is open on a bout that has started and has no
+// result, at most every 30 s; any failure just leaves "waiting on result".
+// REMOVE BEFORE ANY APP STORE LAUNCH: ESPN's feed is unlicensed (App Store
+// checklist in docs/MODERNIZATION.md). Take site.api.espn.com out of the CSP's
+// connect-src with it.
+var ESPN_LIVE_URL="https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard";
+var ESPN_LIVE_GAP_MS=30*1000;
+var _espnLive={at:0,key:"",comps:[],busy:false};
+function _espnLiveSurname(n){
+  var w=String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z\s]/g,"").trim().split(/\s+/);
+  return w[w.length-1]||"";
+}
+// "R2, 1:48" while ESPN has the bout live, "post" once ESPN has it final, else "".
+function espnLiveStatus(f){
+  if(!f||!f.f1||!f.f2)return "";
+  var a=_espnLiveSurname(f.f1.n),b=_espnLiveSurname(f.f2.n);
+  if(!a||!b)return "";
+  for(var i=0;i<_espnLive.comps.length;i++){
+    var c=_espnLive.comps[i]||{},cs=c.competitors||[];
+    if(cs.length!==2)continue;
+    var x=_espnLiveSurname(((cs[0]||{}).athlete||{}).displayName),y=_espnLiveSurname(((cs[1]||{}).athlete||{}).displayName);
+    if(!((x===a&&y===b)||(x===b&&y===a)))continue;
+    var t=((c.status||{}).type)||{};
+    if(t.state==="post")return "post";
+    if(t.state==="in")return String(t.shortDetail||t.detail||"").replace(/[^\w\s:,.\-]/g,"").slice(0,24).trim();
+    return "";
+  }
+  return "";
+}
+function espnLiveRefresh(ev){
+  if(!ev||!ev.date||_espnLive.busy||typeof fetch!=="function")return;
+  if(typeof document!=="undefined"&&document.hidden)return;
+  var key=String(ev.date).replace(/-/g,"");
+  if(key===_espnLive.key&&Date.now()-_espnLive.at<ESPN_LIVE_GAP_MS)return;
+  _espnLive.busy=true;
+  fetch(ESPN_LIVE_URL+"?dates="+encodeURIComponent(key),{cache:"no-store"})
+    .then(function(r){return r&&r.ok?r.json():null;})
+    .then(function(j){
+      var comps=[];
+      ((j&&j.events)||[]).forEach(function(e){(e.competitions||[]).forEach(function(c){comps.push(c);});});
+      _espnLive={at:Date.now(),key:key,comps:comps,busy:false};
+      if(fnLive&&fnModeOpen())updateFNLive();
+    })
+    .catch(function(){_espnLive.busy=false;_espnLive.at=Date.now();_espnLive.key=key;});
+}
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  if(!fnLive||!fnModeOpen()||!fnFights.length)return;
+  var f=fnFights[fnIdx];
+  if(f&&!boutDecided(f)&&fightLocked(fnEv,f))espnLiveRefresh(fnEv);
+},ESPN_LIVE_GAP_MS);
+// espn-live:end
 function openFN(evArg){
   var now=Date.now();
   // fn mode is a live second-screen, so prefer a card that's in progress right now.
@@ -6927,7 +6982,13 @@ function updateFNLive(){
   var res=document.getElementById("fnl-result");
   if(f.winner){res.textContent="";var wb=document.createElement("b");wb.textContent=_fnNameShort(f.winner);res.appendChild(wb);res.appendChild(document.createTextNode(" def. "+_fnNameShort(f.winner===f.f1.n?f.f2.n:f.f1.n)+(f.method?" · "+f.method:"")+(f.round?" · R"+f.round:"")));}
   else if(boutDecided(f)){res.textContent=_noWinnerLbl(f)+(f.round?" · R"+f.round:"");}
-  else{res.textContent=fightLocked(fnEv,f)?"In progress — waiting on result…":"Up next";}
+  else if(fightLocked(fnEv,f)){
+    // ESPN's live round and clock while we wait on the result (espn-live).
+    var lv=typeof espnLiveStatus==="function"?espnLiveStatus(f):"";
+    res.textContent=lv==="post"?"Fight over — result coming…":lv?"Live · "+lv:"In progress — waiting on result…";
+    if(typeof espnLiveRefresh==="function")espnLiveRefresh(fnEv);
+  }
+  else{res.textContent="Up next";}
   // Jump-to-live pill visible only when user has navigated off the live fight
   var liveIdx=_liveFightIdx(fnFights);
   var jump=document.getElementById("fnl-jump");
