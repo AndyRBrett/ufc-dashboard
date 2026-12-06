@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-06T10:00:31Z",
+ "generated_at": "2026-12-06T11:05:21Z",
  "source": "ESPN",
  "cards": {
   "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
    "name": "UFC Fight Night: Adesanya vs. Kopylov",
    "date": "2026-12-05",
-   "checked_at": "2026-12-06T10:00:31Z",
+   "checked_at": "2026-12-06T11:05:21Z",
    "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261205",
    "status": 200,
    "segments": {
@@ -82,12 +82,12 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T10:00:31Z"
+   "confirmed_at": "2026-12-06T11:05:21Z"
   },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "checked_at": "2026-12-06T07:50:27Z",
+   "checked_at": "2026-12-06T11:05:21Z",
    "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261212",
    "status": 200,
    "segments": {
@@ -155,7 +155,7 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T07:50:27Z"
+   "confirmed_at": "2026-12-06T11:05:21Z"
   }
  }
 }
