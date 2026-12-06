@@ -38,6 +38,8 @@ const mkEl = id => {
   return e;
 };
 const toasts = [];
+const timers = [];
+let rpcCalls = 0, rpcNext = () => Promise.resolve([]);
 const ctx = vm.createContext({
   localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
   document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t) },
@@ -46,7 +48,9 @@ const ctx = vm.createContext({
   picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => null, toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _espnLive: { okAt: 0, comps: [] }, ESPN_LIVE_STALE_MS: 90000, _espnLiveSurname: n => String(n || "").trim().split(/\s+/).pop().toLowerCase(),
-  _curRoom: () => null, fnLive: false, fnModeOpen: () => false
+  _curRoom: () => null, fnLive: false, fnModeOpen: () => false,
+  setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+  _roomRpc: () => { rpcCalls++; return rpcNext(); }
 });
 vm.runInContext(rs + fc, ctx);
 const bout = (extra = {}) => Object.assign({ f1: { n: "Alex Pereira" }, f2: { n: "Sergei Pavlovich" }, lbl: "Main card" }, extra);
@@ -117,6 +121,47 @@ ctx.fcRender(ko2);
 const flat = e => [e._t || ""].concat((e.children || []).flatMap(flat));
 const txt = flat(els["fnl-calls"]).join(" | ");
 check("panel shows, scores the calls, no open round", !els["fnl-calls"].hidden && /Your calls: R1 finish ✗/.test(txt) && !/does it end/.test(txt));
+
+// A dropped ESPN feed keeps the round it last showed.
+{
+  const pair = three({ f1: { n: "Cara Dunn" }, f2: { n: "Dee Fox" } });
+  const comp = (state, period) => ({ competitors: [{ athlete: { displayName: "Cara Dunn" } }, { athlete: { displayName: "Dee Fox" } }], status: { period, type: { state } } });
+  ctx._espnLive.okAt = Date.now(); ctx._espnLive.comps = [comp("in", 2)];
+  const live = ctx.fcLiveRound("2026-12-12", pair);
+  check("live ESPN round is read", live && live.period === 2 && live.live);
+  ctx._espnLive.okAt = 0; ctx._espnLive.comps = [];
+  const held = ctx.fcLiveRound("2026-12-12", pair);
+  check("feed drops: round 2 is held", held && held.period === 2 && held.held);
+  check("feed drops: round 1 stays shut", ctx.fcOpenRound(pair, held, 0) === 3);
+  ctx._espnLive.okAt = Date.now(); ctx._espnLive.comps = [comp("pre", 0)];
+  check("a stale pre-fight reading can't rewind it", ctx.fcLiveRound("2026-12-12", pair).period === 2);
+  ctx._espnLive.comps = [comp("post", 3)];
+  check("ESPN post is read", ctx.fcLiveRound("2026-12-12", pair).post === true);
+  ctx._espnLive.okAt = 0; ctx._espnLive.comps = [];
+  check("feed drops after the end: still closed", ctx.fcOpenRound(pair, ctx.fcLiveRound("2026-12-12", pair), 0) === 0);
+}
+
+// Room reads back off after a failure, and a timer polls on its own.
+{
+  check("one poll timer at FC_POLL_MS", timers.length === 1 && timers[0].ms === ctx.FC_POLL_MS);
+  ctx._sessEmail = () => "a@b.c"; ctx._curRoom = () => ({ id: "room1" }); ctx.fnEv = { date: "2026-12-12" };
+  ctx._fc.off = false; ctx._fc.room = { key: "", rows: null, state: "", at: 0 };
+  rpcCalls = 0; rpcNext = () => Promise.reject(new Error("network down"));
+  await ctx.fcLoadRoom(true);
+  check("failed read marks error", ctx._fc.room.state === "error");
+  await ctx.fcLoadRoom(false); await ctx.fcLoadRoom(true);
+  check("no retry inside the interval, forced or not", rpcCalls === 1);
+  ctx._fc.room.at = Date.now() - ctx.FC_POLL_MS - 1; rpcNext = () => Promise.resolve([]);
+  await ctx.fcLoadRoom(false);
+  check("retries once the interval passes", rpcCalls === 2 && ctx._fc.room.state === "ok");
+  ctx.fnLive = false; timers[0].fn();
+  check("timer idle when the live view is shut", rpcCalls === 2);
+  ctx.fnLive = true; ctx.fnModeOpen = () => true; ctx.fnFights = [three()]; ctx.fnIdx = 0;
+  timers[0].fn(); await Promise.resolve(); await Promise.resolve();
+  check("timer re-reads the room while the live view is open", rpcCalls === 3);
+  ctx.fnLive = false; ctx.fnModeOpen = () => false; ctx._sessEmail = () => null; ctx._curRoom = () => null;
+  ctx._fc.room = { key: "", rows: null, state: "", at: 0 };
+}
 
 // The migration.
 check("call_finish checks the bell in the player's rooms", /round_bells g join room_members m on m\.room_id = g\.room_id and m\.user_id = me[\s\S]*?g\.round >= p_round[\s\S]*?raise exception 'round started'/.test(sql));

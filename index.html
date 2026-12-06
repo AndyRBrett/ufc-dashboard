@@ -12644,6 +12644,17 @@ function fcEspnRound(f){
   }
   return null;
 }
+// ESPN's reading, held: the furthest round ESPN has shown for a bout (and
+// that it ended) is kept on the device, so a feed that drops out mid-fight
+// can't reopen a round that already started.
+function fcLiveRound(date,f){
+  var live=fcEspnRound(f),c=_fcLoad(),d=c[date]||(c[date]={}),seen=d._espn||(d._espn={}),k=_rsBoutKey(f.f1.n,f.f2.n);
+  var was=Number(seen[k])||0,now=live?(live.post?9:live.period||0):0;
+  if(now>was){seen[k]=now;_fcSave();was=now;}
+  if(was>=9)return {post:true};
+  if(live)return {period:Math.max(live.period||0,was),live:true};
+  return was?{period:was,held:true}:null;
+}
 // The round open for calls (the next one not started yet), or 0 when calls
 // are closed. bellMax is the latest round the room owner rang for this bout.
 function fcOpenRound(f,espn,bellMax){
@@ -12712,7 +12723,7 @@ function _fcRacing(){var r=typeof _curRoom==="function"?_curRoom():null;return !
 function fcTap(round,call){
   if(!fnEv||!fnFights.length||!picksLocked(fnEv))return;
   var f=fnFights[fnIdx];
-  if(!f||fcOpenRound(f,fcEspnRound(f),_fcBellMax(f))!==round)return;
+  if(!f||fcOpenRound(f,fcLiveRound(fnEv.date,f),_fcBellMax(f))!==round)return;
   var cur=fcCalls(fnEv.date,f)[round]||null,next=cur===call?null:call;
   _fcSetLocal(fnEv.date,f,round,next);
   fcRender(f);
@@ -12767,6 +12778,8 @@ function fcLoadRoom(force){
   if(!r||!fnEv||!_fcOn()){_fc.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
   var key=r.id+"|"+fnEv.date;
   if(_fc.room.key===key&&_fc.room.state==="loading")return Promise.resolve(_fc.room.rows);
+  // A failed read waits out the same interval before the next try.
+  if(_fc.room.key===key&&_fc.room.state==="error"&&Date.now()-_fc.room.at<FC_POLL_MS)return Promise.resolve(_fc.room.rows);
   if(!force&&_fc.room.key===key&&_fc.room.state==="ok"&&Date.now()-_fc.room.at<FC_POLL_MS)return Promise.resolve(_fc.room.rows);
   if(_fc.room.state==="off"&&_fc.room.key===key)return Promise.resolve(null);
   _fc.room={key:key,rows:_fc.room.key===key?_fc.room.rows:null,state:"loading",at:Date.now()};
@@ -12783,6 +12796,14 @@ function fcLoadRoom(force){
     return null;
   });
 }
+// While the live view is open on a started card, the room's calls and bells
+// are read every FC_POLL_MS on their own, whatever bout is on screen.
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(r&&_fcOn())fcLoadRoom(true);
+},FC_POLL_MS);
 var FC_LABEL={finish:"🔥 Finish this round",distance:"⏱ Goes the distance"};
 function fcRender(f){
   var el=document.getElementById("fnl-calls");if(!el)return;
@@ -12798,7 +12819,7 @@ function fcRender(f){
   var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","🔔 Finish calls"));
   hd.appendChild(mk("span","fc-total",me.t.made?me.t.pts+" pts tonight · "+me.t.hits+" of "+me.t.made+" hit":"3 for a finish in the round you call it, 1 for the distance"));
   el.appendChild(hd);
-  var espn=fcEspnRound(f),bell=Math.max(idx.bells[_rsBoutKey(f.f1.n,f.f2.n)]||0,_fcLocalBell(date,f)),open=fcOpenRound(f,espn,bell),mine=fcCalls(date,f);
+  var espn=fcLiveRound(date,f),bell=Math.max(idx.bells[_rsBoutKey(f.f1.n,f.f2.n)]||0,_fcLocalBell(date,f)),open=fcOpenRound(f,espn,bell),mine=fcCalls(date,f);
   if(open){
     el.appendChild(mk("div","fc-q","Round "+open+": does it end in this round?"));
     var row=mk("div","fc-row");
@@ -12810,7 +12831,7 @@ function fcRender(f){
     });
     el.appendChild(row);
     var racing=_fcRacing();
-    if(espn)el.appendChild(mk("div","fc-note","Locks when ESPN shows round "+open+" under way."));
+    if(espn&&espn.live)el.appendChild(mk("div","fc-note","Locks when ESPN shows round "+open+" under way."));
     else if(!racing||room.owner_id===USER_ID){
       var bb=mk("button","fc-bell","🔔 Round "+open+" started");bb.type="button";
       bb.onclick=function(){fcRing(open);};
