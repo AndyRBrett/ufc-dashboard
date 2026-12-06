@@ -54,6 +54,7 @@ other.
 | `npm run check:recap` | the post-card recap crediting a title, rank or score the board and belt don't |
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
 | `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, or writing a name as HTML |
+| `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1499,6 +1500,10 @@ on Ranks, else everyone with a pick on this card, ordered by earliest bingo;
 ties share. Square difficulty was tuned on the Nov 7 to Dec 5 cards so the
 first bingo usually lands on the main card and not everyone gets one: don't
 add easy squares without re-running that. Names render with `textContent`.
+
+## TV party mode (no backend)
+
+📺 in FN Mode's live header (or `?tv=1`, which opens tonight's live card in it) adds `fn-tv` to `#fnMode`: a two-column landscape layout from the same live-view elements (CSS only, so it never drifts from the phone view), full screen, a screen wake lock, and a "scan to join" QR of `roomInviteUrl(_curRoom())` (the app's address with no room). The QR comes from a small encoder in `// tv-qr:start` (byte mode, level M, versions 1-10): no library and no network. If you touch it, `check:tv` compares it module for module against hashes from the Python `qrcode` library; regenerate those with that library, never from this encoder.
 
 ## The engine migration moves code, never numbers
 
