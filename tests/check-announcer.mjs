@@ -38,7 +38,8 @@ let fetchNext = () => Promise.resolve(new Response(JSON.stringify({ audio: "QUJD
 const mkEl = id => ({ id, attrs: {}, title: "", setAttribute(k, v) { this.attrs[k] = v; } });
 const store = {};
 class Utt { constructor(t) { this.text = t; } }
-class FakeAudio { constructor(src) { this.src = src; played.push(src); } play() { return Promise.resolve(); } pause() { this.paused = true; } }
+let playMode = "ok", consent = true;
+class FakeAudio { constructor(src) { this.src = src; played.push(src); } play() { return playMode === "ok" ? Promise.resolve() : Promise.reject(new Error("NotAllowedError")); } pause() { this.paused = true; } }
 const ctx = vm.createContext({
   SUPABASE_URL: "https://sb.test", localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
   document: { getElementById: id => els[id] || (els[id] = mkEl(id)) },
@@ -46,7 +47,7 @@ const ctx = vm.createContext({
   SpeechSynthesisUtterance: Utt, Audio: FakeAudio,
   fetch: (url, init) => { fetches.push({ url, body: JSON.parse(init.body) }); return fetchNext(); },
   _authReady: Promise.resolve(), _ensureFreshToken: () => Promise.resolve(), _authBearer: () => "Bearer tok",
-  _sessEmail: () => null, _rooms: [], USER_ID: "me", toast: m => toasts.push(m),
+  _sessEmail: () => null, _rooms: [], USER_ID: "me", toast: m => toasts.push(m), _aiConsented: () => consent,
   FIGHTER_STATS: {}, RANKINGS: {}, fnEv: { date: "2026-12-12" }, fnFights: [], fnIdx: 0, fnLive: true,
   _tv: { on: false }, boutDecided: f => !!(f && f.winner),
   _liveFightIdx: fs => { let i = fs.length; while (i > 0 && !fs[i - 1].winner) i--; return i < fs.length ? i : -1; },
@@ -112,6 +113,40 @@ fetchNext = () => Promise.resolve(new Response(JSON.stringify({ error: "daily-ca
 spoken.length = 0; toasts.length = 0;
 await ctx.anAnnounce(bout);
 check("pro voice out for the day: the browser takes over and says why", spoken.length === ctx._anLinesFor(bout).length && /out for today/.test(toasts[0]));
+
+// A clip the browser won't play hands over to the browser voice.
+ctx.anStop(); ctx._an.clips = {}; spoken.length = 0; toasts.length = 0; ctx._an.done = {};
+fetchNext = () => Promise.resolve(new Response(JSON.stringify({ audio: "QUJD" }), { status: 200 }));
+playMode = "blocked";
+const blocked = await ctx.anAnnounce(bout);
+check("a clip that won't play: the browser reads it instead and says why", blocked === true && spoken.length === ctx._anLinesFor(bout).length && /couldn't play/.test(toasts[0]) && ctx._an.audio === null);
+playMode = "ok"; ctx.anStop();
+
+// Stopping while the clip loads means nothing speaks when it arrives.
+let release; const before = fetches.length, playedBefore = played.length;
+ctx._an.clips = {}; spoken.length = 0;
+fetchNext = () => new Promise(r => { release = () => r(new Response(JSON.stringify({ audio: "REVG" }), { status: 200 })); });
+const pending = ctx.anAnnounce(bout);
+await new Promise(r => setTimeout(r, 0));
+check("while loading, the 🎤 button shows it's busy", ctx._an.busy && els["fnl-anbtn"].attrs["aria-pressed"] === "true");
+ctx.anTap();
+check("a tap while loading stops it and starts no second call", !ctx._an.busy && fetches.length === before + 1);
+release();
+check("…and the clip that arrives later stays silent", (await pending) === false && played.length === playedBefore && spoken.length === 0 && !ctx._an.playing);
+ctx._an.clips = {};
+fetchNext = () => new Promise(r => { release = () => r(new Response(JSON.stringify({ error: "busy" }), { status: 429 })); });
+const pending2 = ctx.anAnnounce(bout);
+await new Promise(r => setTimeout(r, 0));
+ctx.anStop(); release();
+check("stopped while loading, a failed call doesn't fall back to the browser either", (await pending2) === false && spoken.length === 0);
+
+// AI features off in Privacy & Safety: the pro switch stays quiet.
+consent = false; ctx._an.clips = {};
+const callsBefore = fetches.length;
+await ctx.anAnnounce(bout);
+check("AI features off: no pro call, the browser reads it", ctx.anCanPro() === false && fetches.length === callsBefore && spoken.length === ctx._anLinesFor(bout).length);
+check("turning the pro voice on goes through the AI consent sheet", /_aiConsentGate\(\)\.then\(function\(\)\{anSetPro\(true\)/.test(html) && /var anOn=anProOn\(\)&&_aiConsented\(\)/.test(html));
+consent = true;
 ctx.anSetPro(false); ctx.anStop();
 
 // TV mode: armed by the first tap, each bout once.

@@ -11212,9 +11212,14 @@ function renderRoomSheet(){
       sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
     }
     if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
-      var an=_rmEl("button","room-act",anProOn()?"🎤 Pro announcer voice: on":"🎤 Pro announcer voice: off");
+      var anOn=anProOn()&&_aiConsented();
+      var an=_rmEl("button","room-act",anOn?"🎤 Pro announcer voice: on":"🎤 Pro announcer voice: off");
       an.title="Ring-announcer intros in a pro voice on this device (about 10¢ a card). Off uses your browser's voice, free.";
-      an.onclick=function(){anSetPro(!anProOn());toast(anProOn()?"🎤 Pro announcer voice on for this device":"🎤 Back to the browser's voice");renderRoomSheet();};
+      // Turning it on goes through the AI consent sheet, like every other AI feature.
+      an.onclick=function(){
+        if(anOn){anSetPro(false);toast("🎤 Back to the browser's voice");renderRoomSheet();return;}
+        _aiConsentGate().then(function(){anSetPro(true);toast("🎤 Pro announcer voice on for this device");renderRoomSheet();},function(){});
+      };
       acts.appendChild(an);
     }
     if(typeof openFantasy==="function"){var fz=_rmEl("button","room-act","🏟️ Fantasy league");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};acts.appendChild(fz);}
@@ -13352,7 +13357,7 @@ function qrDraw(canvas,text,px){
 // anIntroLines is a copy of supabase/functions/_shared/announcer.js's, so
 // both voices read the same words; check:announcer holds them together.
 var ANNOUNCER_URL=SUPABASE_URL+"/functions/v1/announcer-voice";
-var _an={playing:false,audio:null,clips:{},armed:false,done:{},busy:false};
+var _an={playing:false,audio:null,clips:{},armed:false,done:{},busy:false,gen:0};
 // eslint-disable-next-line no-control-regex
 function _anClean(s,max){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f<>]+/g," ").replace(/\s+/g," ").trim().slice(0,max||60);}
 function anRecord(r){
@@ -13402,21 +13407,27 @@ function _anLinesFor(f){
 }
 function anProOn(){try{return localStorage.getItem("ufc_an_pro")==="1";}catch(e){return false;}}
 function anSetPro(on){try{localStorage.setItem("ufc_an_pro",on?"1":"0");}catch(e){}}
-// The pro voice is a host's choice: signed in with an email and owning a room.
+// The pro voice is a host's choice: signed in with an email and owning a room,
+// with AI features on in Privacy & Safety (turning those off silences it too).
 function anCanPro(){
-  if(!anProOn()||typeof _sessEmail!=="function"||!_sessEmail())return false;
+  if(!anProOn()||typeof _aiConsented!=="function"||!_aiConsented())return false;
+  if(typeof _sessEmail!=="function"||!_sessEmail())return false;
   return (typeof _rooms!=="undefined"&&_rooms||[]).some(function(r){return r.owner_id===USER_ID;});
 }
 function _anKey(f){return (fnEv&&fnEv.date||"")+"|"+_anClean(f.f1.n)+"|"+_anClean(f.f2.n);}
+// Stopping also drops any announcement still loading: each one carries the
+// generation it started in, and plays nothing once that has moved on.
 function anStop(){
-  try{if(_an.audio){_an.audio.pause();_an.audio=null;}}catch(e){}
+  _an.gen++;_an.busy=false;
+  try{if(_an.audio){var a=_an.audio;_an.audio=null;a.pause();}}catch(e){}
   try{if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel();}catch(e){}
   _an.playing=false;_anBtn();
 }
 function _anBtn(){
   var b=document.getElementById("fnl-anbtn");if(!b)return;
-  b.setAttribute("aria-pressed",_an.playing?"true":"false");
-  b.title=_an.playing?"Stop the announcer":"Announce this fight";
+  var on=_an.playing||_an.busy;
+  b.setAttribute("aria-pressed",on?"true":"false");
+  b.title=on?"Stop the announcer":"Announce this fight";
 }
 // The browser's own voice: one utterance a line, the names slower.
 function anSpeakBrowser(lines){
@@ -13433,12 +13444,25 @@ function anSpeakBrowser(lines){
   });
   _an.playing=true;_anBtn();return true;
 }
-function _anPlayClip(b64){
-  var a=new Audio("data:audio/mpeg;base64,"+b64);
-  _an.audio=a;_an.playing=true;_anBtn();
-  a.onended=a.onerror=function(){if(_an.audio===a){_an.audio=null;_an.playing=false;_anBtn();}};
-  var p=a.play();
-  if(p&&p.catch)p.catch(function(){if(_an.audio===a){_an.audio=null;_an.playing=false;_anBtn();}});
+// Plays a clip. Resolves true once it starts (false if stopped first), and
+// rejects if the browser won't play it, so the browser voice can take over.
+function _anPlayClip(b64,gen){
+  return new Promise(function(res,rej){
+    if(gen!==_an.gen){res(false);return;}
+    var a=new Audio("data:audio/mpeg;base64,"+b64),settled=false;
+    var done=function(){if(_an.audio===a){_an.audio=null;_an.playing=false;_anBtn();}};
+    var fail=function(){
+      var mine=_an.audio===a;done();
+      if(settled)return;settled=true;
+      if(mine&&gen===_an.gen)rej(new Error("playback"));else res(false);
+    };
+    _an.audio=a;_an.playing=true;_anBtn();
+    a.onended=done;a.onerror=fail;
+    var ok=function(){if(!settled){settled=true;res(true);}};
+    var p;
+    try{p=a.play();}catch(e){fail();return;}
+    if(p&&p.then)p.then(ok,fail);else ok();
+  });
 }
 function _anFetchPro(f){
   var k=_anKey(f);
@@ -13459,19 +13483,26 @@ function anAnnounce(f){
   var lines=_anLinesFor(f);
   if(!lines.length)return Promise.resolve(false);
   anStop();
+  var gen=_an.gen;
   _an.done[_anKey(f)]=true;
   if(!anCanPro())return Promise.resolve(anSpeakBrowser(lines));
-  _an.busy=true;
-  return _anFetchPro(f).then(function(b64){_an.busy=false;_anPlayClip(b64);return true;}).catch(function(e){
+  _an.busy=true;_anBtn();
+  var fallback=function(msg){
+    if(gen!==_an.gen)return false;
+    _an.busy=false;toast(msg);return anSpeakBrowser(lines);
+  };
+  return _anFetchPro(f).then(function(b64){
+    if(gen!==_an.gen)return false;
     _an.busy=false;
+    return _anPlayClip(b64,gen).catch(function(){return fallback("The pro clip couldn't play, so the browser is announcing");});
+  },function(e){
     var m=String(e&&e.message||"");
-    toast(/daily-cap|busy/.test(m)?"Pro voice is out for today, so the browser is announcing":"Pro voice isn't available right now, so the browser is announcing");
-    return anSpeakBrowser(lines);
+    return fallback(/daily-cap|busy/.test(m)?"Pro voice is out for today, so the browser is announcing":"Pro voice isn't available right now, so the browser is announcing");
   });
 }
 // 🎤: announce the bout on screen, or stop if it's already talking.
 function anTap(){
-  if(_an.playing){anStop();return;}
+  if(_an.playing||_an.busy){anStop();return;}
   if(typeof _tv!=="undefined"&&_tv.on&&!_an.armed){_an.armed=true;toast("🎤 Each fight will be announced as it comes up");}
   var f=fnFights&&fnFights[fnIdx];
   if(f)anAnnounce(f);
