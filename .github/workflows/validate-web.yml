@@ -18,6 +18,7 @@
 #   check:kick      — the scraper still gets dispatched on a card day and in fight week
 #   check:recap     — the post-card recap scores the night the way the board and belt do
 #   check:ticker    — the live view's watch-party ticker adds each result once, scopes to the room, caps itself and writes text only
+#   check:bingo     — Fight Night Bingo draws the same card on every phone, marks squares from results in order, scopes the race to the room and writes text only
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
@@ -239,6 +240,9 @@ jobs:
       - name: Watch-party ticker
         if: inputs.scope != 'data'
         run: npm run check:ticker
+      - name: Fight Night Bingo
+        if: inputs.scope != 'data'
+        run: npm run check:bingo
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion

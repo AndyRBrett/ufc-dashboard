@@ -53,6 +53,7 @@ other.
 | `npm run check:lock`  | a bout still pickable after the fight before it ended or its segment's opener started (or locked before then) |
 | `npm run check:recap` | the post-card recap crediting a title, rank or score the board and belt don't |
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
+| `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, or writing a name as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1481,6 +1482,23 @@ The live header (`.fnl-hdr`) must stay at least as tall as the fixed FN Mode
 ✕ (`.fn-close`: safe area + 12px + 44px), so the ✕ sits inside it and never
 over the fight arrows. A shorter header left it covering the › arrow and Andy
 couldn't leave the view (2026-12-05); smoke checks the ✕ is clear.
+
+## Fight Night Bingo (no backend)
+
+FN Mode's live view has a folded `#fnl-bingo` panel under League tonight (the
+`// fn-bingo:start` block). Each player's 4×4 card is drawn by `bingoCard`
+from a seed of their user id and the card's date, so every phone draws the
+same card for everyone and nothing is stored or sent. A square is available
+only if the card can produce it (`has`, e.g. no co-main square without a
+co-main); `grp` squares (main event finish / goes the distance) never share a
+card. `bingoState` marks each square at the number of results in when it came
+true, from the decided fights in the order they happened, and finds the first
+full row, column or diagonal. "You …" squares read that player's own picks
+from `_fnPicksAllBouts` (your own from `preds`). The race is the room selected
+on Ranks, else everyone with a pick on this card, ordered by earliest bingo;
+ties share. Square difficulty was tuned on the Nov 7 to Dec 5 cards so the
+first bingo usually lands on the main card and not everyone gets one: don't
+add easy squares without re-running that. Names render with `textContent`.
 
 ## The engine migration moves code, never numbers
 

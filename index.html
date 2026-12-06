@@ -1311,6 +1311,18 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-stake-d{font-size:10px}
 .fnl-stake-d.up{color:#3ad07a}.fnl-stake-d.down{color:#e8505b}
 .fnl-tape{margin:0 16px 12px}
+.fnl-bingo>summary{text-transform:none;letter-spacing:.02em;font-size:12px;color:rgba(255,255,255,.75)}
+.bg-body{padding:2px 0 6px}
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 10px}
+.bg-cell{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font:600 10px/1.25 var(--font-body);color:rgba(255,255,255,.7)}
+.bg-cell.hit{background:rgba(255,196,0,.16);border-color:rgba(255,196,0,.45);color:#fff}
+.bg-cell.line{background:rgba(255,196,0,.35);border-color:#ffc400;box-shadow:0 0 10px rgba(255,196,0,.35)}
+.bg-race-hd{font:600 9px var(--font-body);color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;margin:2px 0 4px}
+.bg-race-row{display:flex;justify-content:space-between;gap:8px;font:500 12px var(--font-body);color:rgba(255,255,255,.75);padding:3px 0}
+.bg-race-row.me .bg-race-nm{font-weight:700;color:#fff}
+.bg-race-row.win .bg-race-st{color:#ffc400;font-weight:700}
+.bg-race-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-race-more{font:500 11px var(--font-body);color:rgba(255,255,255,.45);padding-top:2px}
 .fnl-more .fnl-tape{margin:0}
 .fnl-tape-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:9px 0 5px;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-tape-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:600 12px var(--font-body)}
@@ -2089,6 +2101,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-stand" id="fnl-stand"></div>
         <div class="fnl-stakes" id="fnl-stakes"></div>
       </div>
+      <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more" id="fnl-more"><summary>Tale of the Tape</summary><div class="fnl-tape" id="fnl-tape"></div></details>
     </div>
     <button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle()" aria-expanded="false" aria-controls="fnl-ticker" hidden></button>
@@ -7085,6 +7098,7 @@ function updateFNLive(){
   fnRenderStandings();
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
+  if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -8262,6 +8276,8 @@ var WHATS_NEW=[
    desc:"Your room's league now plays like a real fantasy app: a live snake draft with a pick clock and a draft board, a queue that picks for you if time runs out, standings with who moved, weekly scores, a feed, team pages and fighter cards with stats. The room's owner starts the draft."}
   ,{id:"2026-12-05-live-view-redesign",emoji:"🧭",title:"A calmer live view",
    desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed folds into one line of reaction counts until you tap it."}
+  ,{id:"2026-12-06-fight-night-bingo",emoji:"🎱",title:"Fight Night Bingo",
+   desc:"Everyone gets a bingo card of fight-night squares, like a first-round finish, a split decision or you calling an underdog. Squares mark themselves as results land in the live view, and the first full row, column or diagonal in your room takes the night."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12714,6 +12730,200 @@ function tkSummary(shown){
   return parts.join("  ·  ");
 }
 // fn-ticker:end
+// fn-bingo:start
+// Fight Night Bingo: every player gets a 4×4 card of fight-night squares
+// ("A submission", "Back-to-back finishes", "You call an underdog win") that
+// mark themselves as results land. Nothing is stored or sent: a card is drawn
+// from a seed of the player's id and the card's date, so every phone draws the
+// same card for everyone, and the marks come from the results the live view
+// already has plus the picks it already loaded. The race is the room selected
+// on Ranks (else everyone with a pick on this card); the first to complete a
+// row, column or diagonal takes the night. Text only.
+var BG_SIZE=4;
+function _bgFin(f){return !!(f&&f.winner&&/KO|TKO|Sub/i.test(f.method||""));}
+function _bgKO(f){return !!(f&&f.winner&&/KO|TKO/i.test(f.method||""));}
+function _bgSub(f){return !!(f&&f.winner&&/Sub/i.test(f.method||""));}
+function _bgDec(f){return !!(f&&f.winner&&/Decision/i.test(f.method||""));}
+function _bgWinOdds(f){
+  if(!f||!f.winner||!f.odds)return null;
+  var o=f.winner===f.f1.n?f.odds.f1:f.winner===f.f2.n?f.odds.f2:null;
+  return typeof o==="number"&&isFinite(o)?o:null;
+}
+function _bgCount(done,test){var n=0;done.forEach(function(f){if(test(f))n++;});return n;}
+function _bgRun(done,test,len){var run=0;for(var i=0;i<done.length;i++){run=test(done[i])?run+1:0;if(run>=len)return true;}return false;}
+function _bgLbl(f,re){return re.test(f&&f.lbl||"");}
+// Each square: when it can appear on a card (`has`, from the whole card), and
+// whether the fights decided so far (in the order they happened) mark it for
+// this player (`hit`, with x = {pickOf(fight) -> fighter name or "", group}).
+// `grp` squares exclude each other on one card.
+var BG_SQUARES=[
+  {id:"ko3",t:"3 KO/TKOs",hit:function(d){return _bgCount(d,_bgKO)>=3;}},
+  {id:"ko5",t:"5 KO/TKOs",has:function(c){return c.length>=12;},hit:function(d){return _bgCount(d,_bgKO)>=5;}},
+  {id:"sub1",t:"A submission",hit:function(d){return _bgCount(d,_bgSub)>=1;}},
+  {id:"sub2",t:"2 submissions",has:function(c){return c.length>=10;},hit:function(d){return _bgCount(d,_bgSub)>=2;}},
+  {id:"r1x2",t:"2 first-round finishes",hit:function(d){return _bgCount(d,function(f){return _bgFin(f)&&f.round===1;})>=2;}},
+  {id:"r1x3",t:"3 first-round finishes",has:function(c){return c.length>=12;},hit:function(d){return _bgCount(d,function(f){return _bgFin(f)&&f.round===1;})>=3;}},
+  {id:"r2",t:"A round-2 finish",hit:function(d){return d.some(function(f){return _bgFin(f)&&f.round===2;});}},
+  {id:"r3",t:"A round-3 finish",hit:function(d){return d.some(function(f){return _bgFin(f)&&f.round===3;});}},
+  {id:"split",t:"A split decision",hit:function(d){return d.some(function(f){return _bgDec(f)&&/Split/i.test(f.method);});}},
+  {id:"dec6",t:"6 decisions",has:function(c){return c.length>=12;},hit:function(d){return _bgCount(d,_bgDec)>=6;}},
+  {id:"dog2",t:"2 underdogs win at +150 or longer",hit:function(d){return _bgCount(d,function(f){var o=_bgWinOdds(f);return o!==null&&o>=150;})>=2;}},
+  {id:"dog250",t:"A +250 upset",hit:function(d){return d.some(function(f){var o=_bgWinOdds(f);return o!==null&&o>=250;});}},
+  {id:"fav300",t:"A −300 favorite wins",hit:function(d){return d.some(function(f){var o=_bgWinOdds(f);return o!==null&&o<=-300;});}},
+  {id:"fin3row",t:"3 finishes in a row",hit:function(d){return _bgRun(d,_bgFin,3);}},
+  {id:"dec3row",t:"3 decisions in a row",hit:function(d){return _bgRun(d,_bgDec,3);}},
+  {id:"mainfin",grp:"main",t:"Main event: a finish",has:function(c){return c.some(function(f){return _bgLbl(f,/^Main Event/);});},hit:function(d){return d.some(function(f){return _bgLbl(f,/^Main Event/)&&_bgFin(f);});}},
+  {id:"maindist",grp:"main",t:"Main event goes the distance",has:function(c){return c.some(function(f){return _bgLbl(f,/^Main Event/);});},hit:function(d){return d.some(function(f){return _bgLbl(f,/^Main Event/)&&_bgDec(f);});}},
+  {id:"cofin",t:"Co-main ends early",has:function(c){return c.some(function(f){return _bgLbl(f,/^Co-Main/);});},hit:function(d){return d.some(function(f){return _bgLbl(f,/^Co-Main/)&&_bgFin(f);});}},
+  {id:"mainko2",t:"2 main-card KO/TKOs",hit:function(d){return _bgCount(d,function(f){return _bgLbl(f,/^(Main Event|Co-Main|Main Card)/)&&_bgKO(f);})>=2;}},
+  {id:"epfin",t:"An early-prelim finish",has:function(c){return c.some(function(f){return _bgLbl(f,/^Early Prelim/);});},hit:function(d){return d.some(function(f){return _bgLbl(f,/^Early Prelim/)&&_bgFin(f);});}},
+  {id:"hwfin",t:"A heavyweight finish",has:function(c){return c.some(function(f){return /Heavyweight/.test(f.wc||"")&&!/Light/.test(f.wc||"");});},hit:function(d){return d.some(function(f){return /Heavyweight/.test(f.wc||"")&&!/Light/.test(f.wc||"")&&_bgFin(f);});}},
+  {id:"wfin",t:"A women’s bout finish",has:function(c){return c.some(function(f){return /Women/i.test(f.wc||"");});},hit:function(d){return d.some(function(f){return /Women/i.test(f.wc||"")&&_bgFin(f);});}},
+  {id:"title",t:"A title fight finish",has:function(c){return c.some(function(f){return f.title;});},hit:function(d){return d.some(function(f){return f.title&&_bgFin(f);});}},
+  {id:"youdog2",t:"You call 2 underdog wins",hit:function(d,x){return _bgCount(d,function(f){var o=_bgWinOdds(f);return o!==null&&o>0&&x.pickOf(f)===f.winner;})>=2;}},
+  {id:"you4",t:"You hit 4 picks in a row",hit:function(d,x){return _bgRun(d.filter(function(f){return f.winner&&x.pickOf(f);}),function(f){return x.pickOf(f)===f.winner;},4);}},
+  {id:"youmain",t:"You call the main event",has:function(c){return c.some(function(f){return _bgLbl(f,/^Main Event/);});},hit:function(d,x){return d.some(function(f){return _bgLbl(f,/^Main Event/)&&f.winner&&x.pickOf(f)===f.winner;});}},
+  {id:"nobody",t:"A winner nobody here picked",hit:function(d,x){return d.some(function(f){return f.winner&&x.nobody(f);});}}
+];
+// A small seeded generator (mulberry32 over a string hash), so a card is the
+// same on every phone.
+function _bgSeed(s){var h=1779033703^s.length;for(var i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function _bgRand(seed){var a=seed>>>0;return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// The player's card for this card: BG_SIZE² square ids, row by row.
+function bingoCard(uid,ev){
+  var fights=(ev&&ev.fights)||[],rnd=_bgRand(_bgSeed(String(uid||"guest")+"|"+(ev&&ev.date||"")));
+  var pool=BG_SQUARES.filter(function(s){return !s.has||s.has(fights);}).map(function(s){return s;});
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  var out=[],grp={};
+  for(var k=0;k<pool.length&&out.length<BG_SIZE*BG_SIZE;k++){
+    var s=pool[k];
+    if(s.grp){if(grp[s.grp])continue;grp[s.grp]=true;}
+    out.push(s.id);
+  }
+  return out;
+}
+function _bgSq(id){for(var i=0;i<BG_SQUARES.length;i++)if(BG_SQUARES[i].id===id)return BG_SQUARES[i];return null;}
+function bingoLines(){
+  var L=[],n=BG_SIZE,r,c;
+  for(r=0;r<n;r++){var row=[];for(c=0;c<n;c++)row.push(r*n+c);L.push(row);}
+  for(c=0;c<n;c++){var col=[];for(r=0;r<n;r++)col.push(r*n+c);L.push(col);}
+  var d1=[],d2=[];for(r=0;r<n;r++){d1.push(r*n+r);d2.push(r*n+(n-1-r));}
+  L.push(d1,d2);
+  return L;
+}
+// Marks for one player: for each square, how many fights had been decided when
+// it was marked (1 = the first fight of the night), or 0 if not yet. Then the
+// fight count at which a line first completed (0 = no bingo), the best line
+// and how many squares it still needs.
+function bingoState(card,fights,x){
+  var done=[];fights.forEach(function(f){if(boutDecided(f))done.push(f);});
+  var at=card.map(function(id){
+    var s=_bgSq(id);if(!s)return 0;
+    for(var k=1;k<=done.length;k++)if(s.hit(done.slice(0,k),x))return k;
+    return 0;
+  });
+  var best=null,bingoAt=0,line=null,away=BG_SIZE;
+  bingoLines().forEach(function(ln){
+    var open=0,last=0;
+    ln.forEach(function(i){if(!at[i])open++;else if(at[i]>last)last=at[i];});
+    if(!open&&(!bingoAt||last<bingoAt)){bingoAt=last;line=ln;}
+    if(open<away){away=open;best=ln;}
+  });
+  return {at:at,bingoAt:bingoAt,line:line||null,best:best,away:bingoAt?0:away,decided:done.length};
+}
+// Who plays tonight: the selected room's members, or else everyone with a pick
+// on this card, and always you. Each with how to read their picks.
+function bingoPlayers(ev,fights,picksAll,room,me,myPreds,nameOf){
+  var ids=[],seen=Object.create(null),keep=null;
+  if(room&&room.members){keep=Object.create(null);room.members.forEach(function(u){keep[u]=true;});}
+  function add(u){if(u&&!seen[u]){seen[u]=true;ids.push(u);}}
+  if(me)add(me);
+  if(keep)room.members.forEach(add);
+  else fights.forEach(function(f){var b=picksAll[pk(ev,f)];if(!b)return;(b.f1||[]).concat(b.f2||[]).forEach(function(p){add(p.user_id);});});
+  var inGroup=function(u){return !keep||keep[u];};
+  return ids.map(function(u){
+    var pickOf=function(f){
+      if(u===me&&myPreds&&myPreds[pk(ev,f)])return myPreds[pk(ev,f)];
+      var b=picksAll[pk(ev,f)];if(!b)return "";
+      if((b.f1||[]).some(function(p){return p.user_id===u;}))return f.f1.n;
+      if((b.f2||[]).some(function(p){return p.user_id===u;}))return f.f2.n;
+      return "";
+    };
+    var nobody=function(f){
+      var b=picksAll[pk(ev,f)]||{f1:[],f2:[]},side=f.winner===f.f1.n?"f1":"f2",any=false,hit=false;
+      (b.f1||[]).concat(b.f2||[]).forEach(function(p){if(inGroup(p.user_id))any=true;});
+      (b[side]||[]).forEach(function(p){if(inGroup(p.user_id))hit=true;});
+      if(me&&myPreds&&myPreds[pk(ev,f)]){any=true;if(myPreds[pk(ev,f)]===f.winner)hit=true;}
+      return any&&!hit;
+    };
+    return {uid:u,isMe:u===me,name:u===me?"You":(nameOf(u)||"Someone"),x:{pickOf:pickOf,nobody:nobody}};
+  });
+}
+// The race, best first: bingo earliest, then fewest squares away.
+function bingoRace(ev,fights,players){
+  return players.map(function(p){
+    var card=bingoCard(p.uid,ev),st=bingoState(card,fights,p.x);
+    return {uid:p.uid,isMe:p.isMe,name:p.name,card:card,st:st};
+  }).sort(function(a,b){
+    var A=a.st.bingoAt||1e9,B=b.st.bingoAt||1e9;
+    if(A!==B)return A-B;
+    if(a.st.away!==b.st.away)return a.st.away-b.st.away;
+    return a.isMe?-1:b.isMe?1:0;
+  });
+}
+var _bg={date:"",seen:null};
+function _bgNameOf(uid){
+  var rows=typeof _lbSorted!=="undefined"&&_lbSorted?_lbSorted:[];
+  for(var i=0;i<rows.length;i++)if(rows[i].user_id===uid)return _fnNameShort(rows[i].nickname);
+  return "";
+}
+function bingoRender(ev,fights){
+  var box=document.getElementById("fnl-bingo"),body=document.getElementById("fnl-bingo-body"),sum=document.getElementById("fnl-bingo-sum");
+  if(!box||!body||!ev||!fights||!fights.length)return;
+  var room=typeof _curRoom==="function"?_curRoom():null;
+  var me=(typeof USER_ID!=="undefined"&&USER_ID)||"guest";
+  var players=bingoPlayers(ev,fights,typeof _fnPicksAllBouts!=="undefined"?_fnPicksAllBouts:{},room,me,typeof preds!=="undefined"?preds:null,_bgNameOf);
+  var race=bingoRace(ev,fights,players),mine=null;
+  race.forEach(function(r){if(r.isMe)mine=r;});
+  if(!mine)return;
+  // A bingo that lands while you watch gets a moment; one that was already in
+  // when the view opened doesn't replay.
+  if(_bg.date!==ev.date)_bg={date:ev.date,seen:null};
+  var first=!_bg.seen;if(first)_bg.seen=Object.create(null);
+  race.forEach(function(r){
+    if(!r.st.bingoAt||_bg.seen[r.uid])return;
+    _bg.seen[r.uid]=true;
+    if(!first&&typeof fnPtBadge==="function")fnPtBadge("🎱 BINGO"+(r.isMe?"!":" · "+r.name),!r.isMe);
+  });
+  var leader=race[0],winners=race.filter(function(r){return r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt;});
+  var status=mine.st.bingoAt?"BINGO!":mine.st.away===1?"1 away":mine.st.away+" away";
+  sum.textContent="🎱 Fight Night Bingo · "+(winners.length&&!winners.some(function(w){return w.isMe;})?winners.map(function(w){return w.name;}).join(", ")+" has it · you’re "+status:"you’re "+status);
+  if(winners.length&&winners.some(function(w){return w.isMe;}))sum.textContent="🎱 Fight Night Bingo · BINGO! "+(winners.length>1?"shared":"you took the night");
+  body.textContent="";
+  var grid=document.createElement("div");grid.className="bg-grid";grid.setAttribute("role","grid");grid.setAttribute("aria-label","Your bingo card");
+  var onLine=Object.create(null);(mine.st.line||[]).forEach(function(i){onLine[i]=true;});
+  mine.card.forEach(function(id,i){
+    var s=_bgSq(id),cell=document.createElement("div");
+    cell.className="bg-cell"+(mine.st.at[i]?" hit":"")+(onLine[i]?" line":"");
+    cell.setAttribute("role","gridcell");
+    cell.textContent=s?s.t:"";
+    if(mine.st.at[i])cell.title="Marked after fight "+mine.st.at[i];
+    grid.appendChild(cell);
+  });
+  body.appendChild(grid);
+  var hd=document.createElement("div");hd.className="bg-race-hd";
+  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it";
+  body.appendChild(hd);
+  race.slice(0,6).forEach(function(r){
+    var row=document.createElement("div");row.className="bg-race-row"+(r.isMe?" me":"")+(r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt?" win":"");
+    var nm=document.createElement("span");nm.className="bg-race-nm";nm.textContent=r.name;
+    var st=document.createElement("span");st.className="bg-race-st";
+    st.textContent=r.st.bingoAt?(r.st.bingoAt===leader.st.bingoAt?"🏆 ":"")+"BINGO after fight "+r.st.bingoAt:r.st.away+" away";
+    row.appendChild(nm);row.appendChild(st);body.appendChild(row);
+  });
+  if(race.length>6){var more=document.createElement("div");more.className="bg-race-more";more.textContent="+"+(race.length-6)+" more playing";body.appendChild(more);}
+}
+// fn-bingo:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:
