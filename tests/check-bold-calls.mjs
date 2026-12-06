@@ -85,7 +85,7 @@ check("calls settled at the first read stay out of the ticker", ticker.length ==
 ctx.fnLive = true;
 rpcNext = () => Promise.resolve(rows().map(r => r.user_id === "u2" ? Object.assign(r, { misses: 2 }) : r));
 await ctx.bcLoad(true);
-check("a call that settles later lands in the ticker", ticker.length === 1 && ticker[0].kind === "bold" && ticker[0].hit === false && ticker[0].uid === "u2");
+check("a call that settles later lands in the ticker, tagged with its room", ticker.length === 1 && ticker[0].kind === "bold" && ticker[0].hit === false && ticker[0].uid === "u2" && ticker[0].room === "room1");
 await ctx.bcLoad(true);
 check("…once", ticker.length === 1);
 check("ticker text for a miss", /Bold call missed: Sam said “Every main card fight goes the distance”/.test(ctx.bcTickerText(ticker[0]).join("")));
@@ -107,6 +107,19 @@ check("too short is refused before any write", (await ctx.bcSave("no")) === fals
 rpc.length = 0; rpcNext = fn => Promise.resolve(fn === "room_bold_calls" ? rows() : null);
 await ctx.bcSave("  Pereira   by   KO  ");
 check("saves the call, squeezed", rpc[0].fn === "make_bold_call" && rpc[0].args.p_call === "Pereira by KO" && rpc[0].args.p_nick === "🥊 Andy");
+// A poll while the player is typing keeps their box (focus, caret, keyboard).
+ctx._bc.draft = "Half-typed";
+ctx.bcRenderPick();
+const box = els["fn-bold"].children.find(c => c.className === "bc-in");
+els["fn-bold"].querySelector = sel => els["fn-bold"].children.find(c => sel === ".bc-in" && c.className === "bc-in") || null;
+ctx.document.activeElement = box;
+rpcNext = () => Promise.resolve(rows());
+await ctx.bcLoad(true);
+check("a poll while typing leaves the box in place", els["fn-bold"].children.includes(box) && box.value === "Half-typed");
+ctx.document.activeElement = null;
+ctx.bcRenderPick();
+check("…and it redraws once the box loses focus", !els["fn-bold"].children.includes(box));
+ctx._bc.draft = null;
 locked = true;
 ctx.bcRenderPick();
 check("picker hides once the card starts", els["fn-bold"].hidden);

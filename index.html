@@ -12933,7 +12933,7 @@ function bcNews(r,date){
     if(v==="open"||seen[x.user_id]===v)return;
     seen[x.user_id]=v;
     if(first||!fnLive||typeof _tkAdd!=="function")return;
-    _tkAdd({kind:"bold",hit:v==="hit",nick:x.nickname||"",call:x.call||"",uid:x.user_id,t:Date.now()});
+    _tkAdd({kind:"bold",room:r.id,hit:v==="hit",nick:x.nickname||"",call:x.call||"",uid:x.user_id,t:Date.now()});
   });
 }
 function bcRenderAll(){
@@ -12979,12 +12979,16 @@ function _bcMk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className
 // Before the card: the player's own call, on the fight night picking screen.
 function bcRenderPick(){
   var el=document.getElementById("fn-bold");if(!el)return;
-  el.textContent="";
   var r=_bcRoom();
   el.hidden=!(r&&fnEv&&_bcOn()&&!picksLocked(fnEv)&&_bc.room.state!=="off");
-  if(el.hidden)return;
-  if(_bc.room.key!==r.id+"|"+fnEv.date||_bc.room.state===""){bcLoad(false);return;}
+  if(el.hidden){el.textContent="";return;}
+  if(_bc.room.key!==r.id+"|"+fnEv.date||_bc.room.state===""){el.textContent="";bcLoad(false);return;}
   var mine=bcMine(),editing=_bc.draft!==null||!mine;
+  // A poll while the player is typing leaves their box alone: rebuilding it
+  // would drop the focus, the caret and a phone's keyboard.
+  var cur=el.querySelector?el.querySelector(".bc-in"):null;
+  if(editing&&cur&&document.activeElement===cur&&!_bc.busy)return;
+  el.textContent="";
   var hd=_bcMk("div","bc-hd");hd.appendChild(_bcMk("span","bc-title","🎯 Your bold call"));hd.appendChild(_bcMk("span","bc-room",r.name||"Your room"));el.appendChild(hd);
   if(!editing){
     el.appendChild(_bcMk("div","bc-said","“"+mine.call+"”"));
@@ -13187,7 +13191,13 @@ function tkRender(){
   // The room is checked again here, not only as reactions arrive: switching
   // rooms mid-card must drop the reactions of people outside the new one.
   var keep=_tkRoomKeep();
-  var shown=_tk.items.filter(function(it){return (it.kind!=="react"&&it.kind!=="bold")||!keep||keep(it.uid);});
+  // A bold call belongs to the room it was made in: another room's call and
+  // verdict never show, even for a member of both.
+  var cr=typeof _curRoom==="function"?_curRoom():null;
+  var shown=_tk.items.filter(function(it){
+    if(it.kind==="bold")return !!cr&&it.room===cr.id;
+    return it.kind!=="react"||!keep||keep(it.uid);
+  });
   el.hidden=!shown.length;
   shown.forEach(function(it){
     var row=document.createElement("div");
@@ -13210,10 +13220,11 @@ function tkRender(){
 // the people who sent them, and that result's headline. Whichever came last
 // leads. Names stay text (textContent).
 function tkSummary(shown){
-  var res=null,cnt={},who=[],seenWho={},nReact=0;
+  var res=null,cnt={},who=[],seenWho={},nReact=0,bold=null;
   for(var i=0;i<shown.length;i++){
     var it=shown[i];
     if(it.kind==="result"){res=it;break;}
+    if(it.kind==="bold"){if(!bold)bold=it;continue;}
     if(it.kind!=="react")continue;
     cnt[it.e]=(cnt[it.e]||0)+(it.n||1);nReact++;
     var nm=_fnNameShort(it.by)||"Someone";
@@ -13224,6 +13235,9 @@ function tkSummary(shown){
     var em=TK_EMOJI.filter(function(e){return cnt[e];}).map(function(e){return cnt[e]>1?e+"×"+cnt[e]:e;}).join(" ");
     parts.push(em+" · "+(who.length>3?who.slice(0,3).join(", ")+" +"+(who.length-3):who.join(", ")));
   }
+  // The latest settled bold call since that result, so a feed holding only
+  // bold calls still has a line to open it by.
+  if(bold&&typeof bcTickerText==="function")parts.push(bcTickerText(bold)[0]);
   if(res)parts.push(tkResultText(res)[0]);
   return parts.join("  ·  ");
 }
