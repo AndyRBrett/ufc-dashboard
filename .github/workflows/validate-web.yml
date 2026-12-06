@@ -20,6 +20,7 @@
 #   check:ticker    — the live view's watch-party ticker adds each result once, scopes to the room, caps itself and writes text only
 #   check:bingo     — Fight Night Bingo draws the same card on every phone, marks squares from results in order, scopes the race to the room and writes text only
 #   check:tv        — TV party mode: the QR encoder matches a reference encoder, the join panel shows the room's invite link as text, closing the live view leaves TV mode
+#   check:finish-calls — finish calls open the right round from ESPN and the bell, score 3/1/0 from the result, rank the room and lock a round once its bell rings
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
@@ -247,6 +248,9 @@ jobs:
       - name: TV party mode
         if: inputs.scope != 'data'
         run: npm run check:tv
+      - name: Finish calls
+        if: inputs.scope != 'data'
+        run: npm run check:finish-calls
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion

@@ -1301,6 +1301,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-more[open]>summary::after{content:" ▴"}
 .fnl-more[hidden]{display:none}
 .fnl-score{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-score[hidden]{display:none}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.rs-title{font-weight:700;color:rgba(255,255,255,.8)}.rs-total{color:rgba(255,255,255,.55)}.rs-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rs-rd{flex:0 0 24px;font-size:11px;color:rgba(255,255,255,.45)}.rs-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.rs-btn:disabled{opacity:.7}.rs-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.rs-verdict{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}.rs-room{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.rs-room-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.rs-room-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.rs-room-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnl-calls{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-calls[hidden]{display:none}.fc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.fc-title{font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}.fc-total{color:rgba(255,255,255,.55);text-align:right;font-size:11px}.fc-q{font-size:12px;color:rgba(255,255,255,.8);margin:2px 0 6px}.fc-row{display:flex;gap:6px}.fc-btn{flex:1 1 0;min-width:0;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.fc-bell{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:8px;border:1px dashed rgba(212,175,55,.45);background:transparent;color:var(--gold);font:inherit;font-size:12px}.fc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.fc-mine{font-size:12px;color:rgba(255,255,255,.75);margin-top:7px}.fc-board{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.fc-board-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.fc-board-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.fc-board-row.me{color:var(--gold)}.fc-board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnl-stakes-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
 .fnl-stake-row.mine .fnl-stake-out{color:#fff}
@@ -2116,6 +2117,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-result" id="fnl-result"></div>
       <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-score" id="fnl-score" hidden></div>
+      <div class="fnl-calls" id="fnl-calls" hidden></div>
       <div class="fnl-panel">
         <div class="fnl-panel-hd">League tonight</div>
         <div class="fnl-stand" id="fnl-stand"></div>
@@ -7119,6 +7121,7 @@ function updateFNLive(){
   if(jump)jump.classList.toggle("show",!fnAutoFollow&&liveIdx>=0&&liveIdx!==fnIdx);
   fnRenderStandings();
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
+  if(typeof fcRender==="function")try{fcRender(f);}catch(e){console.warn("[calls]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
@@ -8303,6 +8306,8 @@ var WHATS_NEW=[
    desc:"Everyone gets a bingo card of fight-night squares, like a first-round finish, a split decision or you calling an underdog. Squares mark themselves as results land in the live view, and the first full row, column or diagonal in your room takes the night."}
   ,{id:"2026-12-06-tv-party-mode",emoji:"📺",title:"TV party mode",
    desc:"Hosting fight night? Open the live view on a laptop or cast it to the TV and tap 📺. The current fight and pick split sit on the left, your room's standings and bingo on the right, the ticker runs along the bottom, and a QR code lets friends join the room from their phones."}
+  ,{id:"2026-12-07-finish-calls",emoji:"🔔",title:"Finish calls between rounds",
+   desc:"Before each round in the live view, call it: finish this round, or goes the distance. A finish called for the round it lands in is 3 points and the distance is 1, and your room races for the night. Calls lock when the round starts, from ESPN's live round or your room host's bell."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12586,6 +12591,272 @@ function fnRenderScore(f){
   el.appendChild(box);
 }
 // round-score:end
+// finish-calls:start
+// Finish calls between rounds (0029_finish_calls.sql). Before each round of
+// the bout on screen, everyone calls it: "Finish this round" or "Goes the
+// distance". A call locks once its round starts: ESPN's live round when ESPN
+// has the bout, else the room owner's bell ("Round 2 started"), and every
+// call closes when the result lands. Scored from the result: a finish called
+// for the round it came in is 3 points, "goes the distance" on a bout that
+// went to the cards is 1, anything else 0; a no contest voids the bout's
+// calls. Kept on the device, and for an email account also in finish_calls
+// so a room can race for the night. Names go in with textContent.
+var FC_KEY="ufc_finish_calls",FC_FIN=3,FC_DIST=1,FC_POLL_MS=15000;
+var _fc={calls:null,off:false,warned:false,room:{key:"",rows:null,state:"",at:0}};
+function _fcLoad(){
+  if(_fc.calls)return _fc.calls;
+  var c=null;try{c=JSON.parse(localStorage.getItem(FC_KEY)||"null");}catch(e){}
+  _fc.calls=c&&typeof c==="object"?c:{};
+  return _fc.calls;
+}
+function _fcSave(){
+  var c=_fcLoad(),dates=Object.keys(c).sort();
+  while(dates.length>4)delete c[dates.shift()];
+  try{localStorage.setItem(FC_KEY,JSON.stringify(c));}catch(e){}
+}
+// My calls for one bout: {round: "finish" | "distance"}.
+function fcCalls(date,f){
+  var b=(_fcLoad()[date]||{})[_rsBoutKey(f.f1.n,f.f2.n)]||{},out={};
+  for(var r in b)if(Object.prototype.hasOwnProperty.call(b,r)&&/^[1-5]$/.test(r)&&(b[r]==="finish"||b[r]==="distance"))out[r]=b[r];
+  return out;
+}
+function _fcSetLocal(date,f,round,call){
+  var c=_fcLoad(),d=c[date]||(c[date]={}),k=_rsBoutKey(f.f1.n,f.f2.n),b=d[k]||(d[k]={});
+  if(call)b[round]=call;else delete b[round];
+  _fcSave();
+}
+// ESPN's reading of the bout: {period} while it runs (0 before it starts),
+// {post:true} once it's over, or null when ESPN doesn't have it.
+function fcEspnRound(f){
+  if(typeof _espnLive==="undefined"||!f||!f.f1||!f.f2)return null;
+  var a=_espnLiveSurname(f.f1.n),b=_espnLiveSurname(f.f2.n);
+  if(!a||!b||!_espnLive.okAt||Date.now()-_espnLive.okAt>ESPN_LIVE_STALE_MS)return null;
+  for(var i=0;i<_espnLive.comps.length;i++){
+    var c=_espnLive.comps[i]||{},cs=c.competitors||[];
+    if(cs.length!==2)continue;
+    var x=_espnLiveSurname(((cs[0]||{}).athlete||{}).displayName),y=_espnLiveSurname(((cs[1]||{}).athlete||{}).displayName);
+    if(!((x===a&&y===b)||(x===b&&y===a)))continue;
+    var st=c.status||{},t=st.type||{};
+    if(t.state==="post")return {post:true};
+    if(t.state==="in")return {period:Math.max(1,Math.min(5,Number(st.period)||1))};
+    if(t.state==="pre")return {period:0};
+    return null;
+  }
+  return null;
+}
+// ESPN's reading, held: the furthest round ESPN has shown for a bout (and
+// that it ended) is kept on the device, so a feed that drops out mid-fight
+// can't reopen a round that already started.
+function fcLiveRound(date,f){
+  var live=fcEspnRound(f),c=_fcLoad(),d=c[date]||(c[date]={}),seen=d._espn||(d._espn={}),k=_rsBoutKey(f.f1.n,f.f2.n);
+  var was=Number(seen[k])||0,now=live?(live.post?9:live.period||0):0;
+  if(now>was){seen[k]=now;_fcSave();was=now;}
+  if(was>=9)return {post:true};
+  if(live)return {period:Math.max(live.period||0,was),live:true};
+  return was?{period:was,held:true}:null;
+}
+// The round open for calls (the next one not started yet), or 0 when calls
+// are closed. bellMax is the latest round the room owner rang for this bout.
+function fcOpenRound(f,espn,bellMax){
+  if(!f||boutDecided(f))return 0;
+  if(espn&&espn.post)return 0;
+  var started=Math.max(espn?espn.period||0:0,Number(bellMax)||0);
+  return started<roundCount(f)?started+1:0;
+}
+// Points for one call once the result is in; null while it's pending or void.
+function fcScore(f,round,call){
+  if(!f||!boutDecided(f)||(call!=="finish"&&call!=="distance"))return null;
+  var m=String(f.method||"");
+  if(!f.winner&&!/draw/i.test(m))return null;   // no contest: the bout's calls don't count
+  var cards=/decision|draw/i.test(m);
+  if(call==="distance")return cards?FC_DIST:0;
+  return !cards&&Number(f.round)===Number(round)?FC_FIN:0;
+}
+// A night's tally over the card: {pts, hits, made}.
+function fcNight(fights,callsFor){
+  var o={pts:0,hits:0,made:0};
+  (fights||[]).forEach(function(f){
+    var c=callsFor(f)||{};
+    for(var r in c){if(!Object.prototype.hasOwnProperty.call(c,r))continue;
+      var s=fcScore(f,r,c[r]);if(s===null)continue;
+      o.made++;if(s>0){o.hits++;o.pts+=s;}}
+  });
+  return o;
+}
+// The room's rows split up: calls by member and bout, and bells by bout.
+function fcRoomIndex(rows,me){
+  var by={},bells={};
+  (rows||[]).forEach(function(x){
+    if(!x||!x.f1||!x.f2)return;
+    var k=_rsBoutKey(x.f1,x.f2),r=Number(x.round)||0;
+    if(r<1||r>5)return;
+    if(x.call==="bell"){bells[k]=Math.max(bells[k]||0,r);return;}
+    if(!x.user_id||x.user_id===me||(x.call!=="finish"&&x.call!=="distance"))return;
+    var u=by[x.user_id]||(by[x.user_id]={nick:"",bouts:{}});
+    if(x.nickname)u.nick=x.nickname;
+    (u.bouts[k]||(u.bouts[k]={}))[r]=x.call;
+  });
+  return {by:by,bells:bells};
+}
+// The night's board: me plus the room, most points first.
+function fcBoard(fights,myCallsFor,idx,myName){
+  var out=[{name:myName||"You",isMe:true,t:fcNight(fights,myCallsFor)}];
+  Object.keys((idx&&idx.by)||{}).forEach(function(id){
+    var u=idx.by[id];
+    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,t:fcNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||{};})});
+  });
+  return out.sort(function(a,b){return b.t.pts-a.t.pts||b.t.hits-a.t.hits||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
+}
+function _fcOn(){return !!_sessEmail()&&!_fc.off;}
+// With no room racing, the player rings their own bell on this phone.
+function _fcLocalBell(date,f){var b=(_fcLoad()[date]||{})._bells||{};return Number(b[_rsBoutKey(f.f1.n,f.f2.n)])||0;}
+function _fcRoomBell(f){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!fnEv||_fc.room.key!==r.id+"|"+fnEv.date||!_fc.room.rows)return 0;
+  return fcRoomIndex(_fc.room.rows,USER_ID).bells[_rsBoutKey(f.f1.n,f.f2.n)]||0;
+}
+function _fcBellMax(f){return fnEv?Math.max(_fcRoomBell(f),_fcLocalBell(fnEv.date,f)):0;}
+// Who rings round starts when ESPN can't: the room's owner when a room races,
+// nobody else in that room, and the player alone when there's no room race.
+function _fcRacing(){var r=typeof _curRoom==="function"?_curRoom():null;return !!(r&&_fcOn()&&_fc.room.state!=="off");}
+// A tap on a call: the same call again clears it.
+function fcTap(round,call){
+  if(!fnEv||!fnFights.length||!picksLocked(fnEv))return;
+  var f=fnFights[fnIdx];
+  if(!f||fcOpenRound(f,fcLiveRound(fnEv.date,f),_fcBellMax(f))!==round)return;
+  var cur=fcCalls(fnEv.date,f)[round]||null,next=cur===call?null:call;
+  _fcSetLocal(fnEv.date,f,round,next);
+  fcRender(f);
+  if(navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
+  if(_fcOn())_fcPush(fnEv.date,f,round);
+}
+// One write at a time per round, always the round's latest call (as _rsPush).
+function _fcPush(date,f,round){
+  var q=_fc.q||(_fc.q={}),k=date+"|"+_rsBoutKey(f.f1.n,f.f2.n)+"|"+round;
+  if(q[k]){q[k].again=true;return;}
+  var job=q[k]={again:false};
+  var send=function(){
+    job.again=false;
+    var c=fcCalls(date,f)[round]||null;
+    return _roomRpc("call_finish",{p_date:date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:round,p_call:c,p_nick:userName||""}).catch(function(err){
+      var m=(err&&err.message)||"";
+      if(/call_finish|does not exist|schema cache|rooms 404/i.test(m)){_fc.off=true;return;}
+      if(/round started/i.test(m)){
+        job.again=false;_fcSetLocal(date,f,round,null);
+        toast("Round "+round+" already started, so that call didn't count");
+        fcLoadRoom(true);if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
+        return;
+      }
+      if(!_fc.warned){_fc.warned=true;toast("Your calls are saved on this phone, but couldn't reach your room");}
+    }).then(function(){
+      if(job.again&&!_fc.off)return send();
+      delete q[k];
+    });
+  };
+  send();
+}
+// The bell for the open round, when ESPN can't lock it.
+function fcRing(round){
+  var r=typeof _curRoom==="function"?_curRoom():null,f=fnFights[fnIdx];
+  if(!f||!fnEv)return;
+  if(!_fcRacing()){
+    var d=_fcLoad()[fnEv.date]||(_fcLoad()[fnEv.date]={}),b=d._bells||(d._bells={}),k=_rsBoutKey(f.f1.n,f.f2.n);
+    b[k]=Math.max(Number(b[k])||0,round);_fcSave();fcRender(f);return;
+  }
+  if(r.owner_id!==USER_ID)return;
+  _roomRpc("ring_round",{p_room:r.id,p_date:fnEv.date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:round}).then(function(){
+    fcLoadRoom(true);
+  }).catch(function(err){
+    var m=(err&&err.message)||"";
+    toast(/ring_round|does not exist|schema cache/i.test(m)?"The round bell isn't switched on yet":"Couldn't ring the bell, try again");
+  });
+}
+// The selected room's calls and bells for this card, read again every
+// FC_POLL_MS while a bout is on so a bell reaches everyone's phone.
+function fcLoadRoom(force){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!fnEv||!_fcOn()){_fc.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
+  var key=r.id+"|"+fnEv.date;
+  if(_fc.room.key===key&&_fc.room.state==="loading")return Promise.resolve(_fc.room.rows);
+  // A failed read waits out the same interval before the next try.
+  if(_fc.room.key===key&&_fc.room.state==="error"&&Date.now()-_fc.room.at<FC_POLL_MS)return Promise.resolve(_fc.room.rows);
+  if(!force&&_fc.room.key===key&&_fc.room.state==="ok"&&Date.now()-_fc.room.at<FC_POLL_MS)return Promise.resolve(_fc.room.rows);
+  if(_fc.room.state==="off"&&_fc.room.key===key)return Promise.resolve(null);
+  _fc.room={key:key,rows:_fc.room.key===key?_fc.room.rows:null,state:"loading",at:Date.now()};
+  return _roomRpc("room_finish_calls",{p_room:r.id,p_date:fnEv.date}).then(function(rows){
+    if(_fc.room.key!==key)return null;
+    _fc.room.rows=Array.isArray(rows)?rows:[];_fc.room.state="ok";_fc.room.at=Date.now();
+    if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
+    return _fc.room.rows;
+  }).catch(function(err){
+    if(_fc.room.key!==key)return null;
+    _fc.room.state=/room_finish_calls|does not exist|schema cache|rooms 404/i.test((err&&err.message)||"")?"off":"error";
+    _fc.room.at=Date.now();
+    if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
+    return null;
+  });
+}
+// While the live view is open on a started card, the room's calls and bells
+// are read every FC_POLL_MS on their own, whatever bout is on screen.
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(r&&_fcOn())fcLoadRoom(true);
+},FC_POLL_MS);
+var FC_LABEL={finish:"🔥 Finish this round",distance:"⏱ Goes the distance"};
+function fcRender(f){
+  var el=document.getElementById("fnl-calls");if(!el)return;
+  el.textContent="";
+  if(!f||!fnEv||!picksLocked(fnEv)){el.hidden=true;return;}
+  el.hidden=false;
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  var room=typeof _curRoom==="function"?_curRoom():null;
+  if(room&&_fcOn())fcLoadRoom(false);
+  var idx=room&&_fc.room.key===room.id+"|"+fnEv.date&&_fc.room.rows?fcRoomIndex(_fc.room.rows,USER_ID):{by:{},bells:{}};
+  var date=fnEv.date,mineFor=function(b){return fcCalls(date,b);};
+  var board=fcBoard(fnFights,mineFor,idx,"You"),me=board.filter(function(x){return x.isMe;})[0];
+  var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","🔔 Finish calls"));
+  hd.appendChild(mk("span","fc-total",me.t.made?me.t.pts+" pts tonight · "+me.t.hits+" of "+me.t.made+" hit":"3 for a finish in the round you call it, 1 for the distance"));
+  el.appendChild(hd);
+  var espn=fcLiveRound(date,f),bell=Math.max(idx.bells[_rsBoutKey(f.f1.n,f.f2.n)]||0,_fcLocalBell(date,f)),open=fcOpenRound(f,espn,bell),mine=fcCalls(date,f);
+  if(open){
+    el.appendChild(mk("div","fc-q","Round "+open+": does it end in this round?"));
+    var row=mk("div","fc-row");
+    ["finish","distance"].forEach(function(c){
+      var b=mk("button","fc-btn"+(mine[open]===c?" on":""),FC_LABEL[c]);
+      b.type="button";b.setAttribute("aria-pressed",mine[open]===c?"true":"false");
+      b.onclick=function(){fcTap(open,c);};
+      row.appendChild(b);
+    });
+    el.appendChild(row);
+    var racing=_fcRacing();
+    if(espn&&espn.live)el.appendChild(mk("div","fc-note","Locks when ESPN shows round "+open+" under way."));
+    else if(!racing||room.owner_id===USER_ID){
+      var bb=mk("button","fc-bell","🔔 Round "+open+" started");bb.type="button";
+      bb.onclick=function(){fcRing(open);};
+      el.appendChild(bb);
+      el.appendChild(mk("div","fc-note",racing?"Tap it as the round starts. It locks everyone's round "+open+" calls.":"Tap it as the round starts to lock your call."));
+    }else el.appendChild(mk("div","fc-note","Locks when your room's host rings round "+open+"."));
+  }
+  var made=Object.keys(mine).sort(function(a,b){return a-b;}).filter(function(r){return Number(r)!==open;});
+  if(made.length){
+    var line=made.map(function(r){var s=fcScore(f,r,mine[r]);return "R"+r+" "+(mine[r]==="finish"?"finish":"distance")+(s===null?"":s>0?" +"+s:" ✗");}).join(" · ");
+    el.appendChild(mk("div","fc-mine","Your calls: "+line));
+  }else if(boutDecided(f)&&!open)el.appendChild(mk("div","fc-note","You didn't call this one."));
+  if(room&&!_sessEmail()){el.appendChild(mk("div","fc-note","Rooms race finish calls for email accounts."));return;}
+  if(room&&_fc.room.state==="off"){el.appendChild(mk("div","fc-note","Racing your room on finish calls isn't switched on yet."));return;}
+  if(board.length<2)return;
+  var box=mk("div","fc-board");box.appendChild(mk("div","fc-board-hd","Tonight's finish calls"));
+  board.slice(0,6).forEach(function(x,i){
+    var r=mk("div","fc-board-row"+(x.isMe?" me":""));
+    r.appendChild(mk("span","fc-board-nm",(i===0&&x.t.pts>0?"🏆 ":"")+x.name));
+    r.appendChild(mk("span","fc-board-pts",x.t.pts+" pts · "+x.t.hits+"/"+x.t.made));
+    box.appendChild(r);
+  });
+  el.appendChild(box);
+}
+// finish-calls:end
 // room-recap:start
 // A room's recap of a finished card, written once by the room-recap edge
 // function (paid, switched off until Andy turns it on) and stored in
