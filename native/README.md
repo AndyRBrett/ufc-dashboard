@@ -96,7 +96,7 @@ Upload. Then add testers in App Store Connect → TestFlight.
 
 See the App Store checklist in `docs/MODERNIZATION.md`. In short: Wikimedia
 per-image credits and ESPN headshots in the store build, removing the ESPN
-live results backup (`RESULTS_ESPN`) and live round (`espn-live` in
-`index.html`), Universal Links so room and invite links open the app instead of Safari, app icon and
+live results backup (`RESULTS_ESPN`), live round (`espn-live` in
+`index.html`) and card start times (`TIMES_ESPN`, `official_times.py`), Universal Links so room and invite links open the app instead of Safari, app icon and
 screenshots, and a second native feature (widgets, Live Activities) to make
 the 4.2 "more than a website" case stronger.

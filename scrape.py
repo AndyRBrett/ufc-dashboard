@@ -1903,16 +1903,18 @@ _ODDS_TIME_TOLERANCE_H = 2
 # Official card times (official_times.py → official-times.json)
 #
 # Everything above guesses a card's clock: a slot table, ESPN's ambiguous event
-# `date`, the bookmakers' nominal starts, hand pins. UFC.com publishes each
-# segment's start and the bouts listed under it, and official_times.py reads
-# that page before every scrape. When the reading is fresh it wins: its clocks
-# replace the guess and its segment split relabels any bout the bout-order
-# rule (_MAIN_CARD_SIZE / _PRELIM_CARD_SIZE) put in the wrong segment. When it
-# is missing or old, the guess stands exactly as before, and health.py says so
-# (time-unconfirmed / time-stale). Shadow-run first: the first live read
-# (2026-10-02) matched UFC 332 exactly and found two Fight Nights whose
-# six-bout main cards the guess had cut to five, locking a main-card bout at
-# the 5pm prelim bell.
+# `date`, the bookmakers' nominal starts, hand pins. official_times.py reads
+# ESPN's per-bout start times before every scrape (the bouts of one segment
+# share a start; it read UFC.com's event pages until 2026-12-06, when UFC.com's
+# no-scraping terms ruled that out). When the reading is fresh it wins: its
+# clocks replace the guess and its segment split relabels any bout the
+# bout-order rule (_MAIN_CARD_SIZE / _PRELIM_CARD_SIZE) put in the wrong
+# segment. When it is missing or old, the guess stands exactly as before, and
+# health.py says so (time-unconfirmed / time-stale). The UFC.com reader's first
+# live read (2026-10-02) matched UFC 332 exactly and found two Fight Nights
+# whose six-bout main cards the guess had cut to five, locking a main-card bout
+# at the 5pm prelim bell; ESPN's first comparison (UFC 335, 2026-12-06) matched
+# UFC.com's three clocks and split exactly.
 # ---------------------------------------------------------------------------
 
 OFFICIAL_TIMES_PATH = Path("official-times.json")
@@ -1937,7 +1939,7 @@ def load_official_times(path=OFFICIAL_TIMES_PATH):
 
 
 def official_reading(cards, ev_name, ev_date, now):
-    """The fresh UFC.com reading for a card, or None."""
+    """The fresh official-times reading for a card, or None."""
     rd = cards.get(f"{ev_name}|{ev_date}") or {}
     if not (rd.get("segments") or {}).get("main"):
         return None
@@ -1955,7 +1957,7 @@ def _label_segment(lbl):
 
 
 def apply_official_times(ev_name, ev_date, card, main, prelim, reading):
-    """Apply a UFC.com reading to a built card.
+    """Apply an official-times reading (official_times.py) to a built card.
 
     Returns (main, prelim, early) clocks, where early is None when the reading
     has no early-prelim clock for this card's date (the caller then derives it
@@ -1986,14 +1988,14 @@ def apply_official_times(ev_name, ev_date, card, main, prelim, reading):
                              f"{f['label']} → {_SEG_LABEL[seg]}")
                 f["label"] = _SEG_LABEL[seg]
     elif card:
-        print(f"  UFC.com names {named}/{len(card)} bouts of {ev_name}; "
+        print(f"  Official times name {named}/{len(card)} bouts of {ev_name}; "
               f"keeping the bout-order segment split", file=sys.stderr)
 
     new_main = clock("main") or main
     new_prelim = clock("prelim") or prelim
     early = clock("early")
     if (new_main, new_prelim) != (main, prelim) or moved:
-        print(f"  UFC.com for {ev_name}: main {main}→{new_main}, prelims "
+        print(f"  Official times for {ev_name}: main {main}→{new_main}, prelims "
               f"{prelim}→{new_prelim}" + (f", early {early}" if early else ""),
               file=sys.stderr)
         for m in moved:
@@ -4857,7 +4859,7 @@ def step_build_events(doc, now):
         main_time, prelim_time = reconcile_times_with_odds(
             ev_name, loc, main_time, prelim_time,
             odds_card_start_et(odds_index, card, ev_date))
-        # What UFC.com publishes outranks every guess above, when it is fresh.
+        # The official-times reading outranks every guess above, when it is fresh.
         main_time, prelim_time, official_early = apply_official_times(
             ev_name, ev_date, card, main_time, prelim_time,
             official_reading(official_cards, ev_name, ev_date, now))

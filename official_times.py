@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Official card times, read from each card's UFC.com event page.
+Official card times, read from ESPN's per-bout start times.
 
 Every wrong clock this app has shipped came from the same place. scrape.py does
 not read a card's start time anywhere; it guesses one from a table (a numbered
@@ -10,19 +10,34 @@ and the first prelim on others), and patches each miss with a hand-written
 _TIME_OVERRIDES entry. UFC 332 went to CBS at 20:00 ET, the table said 21:00,
 and every segment would have stayed pickable for an hour of its own fights.
 
-UFC.com publishes the real thing: each segment (Early Prelims / Prelims / Main
-Card) with an absolute start timestamp, and the bouts listed under each one.
-That is both clocks the app locks on AND the bout-to-segment split that
-scrape.py also infers from bout order (_MAIN_CARD_SIZE, _PRELIM_CARD_SIZE).
+This used to read each card's UFC.com event page. UFC.com's terms forbid
+automated reads (Andy, 2026-12-05: "We should avoid scraping ufc if it's not
+allowed"), so it now reads ESPN's scoreboard instead, which scrape.py already
+uses for headshots and as a results backup. ESPN gives every bout its own
+start time; the bouts of one segment share it (UFC 335, read 2026-12-06: three
+at 17:00 ET, two at 19:00, five at 21:00, the same three clocks and split
+UFC.com published). The latest group is the main card, the one before it the
+prelims, the one before that the early prelims.
+
+ESPN's per-bout times are less careful than UFC.com's page was: a card weeks
+out can carry a placeholder bout at its own time, and the Adesanya vs. Kopylov
+prelims read 14:50 UTC against UFC.com's 15:00. So a reading is only kept when
+it looks like a card: three segments at most, at least three named bouts in
+the main card, the main card within a day of the card's date. Anything else
+is no reading, and scrape.py falls back to its guesses exactly as it does when
+this has never run.
 
 This file writes official-times.json. scrape.py takes each card's clocks and
 segment split from it when the reading is fresh (apply_official_times), and
 falls back to its guesses when it isn't; health.py compares the result with
 the reading and files any disagreement as a WARN on the data-health issue
-("time-mismatch", "segment-mismatch", "time-unconfirmed", "time-stale"). It
-ran in shadow mode first: its first live read (2026-10-02) matched UFC 332's
-three clocks and 14-bout split exactly, and caught two Fight Nights whose
-six-bout main cards the bout-order guess had cut to five.
+("time-mismatch", "segment-mismatch", "time-unconfirmed", "time-stale").
+
+REMOVE BEFORE ANY APP STORE LAUNCH. ESPN's feed is public but undocumented and
+unlicensed (docs/MODERNIZATION.md, App Store checklist). It is fine for the
+friends-only web app; a paid or store build must drop it. TIMES_ESPN=0 turns
+this off without a code change: readings then age out (OFFICIAL_MAX_AGE_H) and
+the guesses stand.
 
 Same rules as intel.py: free (no key, no quota), cadence-gated, never fatal,
 and a failed fetch keeps the last good reading instead of erasing it.
@@ -31,7 +46,6 @@ Run: python official_times.py                 (respects the cadence gate)
      OFFICIAL_TIMES_FORCE=1 python official_times.py
 """
 
-import html as _html
 import json
 import os
 import re
@@ -49,9 +63,10 @@ ROOT = Path(__file__).resolve().parent
 DATA_JS = ROOT / "data.js"
 OUT_JSON = ROOT / "official-times.json"
 
-BASE = "https://www.ufc.com"
-EVENTS_LIST = BASE + "/events"
+ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard"
+SOURCE = "ESPN"
 ET = ZoneInfo("America/New_York")
+TIMES_ESPN = os.environ.get("TIMES_ESPN", "1") != "0"
 
 # Cards further out than this rarely have a final schedule, and reading them
 # only churns the file.
@@ -65,107 +80,32 @@ UA = {
         "UFC-Dashboard/1.0 "
         "(https://github.com/AndyRBrett/ufc-dashboard; andyrbrett@gmail.com)"
     ),
-    "Accept": "text/html,application/xhtml+xml",
-    "Accept-Language": "en-US,en;q=0.9",
+    "Accept": "application/json",
 }
 
 SEGMENTS = ("early", "prelim", "main")
-
-# Section anchors on the event page, in the order they are tried. The ids are
-# the page's in-page nav targets; the class names are the fallback if the ids
-# move. Early is listed before prelim because "fight-card-prelims" is a prefix
-# of "fight-card-prelims-early".
-_SECTION_RES = (
-    ("early",  re.compile(r'id="early-prelims"|class="[^"]*\bfight-card-prelims-early\b')),
-    ("prelim", re.compile(r'id="prelims-card"|class="[^"]*\bfight-card-prelims\b(?!-)')),
-    ("main",   re.compile(r'id="main-card"|class="[^"]*\bmain-card\b(?!-)')),
-)
-# Text fallback, for a page whose markup lost both: a heading followed by the
-# first timestamp after it.
-_HEADING_RES = (
-    ("early",  re.compile(r">\s*Early Prelims\s*<", re.I)),
-    ("prelim", re.compile(r">\s*Prelims\s*<", re.I)),
-    ("main",   re.compile(r">\s*Main Card\s*<", re.I)),
-)
-_TS_RE = re.compile(r'data-timestamp="(\d{9,11})"')
-_CORNER_RE = re.compile(
-    r'class="[^"]*\bc-listing-fight__corner-name\b[^"]*"[^>]*>(.*?)</div>', re.S)
-_TAG_RE = re.compile(r"<[^>]+>")
-_HREF_RE = re.compile(r'href="(/event/[a-z0-9-]+)"')
-
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july",
-           "august", "september", "october", "november", "december")
+# A main card is five or six bouts; fewer named bouts at the last start time is
+# a card ESPN hasn't filled in yet, not a short main card.
+MIN_MAIN_BOUTS = 3
+_PLACEHOLDER = {"tba", "tbd"}
+_NO_EVENT = "ESPN lists no event for this card"
 
 
 def fold(s):
     """Lowercase, accents stripped, punctuation to spaces, whitespace collapsed."""
     s = unicodedata.normalize("NFD", str(s or ""))
     s = "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
-    s = re.sub(r"[^a-z0-9 ]+", " ", s.replace("'", "").replace("’", ""))
+    s = re.sub(r"[^a-z0-9 ]+", " ", s.replace("'", "").replace("\u2019", ""))
     return " ".join(s.split())
 
 
-def _text(fragment):
-    return " ".join(_html.unescape(_TAG_RE.sub(" ", fragment)).split())
-
-
-def _et(ts):
-    return datetime.fromtimestamp(int(ts), tz=timezone.utc).astimezone(ET)
-
-
-# ---------------------------------------------------------------------------
-# Parsing (pure)
-# ---------------------------------------------------------------------------
-
-def _sections(page):
-    """[(segment, start, end)] spans of the page, in page order."""
-    marks = []
-    for seg, rx in _SECTION_RES:
-        m = rx.search(page)
-        if m:
-            marks.append((m.start(), seg))
-    if not marks:
-        for seg, rx in _HEADING_RES:
-            m = rx.search(page)
-            if m:
-                marks.append((m.start(), seg))
-    marks.sort()
-    out = []
-    for i, (pos, seg) in enumerate(marks):
-        end = marks[i + 1][0] if i + 1 < len(marks) else len(page)
-        if seg not in (s for s, _, _ in out):
-            out.append((seg, pos, end))
-    return out
-
-
-def parse_event_page(page):
-    """Segment start times (ET) and bouts from a UFC.com event page.
-
-    Returns {"segments": {seg: {"et": "HH:MM", "date": "YYYY-MM-DD",
-    "utc": iso}}, "bouts": {seg: [[a, b], ...]}}. A segment with no timestamp
-    is left out rather than guessed.
-    """
-    segments, bouts = {}, {}
-    for seg, start, end in _sections(page):
-        body = page[start:end]
-        ts = _TS_RE.search(body)
-        if ts:
-            et = _et(ts.group(1))
-            segments[seg] = {
-                "et": et.strftime("%H:%M"),
-                "date": et.strftime("%Y-%m-%d"),
-                "utc": et.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            }
-        names = [n for n in (_text(m.group(1)) for m in _CORNER_RE.finditer(body)) if n]
-        pairs = [[names[i], names[i + 1]] for i in range(0, len(names) - 1, 2)]
-        if pairs:
-            bouts[seg] = pairs
-    # A Fight Night page carries an empty early-prelims block stamped with the
-    # prelim time (seen on the first live read, 2026-10-02). A segment with no
-    # bouts while others have some is that placeholder, not a segment.
-    if bouts:
-        segments = {s: v for s, v in segments.items() if s in bouts}
-    return {"segments": segments, "bouts": bouts}
+def _instant(iso):
+    """A UTC datetime from ESPN's "2026-12-13T02:00Z", or None."""
+    try:
+        at = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return at.astimezone(timezone.utc) if at.tzinfo else None
 
 
 def headliners(ev_name):
@@ -182,57 +122,92 @@ def headliners(ev_name):
     return tuple(out)
 
 
-def page_is_card(page, parsed, ev):
-    """Whether *page* is really this card: its headliners are named on it and
-    its main card falls within a day of the card's date (ET)."""
-    folded = fold(_text(page))
-    names = headliners(ev["name"])
-    if not names or not all(n in folded for n in names):
-        return False
-    main = parsed["segments"].get("main")
-    if not main:
-        return False
+def _card_day(ev):
     try:
-        got = datetime.strptime(main["date"], "%Y-%m-%d").date()
-        want = datetime.strptime(ev["date"], "%Y-%m-%d").date()
-    except ValueError:
+        return datetime.strptime(ev["date"], "%Y-%m-%d").date()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Parsing (pure)
+# ---------------------------------------------------------------------------
+
+def _names(comp):
+    """The two corner names of an ESPN competition, or None for a bout that
+    isn't booked yet (a missing or "TBA" corner)."""
+    out = []
+    for c in (comp or {}).get("competitors") or []:
+        a = (c or {}).get("athlete") or {}
+        n = " ".join(str(a.get("displayName") or a.get("fullName") or "").split())
+        if not n or set(fold(n).split()) & _PLACEHOLDER:
+            return None
+        out.append(n)
+    return out if len(out) == 2 else None
+
+
+def _is_card(event, ev):
+    """Whether an ESPN event is this card: both headliners' surnames are named
+    in it (event name or corners) and it starts within a day of the card's
+    date (ET)."""
+    want, day = headliners(ev["name"]), _card_day(ev)
+    if not want or day is None:
         return False
-    return abs((got - want).days) <= 1
+    text = [event.get("name") or "", event.get("shortName") or ""]
+    for comp in event.get("competitions") or []:
+        text.extend(_names(comp) or [])
+    words = set(fold(" ".join(text)).split())
+    if not all(w in words for w in want):
+        return False
+    at = _instant(event.get("date"))
+    return at is not None and abs((at.astimezone(ET).date() - day).days) <= 1
 
 
-def _date_tails(date):
-    """UFC.com uses both unpadded and zero-padded Fight Night dates."""
-    try:
-        d = datetime.strptime(date, "%Y-%m-%d")
-    except ValueError:
-        return ()
-    month = _MONTHS[d.month - 1]
-    return tuple(dict.fromkeys(("%s-%d-%d" % (month, d.day, d.year),
-                               "%s-%02d-%d" % (month, d.day, d.year))))
+def parse_espn_card(payload, ev):
+    """Segment start times (ET) and bouts for *ev* from an ESPN scoreboard.
+
+    Returns {"segments": {seg: {"et": "HH:MM", "date": "YYYY-MM-DD",
+    "utc": iso}}, "bouts": {seg: [[a, b], ...]}}, or {"error": why} when the
+    payload has no event for this card or its times don't read as a card.
+    """
+    events = (payload or {}).get("events") or []
+    event = next((e for e in events if _is_card(e, ev)), None)
+    if not event:
+        return {"error": _NO_EVENT}
+    groups = {}
+    for comp in event.get("competitions") or []:
+        names, at = _names(comp), _instant(comp.get("date"))
+        if names and at:
+            groups.setdefault(at, []).append(names)
+    times = sorted(groups)
+    if not times:
+        return {"error": "ESPN lists no booked bouts with a start time"}
+    if len(times) > len(SEGMENTS):
+        return {"error": "ESPN's bout times don't split into card segments "
+                         "(%d start times)" % len(times)}
+    if len(groups[times[-1]]) < MIN_MAIN_BOUTS:
+        return {"error": "ESPN lists %d main-card bout(s), too few to trust"
+                % len(groups[times[-1]])}
+    main_et = times[-1].astimezone(ET)
+    if abs((main_et.date() - _card_day(ev)).days) > 1:
+        return {"error": "ESPN's main card is not within a day of the card"}
+    segments, bouts = {}, {}
+    for seg, at in zip(("main", "prelim", "early")[:len(times)], reversed(times), strict=True):
+        et = at.astimezone(ET)
+        segments[seg] = {"et": et.strftime("%H:%M"), "date": et.strftime("%Y-%m-%d"),
+                         "utc": at.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        bouts[seg] = groups[at]
+    return {"segments": segments, "bouts": bouts}
 
 
-def candidate_paths(ev):
-    """UFC.com paths worth trying for a card, most likely first."""
-    out = []
-    m = re.match(r"UFC\s+(\d+)\b", ev["name"])
-    if m:
-        out.append("/event/ufc-%s" % m.group(1))
-    out.extend("/event/ufc-fight-night-" + tail for tail in _date_tails(ev["date"]))
-    return out
-
-
-def listing_paths(listing_html, ev):
-    """Event links on the /events listing that could be this card: a sponsored
-    numbered slug ("/event/cryptocom-ufc-331"), or one carrying its date."""
-    links = list(dict.fromkeys(_HREF_RE.findall(listing_html or "")))
-    out = []
-    m = re.match(r"UFC\s+(\d+)\b", ev["name"])
-    if m:
-        rx = re.compile(r"(?:^|-)ufc-%s(?:$|-)" % m.group(1))
-        out += [p for p in links if rx.search(p.rsplit("/", 1)[-1])]
-    tails = _date_tails(ev["date"])
-    out += [p for p in links if p.endswith(tails)]
-    return list(dict.fromkeys(out))
+def scoreboard_days(ev):
+    """ESPN scoreboard date keys worth trying for a card, most likely first:
+    its own date, then the next day (a late ET card is the next day in UTC),
+    then the day before."""
+    day = _card_day(ev)
+    if day is None:
+        return []
+    return [(day + timedelta(days=k)).strftime("%Y%m%d") for k in (0, 1, -1)]
 
 
 # ---------------------------------------------------------------------------
@@ -240,43 +215,44 @@ def listing_paths(listing_html, ev):
 # ---------------------------------------------------------------------------
 
 def _get(url):
-    """(status, text). Status 0 on a transport error; never raises."""
+    """(status, parsed JSON or None). Status 0 on a transport or parse error;
+    never raises."""
     try:
         r = requests.get(url, headers=UA, timeout=HTTP_TIMEOUT)
-        return r.status_code, (r.text if r.status_code == 200 else "")
+        if r.status_code != 200:
+            return r.status_code, None
+        return 200, r.json()
     except Exception as e:  # noqa: BLE001 — a dead source is reported, not fatal
         print("official_times: %s: %s" % (url, e), file=sys.stderr)
-        return 0, ""
+        return 0, None
 
 
-def read_card(ev, get=_get, listing=None):
-    """Find and parse *ev*'s UFC.com page. Returns (reading, listing_html).
+def read_card(ev, get=_get, cache=None):
+    """Find and parse *ev* on ESPN's scoreboard. Returns (reading, cache).
 
     reading is {"url", "status", "segments", "bouts"} on success, or
-    {"status", "error", "tried"} when no page matched.
+    {"status", "error", "tried"} when no day's scoreboard gave a reading.
+    *cache* maps a scoreboard URL to its (status, payload), so cards a day
+    apart fetch each scoreboard once per run.
     """
-    tried, last_status = [], None
-    paths = candidate_paths(ev)
-    for attempt in (0, 1):
-        for path in paths:
-            if path in tried:
-                continue
-            tried.append(path)
-            status, page = get(BASE + path)
-            last_status = status
-            if status != 200:
-                continue
-            parsed = parse_event_page(page)
-            if page_is_card(page, parsed, ev):
-                return {"url": BASE + path, "status": 200, **parsed}, listing
-        if attempt == 0:
-            if listing is None:
-                status, listing = get(EVENTS_LIST)
-                if status != 200:
-                    listing = ""
-            paths = listing_paths(listing, ev)
-    return {"status": last_status, "tried": tried,
-            "error": "no UFC.com page matched this card"}, listing
+    cache = {} if cache is None else cache
+    tried, last_status, why = [], None, _NO_EVENT
+    for key in scoreboard_days(ev):
+        url = "%s?dates=%s" % (ESPN_SCOREBOARD, key)
+        tried.append(url)
+        if url not in cache:
+            cache[url] = get(url)
+        status, payload = cache[url]
+        last_status = status
+        if status != 200 or not payload:
+            continue
+        parsed = parse_espn_card(payload, ev)
+        if "error" not in parsed:
+            return {"url": url, "status": 200, **parsed}, cache
+        if parsed["error"] != _NO_EVENT:
+            why = parsed["error"]
+            break     # found the card; its times just don't read as one
+    return {"status": last_status, "tried": tried, "error": why}, cache
 
 
 # ---------------------------------------------------------------------------
@@ -314,7 +290,7 @@ def update(events, state, now, get=_get, force=False):
     the failure beside them; a card that left the window is dropped."""
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     prev_cards = (state or {}).get("cards", {})
-    cards, listing, read = {}, None, 0
+    cards, cache, read = {}, {}, 0
     for ev in events:
         key = card_key(ev)
         prev = prev_cards.get(key)
@@ -324,7 +300,7 @@ def update(events, state, now, get=_get, force=False):
         if not due(ev, prev, now, force):
             cards[key] = prev
             continue
-        reading, listing = read_card(ev, get=get, listing=listing)
+        reading, cache = read_card(ev, get=get, cache=cache)
         read += 1
         entry = {"name": ev["name"], "date": ev["date"], "checked_at": stamp}
         if reading.get("segments"):
@@ -339,10 +315,13 @@ def update(events, state, now, get=_get, force=False):
         cards[key] = entry
     changed = read > 0 or set(cards) != set(prev_cards)
     return {"generated_at": stamp if changed else (state or {}).get("generated_at", stamp),
-            "source": BASE, "cards": cards}, changed, read
+            "source": SOURCE, "cards": cards}, changed, read
 
 
 def main(now=None):
+    if not TIMES_ESPN:
+        print("official_times: TIMES_ESPN=0, not reading ESPN; the guesses stand once readings age out")
+        return 0
     if not DATA_JS.exists():
         print("official_times: no data.js — nothing to check")
         return 0

@@ -1,12 +1,12 @@
 """
-official_times.py (UFC.com card clocks, shadow mode) and the health.py checks
-that read its output.
+official_times.py (card clocks from ESPN's per-bout start times) and the
+health.py checks that read its output.
 
-The page fixture mirrors UFC.com's event-page markup (segment sections with an
-in-page id, a data-timestamp per broadcaster row, corner names per bout) and
-carries UFC 332's real clocks: early prelims 16:00, prelims 18:00, main card
-20:00 ET, the card the slot table shipped an hour late. The clock is pinned
-(NOW), never read from the wall.
+The scoreboard fixture mirrors ESPN's payload (events, each with competitions
+carrying their own `date` and two competitors' athlete names) and carries UFC
+332's real clocks: early prelims 16:00, prelims 18:00, main card 20:00 ET, the
+card the slot table shipped an hour late. The clock is pinned (NOW), never read
+from the wall.
 
 Run with:  python -m pytest -q
 """
@@ -19,157 +19,141 @@ from tests.test_health import data_js, fight, kinds
 NOW = datetime(2026, 10, 2, 3, 0, tzinfo=timezone.utc)
 CARD = {"name": "UFC 332: Silva vs. Wang", "date": "2026-10-03"}
 
-
-def ts(iso):
-    return int(datetime.fromisoformat(iso).timestamp())
-
-
-def corner(given, family):
-    return ('<div class="c-listing-fight__corner-name c-listing-fight__corner-name--red">'
-            f'<a href="#"><span class="c-listing-fight__corner-given-name">{given}</span> '
-            f'<span class="c-listing-fight__corner-family-name">{family}</span></a></div>')
+MAIN = [("Natalia Silva", "Cong Wang"), ("Deiveson Figueiredo", "Payton Talbott"),
+        ("Main Three", "Main Threeb")]
+PRELIM = [("Marcus McGhee", "Anthony Romero"), ("Anthony Wint", "Lucas Armand")]
+EARLY = [("Johnny Walker", "Mick Parkin")]
 
 
-def section(cls, sid, label, stamp, bouts):
-    rows = "".join('<div class="c-listing-fight">' + corner(*a) + corner(*b) + "</div>"
-                   for a, b in bouts)
-    return (f'<div class="{cls}" id="{sid}">'
-            '<div class="c-event-fight-card-broadcaster__container">'
-            f'<div class="c-event-fight-card-broadcaster__mobile-wrapper"><strong>{label}</strong></div>'
-            '<div class="c-event-fight-card-broadcaster__time tz-change-inner" '
-            f'data-locale="en-usa" data-timestamp="{stamp}" '
-            'data-format="D, M j / g:i A T">Sat, Oct 3 / 8:00 PM EDT</div></div>'
-            f'<div class="l-listing__group">{rows}</div></div>')
+def comp(a, b, at):
+    return {"date": at, "competitors": [{"athlete": {"displayName": a}},
+                                        {"athlete": {"displayName": b}}]}
 
 
-MAIN = [(("Natalia", "Silva"), ("Cong", "Wang")),
-        (("Deiveson", "Figueiredo"), ("Payton", "Talbott"))]
-PRELIM = [(("Marcus", "McGhee"), ("Anthony", "Romero")),
-          (("Anthony", "Wint"), ("Lucas", "Armand"))]
-EARLY = [(("Johnny", "Walker"), ("Mick", "Parkin"))]
+def scoreboard(main="2026-10-04T00:00Z", prelim="2026-10-03T22:00Z",
+               early="2026-10-03T20:00Z", name="UFC 332: Silva vs. Wang",
+               main_bouts=MAIN, prelim_bouts=PRELIM, early_bouts=EARLY, extra=()):
+    comps = ([comp(a, b, early) for a, b in early_bouts]
+             + [comp(a, b, prelim) for a, b in prelim_bouts]
+             + [comp(a, b, main) for a, b in main_bouts] + list(extra))
+    return {"events": [{"name": name, "date": early or prelim or main,
+                        "competitions": comps}]}
 
 
-def page(main="2026-10-04T00:00:00+00:00", prelim="2026-10-03T22:00:00+00:00",
-         early="2026-10-03T20:00:00+00:00", prelim_bouts=PRELIM, title="Silva vs Wang"):
-    return ("<html><head><title>UFC 332: %s | UFC</title></head><body>" % title
-            # The hero carries a timestamp of its own, outside any section.
-            + '<div class="c-hero__headline-suffix tz-change-inner" '
-              'data-timestamp="%d"></div>' % ts("2026-10-03T20:00:00+00:00")
-            + '<nav><a href="#main-card">Main Card</a><a href="#prelims-card">Prelims</a></nav>'
-            + section("main-card", "main-card", "Main Card", ts(main), MAIN)
-            + section("fight-card-prelims", "prelims-card", "Prelims", ts(prelim), prelim_bouts)
-            + section("fight-card-prelims-early", "early-prelims", "Early Prelims",
-                      ts(early), EARLY)
-            + "</body></html>")
+def url(key):
+    return "%s?dates=%s" % (ot.ESPN_SCOREBOARD, key)
 
 
 # --- parsing ----------------------------------------------------------------
 
 def test_reads_each_segment_clock_in_et():
-    got = ot.parse_event_page(page())
+    got = ot.parse_espn_card(scoreboard(), CARD)
     assert {s: v["et"] for s, v in got["segments"].items()} == {
         "main": "20:00", "prelim": "18:00", "early": "16:00"}
     # 00:00 UTC Sunday is still Saturday night in ET.
     assert got["segments"]["main"]["date"] == "2026-10-03"
+    assert got["segments"]["main"]["utc"] == "2026-10-04T00:00:00Z"
 
 
 def test_reads_which_bouts_sit_in_which_segment():
-    got = ot.parse_event_page(page())
+    got = ot.parse_espn_card(scoreboard(), CARD)
     assert got["bouts"]["main"][0] == ["Natalia Silva", "Cong Wang"]
     assert got["bouts"]["prelim"] == [["Marcus McGhee", "Anthony Romero"],
                                       ["Anthony Wint", "Lucas Armand"]]
     assert got["bouts"]["early"] == [["Johnny Walker", "Mick Parkin"]]
 
 
+def test_two_start_times_are_prelims_and_main_card():
+    got = ot.parse_espn_card(scoreboard(early_bouts=()), CARD)
+    assert set(got["segments"]) == {"main", "prelim"}
+    assert got["segments"]["prelim"]["et"] == "18:00"
+
+
 def test_et_follows_the_cards_own_date_across_dst():
     # A November card is EST (UTC-5): 01:00 UTC is 20:00 ET, not 21:00.
-    got = ot.parse_event_page(page(main="2026-11-15T01:00:00+00:00"))
+    ev = {"name": CARD["name"], "date": "2026-11-14"}
+    got = ot.parse_espn_card(scoreboard(main="2026-11-15T01:00Z", prelim="2026-11-14T23:00Z",
+                                        early="2026-11-14T21:00Z"), ev)
     assert got["segments"]["main"]["et"] == "20:00"
+    assert got["segments"]["main"]["date"] == "2026-11-14"
 
 
-def test_heading_text_is_the_fallback_when_the_ids_go():
-    html = page().replace('id="', 'data-x="').replace('class="main-card"', 'class="a"') \
-                 .replace('class="fight-card-prelims-early"', 'class="b"') \
-                 .replace('class="fight-card-prelims"', 'class="c"')
-    got = ot.parse_event_page(html.replace("<nav>", "<x>").replace("</nav>", "</x>")
-                              .replace('>Main Card</a>', '>MC</a>')
-                              .replace('>Prelims</a>', '>P</a>'))
-    assert got["segments"]["main"]["et"] == "20:00"
+def test_tba_bouts_are_left_out():
+    tba = [comp("TBA", "Opponent TBA", "2026-10-03T19:00Z")]
+    got = ot.parse_espn_card(scoreboard(extra=tba), CARD)
+    assert set(got["segments"]) == {"main", "prelim", "early"}
     assert got["segments"]["early"]["et"] == "16:00"
 
 
-def test_a_page_without_segments_reads_as_nothing():
-    assert ot.parse_event_page("<html>maintenance</html>") == {"segments": {}, "bouts": {}}
+def test_more_start_times_than_segments_is_no_reading():
+    odd = [comp("Odd One", "Odd Two", "2026-10-03T19:00Z")]
+    got = ot.parse_espn_card(scoreboard(extra=odd), CARD)
+    assert "segments" not in got and "segments" in got["error"]
 
 
-def test_only_the_cards_own_page_is_accepted():
-    good = page()
-    assert ot.page_is_card(good, ot.parse_event_page(good), CARD)
-    other = page(title="Jones vs Miocic").replace("Silva", "Jones").replace("Wang", "Miocic")
-    assert not ot.page_is_card(other, ot.parse_event_page(other), CARD)
-    moved = page(main="2026-10-11T00:00:00+00:00")
-    assert not ot.page_is_card(moved, ot.parse_event_page(moved), CARD)
+def test_a_thin_main_card_is_no_reading():
+    got = ot.parse_espn_card(scoreboard(main_bouts=MAIN[:2]), CARD)
+    assert "segments" not in got and "too few" in got["error"]
 
 
-def test_paths_cover_numbered_fight_night_and_sponsored_slugs():
-    assert ot.candidate_paths(CARD)[0] == "/event/ufc-332"
-    fn = {"name": "UFC Fight Night: Buckley vs. Malott", "date": "2026-10-17"}
-    assert ot.candidate_paths(fn) == ["/event/ufc-fight-night-october-17-2026"]
-    listing = ('<a href="/event/cryptocom-ufc-331">x</a><a href="/event/ufc-3310">y</a>'
-               '<a href="/event/noche-ufc-september-12-2026">z</a>')
-    assert ot.listing_paths(listing, {"name": "UFC 331: Van vs. Pantoja 2",
-                                      "date": "2026-09-19"}) == ["/event/cryptocom-ufc-331"]
-    assert ot.listing_paths(listing, {"name": "UFC Fight Night: Silva vs. Delgado",
-                                      "date": "2026-09-12"}) == [
-        "/event/noche-ufc-september-12-2026"]
+def test_only_the_cards_own_event_is_accepted():
+    other = scoreboard(name="UFC 333: Jones vs. Miocic", main_bouts=[
+        ("Jon Jones", "Stipe Miocic")] + MAIN[1:])
+    assert ot.parse_espn_card(other, CARD) == {"error": ot._NO_EVENT}
+    moved = scoreboard(main="2026-10-11T00:00Z", prelim="2026-10-10T22:00Z",
+                       early="2026-10-10T20:00Z")
+    assert ot.parse_espn_card(moved, CARD) == {"error": ot._NO_EVENT}
+    assert ot.parse_espn_card({}, CARD) == {"error": ot._NO_EVENT}
+
+
+def test_headliners_named_only_by_their_corners_still_match():
+    fn = {"name": "UFC Fight Night: Silva vs. Wang", "date": "2026-10-03"}
+    got = ot.parse_espn_card(scoreboard(name="UFC Fight Night"), fn)
+    assert got["segments"]["main"]["et"] == "20:00"
 
 
 # --- network, stubbed ---------------------------------------------------------
 
-def fake_get(pages):
+def fake_get(boards):
     calls = []
 
-    def get(url):
-        calls.append(url)
-        body = pages.get(url)
-        return (200, body) if body is not None else (404, "")
+    def get(u):
+        calls.append(u)
+        body = boards.get(u)
+        return (200, body) if body is not None else (404, None)
     get.calls = calls
     return get
 
 
-def test_direct_slug_hit():
-    get = fake_get({ot.BASE + "/event/ufc-332": page()})
+def test_the_cards_own_date_is_tried_first():
+    get = fake_get({url("20261003"): scoreboard()})
     reading, _ = ot.read_card(CARD, get=get)
     assert reading["segments"]["main"]["et"] == "20:00"
-    assert ot.EVENTS_LIST not in get.calls
+    assert reading["url"] == url("20261003") and get.calls == [url("20261003")]
 
 
-def test_single_digit_fight_night_tries_both_ufc_date_spellings():
-    ev = {"name": "UFC Fight Night: Adesanya vs. Kopylov", "date": "2026-12-05"}
-    prefix = "/event/ufc-fight-night-december-"
-    canonical = prefix + "05-2026"
-    assert ot.candidate_paths(ev) == [prefix + "5-2026", canonical]
-    assert ot.listing_paths('<a href="/event/ufc-riyadh-december-05-2026">', ev) == [
-        "/event/ufc-riyadh-december-05-2026"]
-    html = page(main="2026-12-05T18:00:00Z", prelim="2026-12-05T15:00:00Z")
-    html = html.replace("Silva", "Adesanya").replace("Wang", "Kopylov")
-    get = fake_get({ot.BASE + prefix + "5-2026": "<html>Search results</html>",
-                    ot.BASE + canonical: html})
-    reading, _ = ot.read_card(ev, get=get)
-    assert reading["url"] == ot.BASE + canonical
-    assert reading["segments"]["main"]["et"] == "13:00"
-    assert reading["segments"]["prelim"]["et"] == "10:00"
-
-
-def test_falls_back_to_the_events_listing():
-    get = fake_get({ot.EVENTS_LIST: '<a href="/event/cryptocom-ufc-332">',
-                    ot.BASE + "/event/cryptocom-ufc-332": page()})
+def test_falls_back_to_the_next_days_scoreboard():
+    get = fake_get({url("20261003"): {"events": []}, url("20261004"): scoreboard()})
     reading, _ = ot.read_card(CARD, get=get)
-    assert reading["url"].endswith("/event/cryptocom-ufc-332")
+    assert reading["url"] == url("20261004")
+
+
+def test_a_card_whose_times_dont_read_reports_why():
+    get = fake_get({url("20261003"): scoreboard(main_bouts=MAIN[:1])})
+    reading, _ = ot.read_card(CARD, get=get)
+    assert "too few" in reading["error"] and get.calls == [url("20261003")]
+
+
+def test_one_scoreboard_is_fetched_once_per_run():
+    get = fake_get({url("20261003"): scoreboard()})
+    cache = {}
+    ot.read_card(CARD, get=get, cache=cache)
+    ot.read_card(CARD, get=get, cache=cache)
+    assert get.calls == [url("20261003")]
 
 
 def test_transport_errors_never_raise():
-    def boom(url):
+    def boom(*a, **k):
         raise ConnectionError("dns")
     import requests
     orig = requests.get
@@ -186,9 +170,9 @@ def events():
 
 
 def test_update_records_a_reading_and_skips_far_cards():
-    get = fake_get({ot.BASE + "/event/ufc-332": page()})
+    get = fake_get({url("20261003"): scoreboard()})
     state, changed, read = ot.update(events(), {}, NOW, get=get)
-    assert changed and read == 1
+    assert changed and read == 1 and state["source"] == "ESPN"
     c = state["cards"]["UFC 332: Silva vs. Wang|2026-10-03"]
     assert c["segments"]["prelim"]["et"] == "18:00" and c["confirmed_at"]
     assert "UFC 999: Far vs. Away|2027-03-01" not in state["cards"]
@@ -196,7 +180,7 @@ def test_update_records_a_reading_and_skips_far_cards():
 
 def test_a_failed_read_keeps_the_last_good_reading():
     good, _, _ = ot.update(events(), {}, NOW, get=fake_get(
-        {ot.BASE + "/event/ufc-332": page()}))
+        {url("20261003"): scoreboard()}))
     later = NOW.replace(hour=5)
     state, _, read = ot.update(events(), good, later, get=fake_get({}))
     c = state["cards"]["UFC 332: Silva vs. Wang|2026-10-03"]
@@ -208,13 +192,21 @@ def test_a_failed_read_keeps_the_last_good_reading():
 
 def test_cadence_gate():
     good, _, _ = ot.update(events(), {}, NOW, get=fake_get(
-        {ot.BASE + "/event/ufc-332": page()}))
+        {url("20261003"): scoreboard()}))
     get = fake_get({})
     soon = NOW.replace(minute=30)
     state, changed, read = ot.update(events(), good, soon, get=get)
     assert read == 0 and not changed and get.calls == []
     _, _, read = ot.update(events(), good, soon, get=get, force=True)
     assert read == 1
+
+
+def test_switched_off_reads_nothing(monkeypatch, tmp_path):
+    monkeypatch.setattr(ot, "TIMES_ESPN", False)
+    monkeypatch.setattr(ot, "OUT_JSON", tmp_path / "official-times.json")
+    monkeypatch.setattr(ot, "_get", lambda u: (_ for _ in ()).throw(AssertionError(u)))
+    assert ot.main(now=NOW) == 0
+    assert not (tmp_path / "official-times.json").exists()
 
 
 # --- health.py --------------------------------------------------------------
@@ -232,7 +224,7 @@ def card_js(time="21:00", prelim="19:00", early="17:00", wint_lbl="Prelim"):
 
 def official():
     state, _, _ = ot.update([dict(CARD)], {}, NOW, get=fake_get(
-        {ot.BASE + "/event/ufc-332": page()}))
+        {url("20261003"): scoreboard()}))
     return state
 
 
@@ -240,7 +232,7 @@ def test_the_ufc_332_miss_is_reported_and_says_which_way():
     findings, summary = health.check(card_js(), now=NOW, official=official())
     msgs = [f["message"] for f in findings if f["check"] == "time-mismatch"]
     assert len(msgs) == 3
-    assert any("main card is 21:00 ET here, UFC.com says 20:00 ET "
+    assert any("main card is 21:00 ET here, ESPN says 20:00 ET "
                "(picks lock 60 min AFTER the bell)" in m for m in msgs)
     assert summary["block"] == 0                      # never blocks a publish
 
@@ -314,22 +306,15 @@ def built(*bouts):
     return [{"label": lbl, "f1": {"name": a}, "f2": {"name": b}} for lbl, a, b in bouts]
 
 
-def fn_page():
-    """A Fight Night: six-bout main card, no early prelims, and the empty
-    early-prelims block the live page carries at the prelim time."""
-    main = [(("Brendan", "Allen"), ("Christian Leroy", "Duncan")),
-            (("A", "Two"), ("B", "Two")), (("A", "Three"), ("B", "Three")),
-            (("A", "Four"), ("B", "Four")), (("A", "Five"), ("B", "Five")),
-            (("Malcolm", "Wellmaker"), ("Otari", "Tanzilovi"))]
-    prelim = [(("C", "One"), ("D", "One")), (("C", "Two"), ("D", "Two"))]
-    return ("<html><body>Allen Duncan"
-            + section("main-card", "main-card", "Main Card",
-                      ts("2026-10-11T00:00:00+00:00"), main)
-            + section("fight-card-prelims", "prelims-card", "Prelims",
-                      ts("2026-10-10T21:00:00+00:00"), prelim)
-            + section("fight-card-prelims-early", "early-prelims", "Early Prelims",
-                      ts("2026-10-10T21:00:00+00:00"), [])
-            + "</body></html>")
+def fn_board():
+    """A Fight Night: six-bout main card and two prelims, no early prelims."""
+    main = [("Brendan Allen", "Christian Leroy Duncan"), ("A Two", "B Two"),
+            ("A Three", "B Three"), ("A Four", "B Four"), ("A Five", "B Five"),
+            ("Malcolm Wellmaker", "Otari Tanzilovi")]
+    prelim = [("C One", "D One"), ("C Two", "D Two")]
+    return scoreboard(main="2026-10-11T00:00Z", prelim="2026-10-10T21:00Z", early=None,
+                      name="UFC Fight Night: Allen vs. Duncan", main_bouts=main,
+                      prelim_bouts=prelim, early_bouts=())
 
 
 FN = {"name": "UFC Fight Night: Allen vs. Duncan", "date": "2026-10-10"}
@@ -337,7 +322,7 @@ FN = {"name": "UFC Fight Night: Allen vs. Duncan", "date": "2026-10-10"}
 
 def fn_reading():
     state, _, _ = ot.update([dict(FN)], {}, NOW, get=fake_get(
-        {ot.BASE + "/event/ufc-fight-night-october-10-2026": fn_page()}))
+        {url("20261010"): fn_board()}))
     return state["cards"]["UFC Fight Night: Allen vs. Duncan|2026-10-10"]
 
 
@@ -349,7 +334,7 @@ def fn_card():
                  ("Prelim", "C One", "D One"), ("Prelim", "C Two", "D Two"))
 
 
-def test_an_empty_placeholder_segment_is_dropped():
+def test_a_fight_night_reads_two_segments():
     assert set(fn_reading()["segments"]) == {"main", "prelim"}
 
 
