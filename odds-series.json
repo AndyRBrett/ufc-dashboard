@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T23:36:01Z",
+  "generated_at": "2026-12-06T00:41:01Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -24050,7 +24050,7 @@
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-295",
-      "concluded": false,
+      "concluded": true,
       "bouts": [
         {
           "f1": "Ian Machado Garry",
@@ -24074,8 +24074,15 @@
             "f1_odds": -174,
             "f2_odds": 140
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T12:16:37Z",
+            "f1_odds": -172,
+            "f2_odds": 138
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": -2
+          }
         },
         {
           "f1": "Luke Riley",
@@ -24099,8 +24106,15 @@
             "f1_odds": -130,
             "f2_odds": 105
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T14:21:22Z",
+            "f1_odds": -128,
+            "f2_odds": 104
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": -1
+          }
         },
         {
           "f1": "Levan Chokheli",
@@ -24119,8 +24133,15 @@
             "f1_odds": 136,
             "f2_odds": -169
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T00:51:36Z",
+            "f1_odds": 136,
+            "f2_odds": -169
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Mairon Santos",
@@ -24139,8 +24160,15 @@
             "f1_odds": 257,
             "f2_odds": -337
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T00:51:36Z",
+            "f1_odds": 257,
+            "f2_odds": -337
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Magomed Tuchalov",
@@ -24159,8 +24187,15 @@
             "f1_odds": -183,
             "f2_odds": 146
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T00:51:36Z",
+            "f1_odds": -183,
+            "f2_odds": 146
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Uran Satybaldiev",
@@ -24184,8 +24219,15 @@
             "f1_odds": -147,
             "f2_odds": 119
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T09:51:05Z",
+            "f1_odds": -145,
+            "f2_odds": 118
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": -1
+          }
         },
         {
           "f1": "Abdul Hussein",
@@ -24209,8 +24251,15 @@
             "f1_odds": -187,
             "f2_odds": 150
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T14:21:22Z",
+            "f1_odds": -189,
+            "f2_odds": 151
+          },
+          "clv": {
+            "f1_odds": -2,
+            "f2_odds": 1
+          }
         },
         {
           "f1": "Modestino Rodrigues",
@@ -24229,8 +24278,15 @@
             "f1_odds": 110,
             "f2_odds": -134
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T00:51:36Z",
+            "f1_odds": 110,
+            "f2_odds": -134
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Bruno Gustavo da Silva",
@@ -24254,8 +24310,15 @@
             "f1_odds": 112,
             "f2_odds": -138
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T12:16:37Z",
+            "f1_odds": 109,
+            "f2_odds": -135
+          },
+          "clv": {
+            "f1_odds": -3,
+            "f2_odds": 3
+          }
         },
         {
           "f1": "Pavel Andrusca",
@@ -24279,8 +24342,15 @@
             "f1_odds": -139,
             "f2_odds": 113
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T14:21:22Z",
+            "f1_odds": -137,
+            "f2_odds": 112
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": -1
+          }
         },
         {
           "f1": "Marco Tulio",
@@ -24309,8 +24379,15 @@
             "f1_odds": -180,
             "f2_odds": 144
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T14:21:22Z",
+            "f1_odds": -185,
+            "f2_odds": 148
+          },
+          "clv": {
+            "f1_odds": -5,
+            "f2_odds": 4
+          }
         },
         {
           "f1": "Anvarbek Daniyalbekov",
@@ -24339,14 +24416,21 @@
             "f1_odds": -241,
             "f2_odds": 190
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-03T14:21:22Z",
+            "f1_odds": -290,
+            "f2_odds": 223
+          },
+          "clv": {
+            "f1_odds": -49,
+            "f2_odds": 33
+          }
         }
       ]
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
-      "concluded": false,
+      "concluded": true,
       "bouts": [
         {
           "f1": "Israel Adesanya",
@@ -24415,8 +24499,15 @@
             "f1_odds": -159,
             "f2_odds": 129
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T19:41:15Z",
+            "f1_odds": -159,
+            "f2_odds": 132
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 3
+          }
         },
         {
           "f1": "Ian Machado Garry",
@@ -24480,8 +24571,15 @@
             "f1_odds": -172,
             "f2_odds": 138
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -144,
+            "f2_odds": 119
+          },
+          "clv": {
+            "f1_odds": 28,
+            "f2_odds": -19
+          }
         },
         {
           "f1": "Luke Riley",
@@ -24535,8 +24633,15 @@
             "f1_odds": -128,
             "f2_odds": 104
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T19:41:15Z",
+            "f1_odds": -131,
+            "f2_odds": 109
+          },
+          "clv": {
+            "f1_odds": -3,
+            "f2_odds": 5
+          }
         },
         {
           "f1": "Levan Chokheli",
@@ -24585,8 +24690,15 @@
             "f1_odds": 136,
             "f2_odds": -169
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T13:31:23Z",
+            "f1_odds": 135,
+            "f2_odds": -163
+          },
+          "clv": {
+            "f1_odds": -1,
+            "f2_odds": 6
+          }
         },
         {
           "f1": "Mairon Santos",
@@ -24635,8 +24747,15 @@
             "f1_odds": 257,
             "f2_odds": -337
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": 245,
+            "f2_odds": -307
+          },
+          "clv": {
+            "f1_odds": -12,
+            "f2_odds": 30
+          }
         },
         {
           "f1": "Magomed Tuchalov",
@@ -24705,8 +24824,15 @@
             "f1_odds": -185,
             "f2_odds": 147
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -192,
+            "f2_odds": 157
+          },
+          "clv": {
+            "f1_odds": -7,
+            "f2_odds": 10
+          }
         },
         {
           "f1": "Uran Satybaldiev",
@@ -24765,8 +24891,15 @@
             "f1_odds": -145,
             "f2_odds": 118
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -152,
+            "f2_odds": 126
+          },
+          "clv": {
+            "f1_odds": -7,
+            "f2_odds": 8
+          }
         },
         {
           "f1": "Abdul Hussein",
@@ -24820,8 +24953,15 @@
             "f1_odds": -189,
             "f2_odds": 151
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -209,
+            "f2_odds": 170
+          },
+          "clv": {
+            "f1_odds": -20,
+            "f2_odds": 19
+          }
         },
         {
           "f1": "Modestino Rodrigues",
@@ -24875,8 +25015,15 @@
             "f1_odds": 110,
             "f2_odds": -134
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -108,
+            "f2_odds": -108
+          },
+          "clv": {
+            "f1_odds": -218,
+            "f2_odds": 26
+          }
         },
         {
           "f1": "Bruno Gustavo da Silva",
@@ -24915,8 +25062,15 @@
             "f1_odds": 110,
             "f2_odds": -134
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T13:31:23Z",
+            "f1_odds": 117,
+            "f2_odds": -140
+          },
+          "clv": {
+            "f1_odds": 7,
+            "f2_odds": -6
+          }
         },
         {
           "f1": "Pavel Andrusca",
@@ -24960,8 +25114,15 @@
             "f1_odds": -137,
             "f2_odds": 113
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T13:31:23Z",
+            "f1_odds": -135,
+            "f2_odds": 113
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Marco Tulio",
@@ -25000,8 +25161,15 @@
             "f1_odds": -182,
             "f2_odds": 148
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T07:22:24Z",
+            "f1_odds": -194,
+            "f2_odds": 159
+          },
+          "clv": {
+            "f1_odds": -12,
+            "f2_odds": 11
+          }
         },
         {
           "f1": "Anvarbek Daniyalbekov",
@@ -25040,8 +25208,15 @@
             "f1_odds": -282,
             "f2_odds": 222
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T13:31:23Z",
+            "f1_odds": -288,
+            "f2_odds": 228
+          },
+          "clv": {
+            "f1_odds": -6,
+            "f2_odds": 6
+          }
         },
         {
           "f1": "Mateusz Rebecki",
@@ -25085,14 +25260,21 @@
             "f1_odds": -135,
             "f2_odds": 111
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-05T16:36:07Z",
+            "f1_odds": -145,
+            "f2_odds": 120
+          },
+          "clv": {
+            "f1_odds": -10,
+            "f2_odds": 9
+          }
         }
       ]
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
-      "concluded": false,
+      "concluded": true,
       "bouts": [
         {
           "f1": "Adesanya",
@@ -25111,8 +25293,15 @@
             "f1_odds": -150,
             "f2_odds": 126
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-11-09T18:00:51Z",
+            "f1_odds": -150,
+            "f2_odds": 126
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Israel Adesanya",
@@ -25216,8 +25405,15 @@
             "f1_odds": -150,
             "f2_odds": 126
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -164,
+            "f2_odds": 130
+          },
+          "clv": {
+            "f1_odds": -14,
+            "f2_odds": 4
+          }
         },
         {
           "f1": "Ian Machado Garry",
@@ -25326,8 +25522,15 @@
             "f1_odds": -169,
             "f2_odds": 142
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -174,
+            "f2_odds": 140
+          },
+          "clv": {
+            "f1_odds": -5,
+            "f2_odds": -2
+          }
         },
         {
           "f1": "Levan Chokheli",
@@ -25386,8 +25589,15 @@
             "f1_odds": 210,
             "f2_odds": -270
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": 136,
+            "f2_odds": -169
+          },
+          "clv": {
+            "f1_odds": -74,
+            "f2_odds": 101
+          }
         },
         {
           "f1": "Mairon Santos",
@@ -25446,8 +25656,15 @@
             "f1_odds": 196,
             "f2_odds": -245
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": 257,
+            "f2_odds": -337
+          },
+          "clv": {
+            "f1_odds": 61,
+            "f2_odds": -92
+          }
         },
         {
           "f1": "Magomed Tuchalov",
@@ -25496,8 +25713,15 @@
             "f1_odds": -210,
             "f2_odds": 171
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -183,
+            "f2_odds": 146
+          },
+          "clv": {
+            "f1_odds": 27,
+            "f2_odds": -25
+          }
         },
         {
           "f1": "Bruno Gustavo da Silva",
@@ -25536,8 +25760,15 @@
             "f1_odds": 119,
             "f2_odds": -145
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-01T13:16:34Z",
+            "f1_odds": 112,
+            "f2_odds": -138
+          },
+          "clv": {
+            "f1_odds": -7,
+            "f2_odds": 7
+          }
         },
         {
           "f1": "Marco Tulio",
@@ -25586,8 +25817,15 @@
             "f1_odds": -175,
             "f2_odds": 149
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-01T19:42:03Z",
+            "f1_odds": -180,
+            "f2_odds": 144
+          },
+          "clv": {
+            "f1_odds": -5,
+            "f2_odds": -5
+          }
         },
         {
           "f1": "Abdul Hussein",
@@ -25646,8 +25884,15 @@
             "f1_odds": -170,
             "f2_odds": 145
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -187,
+            "f2_odds": 150
+          },
+          "clv": {
+            "f1_odds": -17,
+            "f2_odds": 5
+          }
         },
         {
           "f1": "Luke Riley",
@@ -25711,8 +25956,15 @@
             "f1_odds": -152,
             "f2_odds": 125
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -130,
+            "f2_odds": 105
+          },
+          "clv": {
+            "f1_odds": 22,
+            "f2_odds": -20
+          }
         },
         {
           "f1": "Uran Satybaldiev",
@@ -25781,8 +26033,15 @@
             "f1_odds": -116,
             "f2_odds": -106
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -147,
+            "f2_odds": 119
+          },
+          "clv": {
+            "f1_odds": -31,
+            "f2_odds": 225
+          }
         },
         {
           "f1": "Pavel Andrusca",
@@ -25821,8 +26080,15 @@
             "f1_odds": -138,
             "f2_odds": 113
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-11-30T11:36:23Z",
+            "f1_odds": -139,
+            "f2_odds": 113
+          },
+          "clv": {
+            "f1_odds": -1,
+            "f2_odds": 0
+          }
         },
         {
           "f1": "Modestino Rodrigues",
@@ -25896,8 +26162,15 @@
             "f1_odds": 119,
             "f2_odds": -144
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": 110,
+            "f2_odds": -134
+          },
+          "clv": {
+            "f1_odds": -9,
+            "f2_odds": 10
+          }
         },
         {
           "f1": "Anvarbek Daniyalbekov",
@@ -25931,8 +26204,15 @@
             "f1_odds": -235,
             "f2_odds": 189
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-02T21:36:27Z",
+            "f1_odds": -241,
+            "f2_odds": 190
+          },
+          "clv": {
+            "f1_odds": -6,
+            "f2_odds": 1
+          }
         }
       ]
     },
@@ -27377,8 +27657,8 @@
         "side": "f1",
         "points": 2,
         "open": 112,
-        "close": null,
-        "clv": null
+        "close": 109,
+        "clv": -3
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -27386,8 +27666,8 @@
         "side": "f1",
         "points": 5,
         "open": 110,
-        "close": null,
-        "clv": null
+        "close": 117,
+        "clv": 7
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -27395,8 +27675,8 @@
         "side": "f1",
         "points": 5,
         "open": 119,
-        "close": null,
-        "clv": null
+        "close": 112,
+        "clv": -7
       }
     ],
     "Chelsea Chandler": [
@@ -27792,8 +28072,8 @@
         "side": "f2",
         "points": 1,
         "open": 146,
-        "close": null,
-        "clv": null
+        "close": 146,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -27801,8 +28081,8 @@
         "side": "f2",
         "points": 11,
         "open": 147,
-        "close": null,
-        "clv": null
+        "close": 157,
+        "clv": 10
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -27810,8 +28090,8 @@
         "side": "f2",
         "points": 7,
         "open": 171,
-        "close": null,
-        "clv": null
+        "close": 146,
+        "clv": -25
       }
     ],
     "Navajo Stirling": [
@@ -28123,8 +28403,8 @@
         "side": "f1",
         "points": 1,
         "open": 136,
-        "close": null,
-        "clv": null
+        "close": 136,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -28132,8 +28412,8 @@
         "side": "f1",
         "points": 7,
         "open": 136,
-        "close": null,
-        "clv": null
+        "close": 135,
+        "clv": -1
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -28141,8 +28421,8 @@
         "side": "f1",
         "points": 9,
         "open": 210,
-        "close": null,
-        "clv": null
+        "close": 136,
+        "clv": -74
       }
     ],
     "Karol Rosa": [
@@ -28245,8 +28525,8 @@
         "side": "f2",
         "points": 18,
         "open": 126,
-        "close": null,
-        "clv": null
+        "close": 130,
+        "clv": 4
       }
     ],
     "Michel Pereira": [
@@ -28872,8 +29152,8 @@
         "side": "f1",
         "points": 2,
         "open": -130,
-        "close": null,
-        "clv": null
+        "close": -128,
+        "clv": 2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -28881,8 +29161,8 @@
         "side": "f1",
         "points": 8,
         "open": -128,
-        "close": null,
-        "clv": null
+        "close": -131,
+        "clv": -3
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -28890,8 +29170,8 @@
         "side": "f1",
         "points": 10,
         "open": -152,
-        "close": null,
-        "clv": null
+        "close": -130,
+        "clv": 22
       }
     ],
     "Kai Kamaka III": [
@@ -29614,8 +29894,8 @@
         "side": "f1",
         "points": 6,
         "open": -135,
-        "close": null,
-        "clv": null
+        "close": -145,
+        "clv": -10
       }
     ],
     "Kyle Prepolec": [
@@ -29883,8 +30163,8 @@
         "side": "f1",
         "points": 2,
         "open": -174,
-        "close": null,
-        "clv": null
+        "close": -172,
+        "clv": 2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -29892,8 +30172,8 @@
         "side": "f1",
         "points": 10,
         "open": -172,
-        "close": null,
-        "clv": null
+        "close": -144,
+        "clv": 28
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -29901,8 +30181,8 @@
         "side": "f1",
         "points": 19,
         "open": -169,
-        "close": null,
-        "clv": null
+        "close": -174,
+        "clv": -5
       }
     ],
     "Mackenzie Dern": [
@@ -30925,8 +31205,8 @@
         "side": "f2",
         "points": 1,
         "open": -134,
-        "close": null,
-        "clv": null
+        "close": -134,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -30934,8 +31214,8 @@
         "side": "f2",
         "points": 8,
         "open": -134,
-        "close": null,
-        "clv": null
+        "close": -108,
+        "clv": 26
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -30943,8 +31223,8 @@
         "side": "f2",
         "points": 12,
         "open": -144,
-        "close": null,
-        "clv": null
+        "close": -134,
+        "clv": 10
       }
     ],
     "Luis Felipe Dias": [
@@ -31007,8 +31287,8 @@
         "side": "f1",
         "points": 2,
         "open": -139,
-        "close": null,
-        "clv": null
+        "close": -137,
+        "clv": 2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -31016,8 +31296,8 @@
         "side": "f1",
         "points": 6,
         "open": -137,
-        "close": null,
-        "clv": null
+        "close": -135,
+        "clv": 2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -31025,8 +31305,8 @@
         "side": "f1",
         "points": 5,
         "open": -138,
-        "close": null,
-        "clv": null
+        "close": -139,
+        "clv": -1
       }
     ],
     "Jean Silva": [
@@ -31645,8 +31925,8 @@
         "side": "f2",
         "points": 3,
         "open": 190,
-        "close": null,
-        "clv": null
+        "close": 223,
+        "clv": 33
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -31654,8 +31934,8 @@
         "side": "f2",
         "points": 5,
         "open": 222,
-        "close": null,
-        "clv": null
+        "close": 228,
+        "clv": 6
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -31663,8 +31943,8 @@
         "side": "f2",
         "points": 4,
         "open": 189,
-        "close": null,
-        "clv": null
+        "close": 190,
+        "clv": 1
       }
     ],
     "Brady Hiestand": [
@@ -31833,8 +32113,8 @@
         "side": "f2",
         "points": 2,
         "open": 113,
-        "close": null,
-        "clv": null
+        "close": 112,
+        "clv": -1
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -31842,8 +32122,8 @@
         "side": "f2",
         "points": 6,
         "open": 113,
-        "close": null,
-        "clv": null
+        "close": 113,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -31851,8 +32131,8 @@
         "side": "f2",
         "points": 5,
         "open": 113,
-        "close": null,
-        "clv": null
+        "close": 113,
+        "clv": 0
       }
     ],
     "Ilimbek Akylbek uulu": [
@@ -32026,8 +32306,8 @@
         "side": "f2",
         "points": 11,
         "open": 129,
-        "close": null,
-        "clv": null
+        "close": 132,
+        "clv": 3
       }
     ],
     "Imanol Rodriguez": [
@@ -33842,8 +34122,8 @@
         "side": "f2",
         "points": 2,
         "open": 140,
-        "close": null,
-        "clv": null
+        "close": 138,
+        "clv": -2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33851,8 +34131,8 @@
         "side": "f2",
         "points": 10,
         "open": 138,
-        "close": null,
-        "clv": null
+        "close": 119,
+        "clv": -19
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -33860,8 +34140,8 @@
         "side": "f2",
         "points": 19,
         "open": 142,
-        "close": null,
-        "clv": null
+        "close": 140,
+        "clv": -2
       }
     ],
     "Gabriel Santos": [
@@ -33871,8 +34151,8 @@
         "side": "f2",
         "points": 2,
         "open": 105,
-        "close": null,
-        "clv": null
+        "close": 104,
+        "clv": -1
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33880,8 +34160,8 @@
         "side": "f2",
         "points": 8,
         "open": 104,
-        "close": null,
-        "clv": null
+        "close": 109,
+        "clv": 5
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -33889,8 +34169,8 @@
         "side": "f2",
         "points": 10,
         "open": 125,
-        "close": null,
-        "clv": null
+        "close": 105,
+        "clv": -20
       }
     ],
     "Islam Dulatov": [
@@ -33900,8 +34180,8 @@
         "side": "f2",
         "points": 1,
         "open": -169,
-        "close": null,
-        "clv": null
+        "close": -169,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33909,8 +34189,8 @@
         "side": "f2",
         "points": 7,
         "open": -169,
-        "close": null,
-        "clv": null
+        "close": -163,
+        "clv": 6
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -33918,8 +34198,8 @@
         "side": "f2",
         "points": 9,
         "open": -270,
-        "close": null,
-        "clv": null
+        "close": -169,
+        "clv": 101
       }
     ],
     "Mairon Santos": [
@@ -33929,8 +34209,8 @@
         "side": "f1",
         "points": 1,
         "open": 257,
-        "close": null,
-        "clv": null
+        "close": 257,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33938,8 +34218,8 @@
         "side": "f1",
         "points": 7,
         "open": 257,
-        "close": null,
-        "clv": null
+        "close": 245,
+        "clv": -12
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -33947,8 +34227,8 @@
         "side": "f1",
         "points": 9,
         "open": 196,
-        "close": null,
-        "clv": null
+        "close": 257,
+        "clv": 61
       }
     ],
     "Akbar Abdullaev": [
@@ -33958,8 +34238,8 @@
         "side": "f2",
         "points": 1,
         "open": -337,
-        "close": null,
-        "clv": null
+        "close": -337,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33967,8 +34247,8 @@
         "side": "f2",
         "points": 7,
         "open": -337,
-        "close": null,
-        "clv": null
+        "close": -307,
+        "clv": 30
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -33976,8 +34256,8 @@
         "side": "f2",
         "points": 9,
         "open": -245,
-        "close": null,
-        "clv": null
+        "close": -337,
+        "clv": -92
       }
     ],
     "Magomed Tuchalov": [
@@ -33987,8 +34267,8 @@
         "side": "f1",
         "points": 1,
         "open": -183,
-        "close": null,
-        "clv": null
+        "close": -183,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -33996,8 +34276,8 @@
         "side": "f1",
         "points": 11,
         "open": -185,
-        "close": null,
-        "clv": null
+        "close": -192,
+        "clv": -7
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34005,8 +34285,8 @@
         "side": "f1",
         "points": 7,
         "open": -210,
-        "close": null,
-        "clv": null
+        "close": -183,
+        "clv": 27
       }
     ],
     "Uran Satybaldiev": [
@@ -34016,8 +34296,8 @@
         "side": "f1",
         "points": 2,
         "open": -147,
-        "close": null,
-        "clv": null
+        "close": -145,
+        "clv": 2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34025,8 +34305,8 @@
         "side": "f1",
         "points": 9,
         "open": -145,
-        "close": null,
-        "clv": null
+        "close": -152,
+        "clv": -7
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34034,8 +34314,8 @@
         "side": "f1",
         "points": 11,
         "open": -116,
-        "close": null,
-        "clv": null
+        "close": -147,
+        "clv": -31
       }
     ],
     "Ivan Gnizditskiy": [
@@ -34045,8 +34325,8 @@
         "side": "f2",
         "points": 2,
         "open": 119,
-        "close": null,
-        "clv": null
+        "close": 118,
+        "clv": -1
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34054,8 +34334,8 @@
         "side": "f2",
         "points": 9,
         "open": 118,
-        "close": null,
-        "clv": null
+        "close": 126,
+        "clv": 8
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34063,8 +34343,8 @@
         "side": "f2",
         "points": 11,
         "open": -106,
-        "close": null,
-        "clv": null
+        "close": 119,
+        "clv": 225
       }
     ],
     "Abdul Hussein": [
@@ -34074,8 +34354,8 @@
         "side": "f1",
         "points": 2,
         "open": -187,
-        "close": null,
-        "clv": null
+        "close": -189,
+        "clv": -2
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34083,8 +34363,8 @@
         "side": "f1",
         "points": 8,
         "open": -189,
-        "close": null,
-        "clv": null
+        "close": -209,
+        "clv": -20
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34092,8 +34372,8 @@
         "side": "f1",
         "points": 9,
         "open": -170,
-        "close": null,
-        "clv": null
+        "close": -187,
+        "clv": -17
       }
     ],
     "Hecher Sosa": [
@@ -34103,8 +34383,8 @@
         "side": "f2",
         "points": 2,
         "open": 150,
-        "close": null,
-        "clv": null
+        "close": 151,
+        "clv": 1
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34112,8 +34392,8 @@
         "side": "f2",
         "points": 8,
         "open": 151,
-        "close": null,
-        "clv": null
+        "close": 170,
+        "clv": 19
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34121,8 +34401,8 @@
         "side": "f2",
         "points": 9,
         "open": 145,
-        "close": null,
-        "clv": null
+        "close": 150,
+        "clv": 5
       }
     ],
     "Modestino Rodrigues": [
@@ -34132,8 +34412,8 @@
         "side": "f1",
         "points": 1,
         "open": 110,
-        "close": null,
-        "clv": null
+        "close": 110,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34141,8 +34421,8 @@
         "side": "f1",
         "points": 8,
         "open": 110,
-        "close": null,
-        "clv": null
+        "close": -108,
+        "clv": -218
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34150,8 +34430,8 @@
         "side": "f1",
         "points": 12,
         "open": 119,
-        "close": null,
-        "clv": null
+        "close": 110,
+        "clv": -9
       }
     ],
     "Jafel Filho": [
@@ -34161,8 +34441,8 @@
         "side": "f2",
         "points": 2,
         "open": -138,
-        "close": null,
-        "clv": null
+        "close": -135,
+        "clv": 3
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34170,8 +34450,8 @@
         "side": "f2",
         "points": 5,
         "open": -134,
-        "close": null,
-        "clv": null
+        "close": -140,
+        "clv": -6
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34179,8 +34459,8 @@
         "side": "f2",
         "points": 5,
         "open": -145,
-        "close": null,
-        "clv": null
+        "close": -138,
+        "clv": 7
       }
     ],
     "Marco Tulio": [
@@ -34190,8 +34470,8 @@
         "side": "f1",
         "points": 3,
         "open": -180,
-        "close": null,
-        "clv": null
+        "close": -185,
+        "clv": -5
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34199,8 +34479,8 @@
         "side": "f1",
         "points": 5,
         "open": -182,
-        "close": null,
-        "clv": null
+        "close": -194,
+        "clv": -12
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34208,8 +34488,8 @@
         "side": "f1",
         "points": 7,
         "open": -175,
-        "close": null,
-        "clv": null
+        "close": -180,
+        "clv": -5
       }
     ],
     "Park Jun-yong": [
@@ -34219,8 +34499,8 @@
         "side": "f2",
         "points": 3,
         "open": 144,
-        "close": null,
-        "clv": null
+        "close": 148,
+        "clv": 4
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34228,8 +34508,8 @@
         "side": "f2",
         "points": 5,
         "open": 148,
-        "close": null,
-        "clv": null
+        "close": 159,
+        "clv": 11
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34237,8 +34517,8 @@
         "side": "f2",
         "points": 7,
         "open": 149,
-        "close": null,
-        "clv": null
+        "close": 144,
+        "clv": -5
       }
     ],
     "Anvarbek Daniyalbekov": [
@@ -34248,8 +34528,8 @@
         "side": "f1",
         "points": 3,
         "open": -241,
-        "close": null,
-        "clv": null
+        "close": -290,
+        "clv": -49
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -34257,8 +34537,8 @@
         "side": "f1",
         "points": 5,
         "open": -282,
-        "close": null,
-        "clv": null
+        "close": -288,
+        "clv": -6
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34266,8 +34546,8 @@
         "side": "f1",
         "points": 4,
         "open": -235,
-        "close": null,
-        "clv": null
+        "close": -241,
+        "clv": -6
       }
     ],
     "Israel Adesanya": [
@@ -34277,8 +34557,8 @@
         "side": "f1",
         "points": 11,
         "open": -159,
-        "close": null,
-        "clv": null
+        "close": -159,
+        "clv": 0
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-magomedov",
@@ -34286,8 +34566,8 @@
         "side": "f1",
         "points": 18,
         "open": -150,
-        "close": null,
-        "clv": null
+        "close": -164,
+        "clv": -14
       }
     ],
     "Elves Brener": [
@@ -34297,8 +34577,8 @@
         "side": "f2",
         "points": 6,
         "open": 111,
-        "close": null,
-        "clv": null
+        "close": 120,
+        "clv": 9
       }
     ],
     "Adesanya": [
@@ -34308,8 +34588,8 @@
         "side": "f1",
         "points": 1,
         "open": -150,
-        "close": null,
-        "clv": null
+        "close": -150,
+        "clv": 0
       }
     ],
     "Magomedov": [
@@ -34319,8 +34599,8 @@
         "side": "f2",
         "points": 1,
         "open": 126,
-        "close": null,
-        "clv": null
+        "close": 126,
+        "clv": 0
       }
     ],
     "Oliveira": [
