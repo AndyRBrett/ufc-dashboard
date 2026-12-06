@@ -64,5 +64,9 @@ check("room: its invite link and name, as text", drawn === "https://example.test
 tctx.tvToggle(false);
 check("off: the join panel hides", el("fnl-tvjoin").hidden === true);
 
+// CSS: the hidden panel stays hidden off the TV, and the ticker beats the folded-feed rule.
+check("a hidden join panel is not shown", /\.fnl-tvjoin\[hidden\]\{display:none\}/.test(html));
+check("TV ticker outranks the folded feed", html.includes(".fn-tv #fnLiveBody .fnl-ticker:not(:empty){display:block}"));
+
 if (failures) { console.error("check:tv: " + failures + " failed"); process.exit(1); }
 console.log("check:tv: ok");
