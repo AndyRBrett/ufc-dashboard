@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-06T02:35:26Z",
+ "generated_at": "2026-12-06T04:30:35Z",
  "source": "ESPN",
  "cards": {
   "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
    "name": "UFC Fight Night: Adesanya vs. Kopylov",
    "date": "2026-12-05",
-   "checked_at": "2026-12-06T02:35:26Z",
+   "checked_at": "2026-12-06T04:30:35Z",
    "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261205",
    "status": 200,
    "segments": {
@@ -82,13 +82,13 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T02:35:26Z"
+   "confirmed_at": "2026-12-06T04:30:35Z"
   },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "checked_at": "2026-12-06T00:40:22Z",
-   "url": "https://www.ufc.com/event/ufc-335",
+   "checked_at": "2026-12-06T04:30:35Z",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261212",
    "status": 200,
    "segments": {
     "main": {
@@ -110,52 +110,52 @@
    "bouts": {
     "main": [
      [
-      "Charles Oliveira",
-      "Diego Lopes"
+      "Kyler Phillips",
+      "Ethyn Ewing"
      ],
      [
-      "Alex Pereira",
-      "Sergei Pavlovich"
+      "Chris Ewert",
+      "Damian Pinas"
      ],
      [
       "Brandon Moreno",
       "Charles Johnson"
      ],
      [
-      "Damian Pinas",
-      "Chris Ewert"
+      "Sergei Pavlovich",
+      "Alex Pereira"
      ],
      [
-      "Kyler Phillips",
-      "Ethyn Ewing"
+      "Charles Oliveira",
+      "Diego Lopes"
      ]
     ],
     "prelim": [
      [
-      "Chase Hooper",
-      "Chris Padilla"
-     ],
-     [
       "Chris Gutierrez",
       "Cody Haddon"
+     ],
+     [
+      "Chris Padilla",
+      "Chase Hooper"
      ]
     ],
     "early": [
      [
-      "Quentin Pasley",
-      "Junior Tafa"
+      "Roque Conceição",
+      "Nilson Rojas"
      ],
      [
       "Jacqueline Cavalcanti",
       "Michelle Montague"
      ],
      [
-      "Roque Conceicao",
-      "Nilson Rojas"
+      "Junior Tafa",
+      "Quentin Pasley"
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T00:40:22Z"
+   "confirmed_at": "2026-12-06T04:30:35Z"
   }
  }
 }

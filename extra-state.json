@@ -1,7 +1,7 @@
 {
- "last_fetch": "2026-12-05T23:36:01Z",
+ "last_fetch": "2026-12-06T04:31:18Z",
  "publish": true,
- "events": 3,
+ "events": 4,
  "report": [
   {
    "promotion": "pfl",
@@ -31,8 +31,9 @@
    "promotion": "rizin",
    "event": "Super Rizin 6",
    "date": "2026-12-31",
-   "problem": "only 0 bout(s) parsed",
-   "kept_previous": false
+   "bouts": 17,
+   "source": "year page",
+   "main_event": "Razhabali Shaydullaev vs Kyoma Akimoto"
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-11-27T18:49:36Z",
+ "generated_at": "2026-12-06T04:31:18Z",
  "promotions": [
   {
    "id": "pfl",
@@ -437,6 +437,203 @@
      "b": "Shelda Chipito",
      "label": "",
      "division": "Women's Strawweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    }
+   ]
+  },
+  {
+   "promotion": "rizin",
+   "name": "Super Rizin 6",
+   "date": "2026-12-31",
+   "venue": "Vantelin Dome Nagoya",
+   "location": "Nagoya",
+   "broadcast": "",
+   "bouts": [
+    {
+     "a": "Razhabali Shaydullaev",
+     "b": "Kyoma Akimoto",
+     "label": "Main Event",
+     "division": "Featherweight",
+     "title": true,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Luiz Gustavo",
+     "b": "Mikuru Asakura",
+     "label": "",
+     "division": "Lightweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Shinya Aoki",
+     "b": "Taisei Sakuraba",
+     "label": "",
+     "division": "Lightweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Danny Sabatello",
+     "b": "Yrysbek Tilenov",
+     "label": "",
+     "division": "Bantamweight",
+     "title": true,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Chihiro Suzuki",
+     "b": "Ren Sugiyama",
+     "label": "",
+     "division": "Featherweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Saori Oshima",
+     "b": "Natalia Kuziutina",
+     "label": "",
+     "division": "Women's Super Atomweight",
+     "title": true,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Kleber Koike Erbst",
+     "b": "Hyuma Yasui",
+     "label": "",
+     "division": "Featherweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Jose Torres",
+     "b": "Enzo Massami Iamazato",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Tsuyoshi Sudario",
+     "b": "King Edokpolo",
+     "label": "",
+     "division": "Heavyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Hiroya Kondo",
+     "b": "Joe Hiramoto",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Kyohei Takagi",
+     "b": "Tatsuki Shinotsuka",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Yutaro Muramoto",
+     "b": "Erson Yamamoto",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Daichi Tomizawa",
+     "b": "Ryo Kawabata",
+     "label": "",
+     "division": "Catchweight (130 Lb)",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Alan Yamaniha",
+     "b": "Arihito Yamamoto",
+     "label": "",
+     "division": "Bantamweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Soru Hamaguchi",
+     "b": "Daisuke Kobayashi",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Masashi Inada",
+     "b": "Kosuke Kindaichi",
+     "label": "",
+     "division": "Heavyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Christian Akira Matsuo",
+     "b": "Sora Kaneko",
+     "label": "",
+     "division": "Bantamweight",
      "title": false,
      "odds": null,
      "winner": "",
