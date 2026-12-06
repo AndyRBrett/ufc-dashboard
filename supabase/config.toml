@@ -19,6 +19,9 @@ verify_jwt = true
 [functions.room-recap]
 verify_jwt = true
 
+[functions.announcer-voice]
+verify_jwt = true
+
 [functions.check-results]
 verify_jwt = false
 

@@ -55,6 +55,7 @@ other.
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
 | `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, or writing a name as HTML |
 | `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
+| `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, or the pro voice used without the host's switch |
 | `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
@@ -1501,6 +1502,32 @@ has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
 
+## Ring-announcer intros (0031)
+
+`// announcer:start … :end` in index.html; 🎤 (`#fnl-anbtn`) in the live
+header reads the bout on screen as an arena intro, blue corner (f2) first:
+the billing (main event, co-main, or the division), the title line, then each
+corner's champion or rank (`rk`, else `RANKINGS`), height (`FIGHTER_STATS`),
+record and the drawn-out name. No round counts and no pronouns. The words come
+from `anIntroLines`, kept twice: `supabase/functions/_shared/announcer.js` for
+the server and a copy in the block for the browser; `check:announcer` holds
+them to the same output. Default voice is the browser's `speechSynthesis`
+(free). A room owner can switch on the pro voice for their own device (Rooms →
+🎤 Pro announcer voice, `localStorage.ufc_an_pro`); the `announcer-voice`
+function then builds the same words from the committed data.js and
+fighter-stats.js (never the caller's text) and voices them with OpenAI
+`gpt-4o-mini-tts` (`ANNOUNCER_TTS_MODEL`, voice `ANNOUNCER_VOICE`, default
+onyx), keyed by `ANNOUNCER_OPENAI_API_KEY` else the DnD app's
+`DND_OPENAI_API_KEY` in the same project. Hosts only (signed in with an email
+and owning a room). Each clip is kept in `announcer_clips` (0031, service role
+only, pruned after 30 days) and replayed free. New clips are capped through
+`ai_quota_take`: `ANNOUNCER_USER_DAILY_CAP` (30) per account, 3× per IP,
+`ANNOUNCER_DAILY_CAP` (120) app-wide, inside `AI_GLOBAL_DAILY_CAP`. About 30 s
+of audio a bout, so roughly 10¢ a 13-bout card. Any failure falls back to the
+browser voice. In TV mode the first 🎤 tap arms auto intros (`anAuto` from
+`updateFNLive`): the live bout is announced once as it comes up; leaving TV
+mode disarms it. Bump `STYLE_VERSION` when `INSTRUCTIONS` change.
+
 ## Fight Night Bingo (no backend)
 
 FN Mode's live view has a folded `#fnl-bingo` panel under League tonight (the
@@ -1567,7 +1594,8 @@ select m, ok from (values
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),
   ('0027 room recaps',             to_regclass('public.room_recaps') is not null),
   ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null),
-  ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish'))
+  ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish')),
+  ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null)
 ) t(m, ok);
 ```
 
