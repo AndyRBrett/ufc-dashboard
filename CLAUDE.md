@@ -55,6 +55,7 @@ other.
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
 | `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, or writing a name as HTML |
 | `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
+| `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1484,6 +1485,22 @@ The live header (`.fnl-hdr`) must stay at least as tall as the fixed FN Mode
 over the fight arrows. A shorter header left it covering the › arrow and Andy
 couldn't leave the view (2026-12-05); smoke checks the ✕ is clear.
 
+## Finish calls between rounds (0029)
+
+`// finish-calls:start … :end` in index.html, `fcRender` from `updateFNLive`.
+Before each round of the bout on screen, each player calls "finish this round"
+or "goes the distance". The open round is the one after the latest started:
+ESPN's live `status.period` when ESPN has the bout, else the room owner's
+bell (`ring_round`, stored in `round_bells`), else, with no room race, the
+player's own bell on the device. The result closes every call. Scoring:
+3 for a finish called for the round it came in, 1 for "goes the distance" on
+a decision or draw, 0 otherwise, and a no contest voids the bout's calls.
+Calls live on the device (`ufc_finish_calls`) and, for an email account, in
+`finish_calls` through `call_finish`, which refuses a round once a bell for it
+has rung in any room the player is in. `room_finish_calls(room, date)` returns
+members' calls plus the room's bells (null user_id, call `bell`), re-read every
+15 seconds while the panel is up. No spend.
+
 ## Fight Night Bingo (no backend)
 
 FN Mode's live view has a folded `#fnl-bingo` panel under League tonight (the
@@ -1549,7 +1566,8 @@ select m, ok from (values
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),
   ('0027 room recaps',             to_regclass('public.room_recaps') is not null),
-  ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null)
+  ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null),
+  ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish'))
 ) t(m, ok);
 ```
 
