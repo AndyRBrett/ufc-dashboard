@@ -3690,6 +3690,11 @@ function ratesDateNote(s,nowMs){
   if(!s.rates_at)return "Strike and takedown numbers (date unavailable)";
   return statsAsOf(s,nowMs);
 }
+// The date line under a fighter's own stats (Profile modal, Compare sheet):
+// the rates line where the fighter has rates, so an entry carried over from
+// UFCStats with no saved date says "date unavailable" instead of nothing;
+// otherwise statsAsOf's "last updated" line for an entry over three weeks old.
+function statsDateLine(s,nowMs){return ratesDateNote(s,nowMs)||statsAsOf(s,nowMs);}
 // Stat value for display: "—" when the fighter has no fight data to derive it from.
 function statVal(s,v,suffix){return (noFightData(s)||v==null)?"—":(v||0)+(suffix||"");}
 // Whole-years age from a scraped DOB string. Returns null when the DOB is
@@ -5539,7 +5544,7 @@ function openStats(idx,side){
     if(_dec>=0)finsec.appendChild(finRow("Decision",_dec,Math.round(_dec/_mwins*100)));
     bars.appendChild(finsec);
   }
-  var _asOf=statsAsOf(s);
+  var _asOf=statsDateLine(s);
   if(_asOf){
     var ao=document.createElement("div");ao.className="stats-asof";
     ao.style.cssText="margin-top:8px;font-size:11px;color:var(--muted);text-align:center";
@@ -7215,7 +7220,7 @@ function openCmp(f1,f2){
     }
     var notes=[];
     if(!nd1&&!nd2&&(nr1||nr2))notes.push((nr1&&nr2?"Neither fighter has":(nr1?f1.n:f2.n)+" has no")+" strike or takedown numbers on file yet.");
-    [[f1,s1],[f2,s2]].forEach(function(p){var a=statsAsOf(p[1]);if(a)notes.push(p[0].n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".");});
+    [[f1,s1],[f2,s2]].forEach(function(p){var a=statsDateLine(p[1]);if(a)notes.push(p[0].n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".");});
     notes.forEach(function(t){
       var an=document.createElement("div");an.className="stats-asof";
       an.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:4px 0 0";

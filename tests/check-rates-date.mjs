@@ -1,5 +1,5 @@
 // check:ratesdate — each fighter's stats date on the Live tab's Tale of the
-// Tape and the Fantasy fighter card.
+// Tape, the Fantasy fighter card, the Profile modal and the Compare sheet.
 //
 // Guards ratesDateNote and _tapeRatesNotes: a fighter with a saved rates date
 // reads "as of <date>" (flagged when they've fought since), one with rates but
@@ -61,6 +61,15 @@ check("pick-view tape calls _tapeRatesNotes", html.includes("_tapeAppend(tape,ro
 const card = slice("function _fzFighterCard(", "function openFantasy(");
 check("Fantasy card shows ratesDateNote", /ratesDateNote\(st\)/.test(card) && card.includes('"fz-fc-asof"'));
 check("styles exist", html.includes(".fnl-tape-asof{") && html.includes(".fz-fc-asof{"));
+
+// Profile and Compare: same words, and an undated fighter is no longer silent.
+check("profile line: saved date", ctx.statsDateLine(STATS["Dated Fighter"], now) === "Strike and takedown numbers as of Nov 26, 2026");
+check("profile line: undated rates say date unavailable", ctx.statsDateLine(STATS["Undated Fighter"], now) === "Strike and takedown numbers (date unavailable)");
+check("profile line: no rates and fresh entry, no line", ctx.statsDateLine(STATS["New Fighter"], now) === "");
+check("profile line: no rates but an old entry says when it last updated",
+  ctx.statsDateLine({ fetched_at: "2026-10-01T00:00:00Z" }, now) === "Stats last updated Oct 1, 2026");
+check("Profile modal uses statsDateLine", html.includes("var _asOf=statsDateLine(s);"));
+check("Compare sheet uses statsDateLine", html.includes("forEach(function(p){var a=statsDateLine(p[1]);"));
 
 if (failures) { console.error(failures + " failed"); process.exit(1); }
 console.log("rates date checks passed");
