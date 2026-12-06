@@ -198,6 +198,10 @@ between the scrape and the commit.
   1:48", or "Fight over — result coming…" once ESPN has it final. A failed read
   leaves "waiting on result". Same App Store rule: remove it, and
   `site.api.espn.com` from the CSP. `check:espnlive` holds it.
+- **Card start times come from ESPN, not UFC.com.** UFC.com's terms forbid
+  scraping, so since 2026-12-06 `official_times.py` reads ESPN's per-bout
+  start times instead (see "Official card times" below). Same App Store rule:
+  remove it before submitting; `TIMES_ESPN=0` switches it off.
 - **Non-UFC cards get fight mode too.** A PFL / RIZIN / DWCS card in
   `events-extra.json` dated today or yesterday (UTC), with a bout missing its
   `winner`, makes `kick-scraper` live (`extraLive`) and opens `extra.py`'s gate
@@ -571,7 +575,7 @@ directions at all three boundaries, and is mutation-tested against each half.
 Which bouts sit in which segment is first inferred from **bout order**
 (`parse_upcoming_card` throws Wikipedia's section headings away;
 `_MAIN_CARD_SIZE` and `_PRELIM_CARD_SIZE` pin the 5 / 4 / rest shape), then
-corrected from UFC.com's own split when a fresh reading exists: see the next
+corrected from the official-times reading's own split when a fresh reading exists: see the next
 section.
 
 ## One fight at a time, and nobody sees a pick before it locks
@@ -613,7 +617,7 @@ player whose picks on the card are all still hidden as "🙈 N picked", and the
 nudge list counts hidden picks as picked. Before it, This Event showed only the
 viewer and offered to nudge a player who had picked the whole card.
 
-## Card clocks and segments come from UFC.com
+## Card clocks and segments come from ESPN's per-bout times
 
 scrape.py's own clock is a guess: slot tables (`_default_main_time`,
 `_INTL_REGION_SLOTS`), ESPN's event `date` for international cards (sometimes
@@ -623,13 +627,26 @@ pins. Its segment split is a guess too: bout order against `_MAIN_CARD_SIZE` /
 21:00, and two Fight Nights ran six-bout main cards the split cut to five, so a
 main-card bout would have locked at the 5pm prelim bell.
 
-`official_times.py` reads each card's UFC.com event page (every segment's start
-timestamp, the bouts listed under each) into `official-times.json`. It runs in
+`official_times.py` reads each card from ESPN's scoreboard into
+`official-times.json`. ESPN gives every bout its own start time and the bouts
+of one segment share it, so the latest start is the main card, the one before
+it the prelims, the one before that the early prelims (UFC 335 on 2026-12-06:
+the same three clocks and split UFC.com published). Until 2026-12-06 it read
+UFC.com's event pages; UFC.com's terms forbid scraping, so don't go back to
+them. ESPN is public but unlicensed: **remove before any App Store launch**
+(`TIMES_ESPN=0` switches it off; readings age out and the guesses stand).
+
+ESPN's times are looser than UFC.com's page was (a placeholder bout at its own
+time weeks out; Adesanya vs. Kopylov's prelims at 14:50 UTC against UFC.com's
+15:00), so a reading is kept only when it reads as a card: TBA bouts left out,
+three start times at most, at least `MIN_MAIN_BOUTS` (3) named bouts at the
+main-card start, the main card within a day of the card's date. Anything else
+is no reading, recorded with its reason. It runs in
 `update.yml` **before** `scrape.py` (free, no quota, `continue-on-error`,
 re-read every 1h within 2 days, 3h within a week, 12h out to 21 days;
 `OFFICIAL_TIMES_FORCE=1` bypasses that). A failed read keeps the last good
-reading; an empty segment block beside populated ones (a Fight Night's
-early-prelims placeholder) is dropped.
+reading. It tries the card's own date's scoreboard, then the next day, then
+the day before, and fetches each scoreboard once per run.
 
 `scrape.apply_official_times` then overrides the guess when the reading is
 fresh (`OFFICIAL_MAX_AGE_H`, 48h): its clocks replace main / prelim / early, but
@@ -646,16 +663,16 @@ would freeze live results):
 
 - `time-mismatch`: a segment clock differs (whole instants, date and clock),
   saying whether picks lock late or early
-- `segment-mismatch`: a bout's label disagrees with UFC.com's split
+- `segment-mismatch`: a bout's label disagrees with the reading's split
 - `time-unconfirmed`: a card within 7 days with no reading, or a reading
   missing a segment the card runs
 - `time-stale`: a card within 2 days last confirmed more than 24h ago
 
 After a fresh reading these should be quiet; one that persists means the
 scraper refused the reading (stale, wrong date, too few names matched). The
-guess tables and `_TIME_OVERRIDES` stay as the fallback for a card UFC.com
-hasn't published yet or a run where it can't be read; don't add new pins for
-a card UFC.com lists. `tests/test_official_times.py` holds the parser, the
+guess tables and `_TIME_OVERRIDES` stay as the fallback for a card ESPN
+hasn't filled in yet or a run where it can't be read; don't add new pins for
+a card the reading covers. `tests/test_official_times.py` holds the parser, the
 scraper's use of it and the checks (mutation-tested, clock pinned).
 
 ## The database enforces the pick lock too

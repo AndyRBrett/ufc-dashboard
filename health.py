@@ -320,14 +320,17 @@ def _has_fight_data(st):
 # --- official card times (official_times.py) --------------------------------
 #
 # scrape.py guesses each card's clock from a slot table; official_times.py reads
-# what UFC.com publishes. Until that reading has earned the right to replace the
-# guess, it only reports here, and only as WARN: a wrong clock is a data gap the
-# tracking issue should shout about, never a reason to hold back live results.
+# ESPN's per-bout start times (it read UFC.com's event pages until 2026-12-06,
+# when UFC.com's no-scraping terms ruled that out). It only reports here, and
+# only as WARN: a wrong clock is a data gap the tracking issue should shout
+# about, never a reason to hold back live results.
 
-# data.js clock field for each UFC.com segment.
+# Who the reading comes from, as the findings name it.
+OFFICIAL_SOURCE = "ESPN"
+# data.js clock field for each segment of the reading.
 _SEG_FIELD = (("main", "time", "main card"), ("prelim", "prelimTime", "prelims"),
               ("early", "earlyPrelimTime", "early prelims"))
-# A card this close with no UFC.com reading is worth a warning.
+# A card this close with no reading is worth a warning.
 OFFICIAL_CONFIRM_DAYS = IMMINENT_DAYS
 # A reading older than this, for a card within CRITICAL_DAYS, may have missed a
 # late move.
@@ -392,7 +395,7 @@ def bout_segments(reading):
 
 
 def segment_of(segments, a, b):
-    """UFC.com's segment for the bout a vs. b, or None: full names first,
+    """The reading's segment for the bout a vs. b, or None: full names first,
     then surnames ("Wang Cong" / "Cong Wang" match either way round)."""
     full, sur = _bout_keys(a, b)
     return segments.get(full) or segments.get(sur)
@@ -422,7 +425,7 @@ def _instant_diff(our_date, our_hhmm, their_date, their_hhmm):
 
 def official_findings(upcoming, official, now):
     """WARN findings comparing data.js's clocks and segment split with the
-    UFC.com reading in official-times.json."""
+    ESPN reading in official-times.json (official_times.py)."""
     out = []
     cards = (official or {}).get("cards", {}) or {}
     today = now.date()
@@ -438,7 +441,7 @@ def official_findings(upcoming, official, now):
                 why = rd.get("error") or "not read yet"
                 out.append({"check": "time-unconfirmed", **tag, "message":
                             f"{ev['name']} ({d}d out): start times not confirmed "
-                            f"against UFC.com ({why})"})
+                            f"against {OFFICIAL_SOURCE} ({why})"})
             continue
         # The segments this card runs. A reading that lacks one of them has
         # checked nothing about that clock, which is not the same as agreeing.
@@ -453,7 +456,7 @@ def official_findings(upcoming, official, now):
             if not want:
                 if seg in expected:
                     out.append({"check": "time-unconfirmed", **tag, "segment": seg,
-                                "message": f"{ev['name']} ({d}d out): UFC.com reading "
+                                "message": f"{ev['name']} ({d}d out): {OFFICIAL_SOURCE} reading "
                                            f"has no {label} time, so it is unchecked"})
                 continue
             have = ev.get(field) or ""
@@ -462,7 +465,7 @@ def official_findings(upcoming, official, now):
                     continue
                 out.append({"check": "time-mismatch", **tag, "segment": seg,
                             "message": f"{ev['name']} ({d}d out): {label} has no "
-                                       f"time here, UFC.com says {want} ET"})
+                                       f"time here, {OFFICIAL_SOURCE} says {want} ET"})
                 continue
             # The app pins every clock to the card's own date, so compare whole
             # instants: an identical HH:MM a day apart is a 24h lock error.
@@ -477,10 +480,10 @@ def official_findings(upcoming, official, now):
                           if theirs_day != ev["date"] else ("", ""))
             out.append({"check": "time-mismatch", **tag, "segment": seg,
                         "message": f"{ev['name']} ({d}d out): {label} is {have} ET"
-                                   f"{ours} here, UFC.com says {want} ET{them} "
+                                   f"{ours} here, {OFFICIAL_SOURCE} says {want} ET{them} "
                                    f"({when})"})
         # Which segment each bout sits in decides when it locks, and scrape.py
-        # infers that from bout order. Compare it with UFC.com's own split.
+        # infers that from bout order. Compare it with the reading's own split.
         theirs = bout_segments(rd)
         if theirs:
             for f in ev["fights"]:
@@ -489,7 +492,7 @@ def official_findings(upcoming, official, now):
                     out.append({"check": "segment-mismatch", **tag,
                                 "message": f"{ev['name']} ({d}d out): {f['f1']} vs. "
                                            f"{f['f2']} is labelled {f['lbl']} here, "
-                                           f"UFC.com lists it under "
+                                           f"{OFFICIAL_SOURCE} lists it under "
                                            f"{dict((s, l) for s, _, l in _SEG_FIELD)[seg]}"})
         if d <= CRITICAL_DAYS and rd.get("confirmed_at"):
             try:
@@ -500,7 +503,7 @@ def official_findings(upcoming, official, now):
             if age > OFFICIAL_STALE_HOURS:
                 out.append({"check": "time-stale", **tag, "message":
                             f"{ev['name']} ({d}d out): last confirmed against "
-                            f"UFC.com {age:.0f}h ago"
+                            f"{OFFICIAL_SOURCE} {age:.0f}h ago"
                             + (f" ({rd['error']})" if rd.get("error") else "")})
     return out
 
@@ -764,7 +767,7 @@ def check(text, baseline_text=None, now=None, odds_state=None, official=None):
             add("WARN", "odds-quota",
                 f"Odds API quota down to {rem} requests — {tail}")
 
-    # --- the clock against UFC.com (official_times.py, shadow mode) --------
+    # --- the clock against ESPN's per-bout times (official_times.py) -------
     if official is not None:
         for f in official_findings(upcoming, official, now):
             add("WARN", f.pop("check"), f.pop("message"), **f)
