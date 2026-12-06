@@ -1,11 +1,18 @@
 {
-  "generated_at": "2026-12-06T19:56:07Z",
+  "generated_at": "2026-12-06T21:01:13Z",
   "summary": {
     "events": 10,
     "block": 0,
-    "warn": 1
+    "warn": 2
   },
   "findings": [
+    {
+      "severity": "WARN",
+      "check": "start-time-changed",
+      "message": "UFC 335: Oliveira vs. Lopes (6d out): prelim start moved 19:00 \u2192 18:00 ET",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12"
+    },
     {
       "severity": "WARN",
       "check": "odds-missing-some",
