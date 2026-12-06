@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-06T00:40:22Z",
- "source": "https://www.ufc.com",
+ "generated_at": "2026-12-06T02:35:26Z",
+ "source": "ESPN",
  "cards": {
   "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
    "name": "UFC Fight Night: Adesanya vs. Kopylov",
    "date": "2026-12-05",
-   "checked_at": "2026-12-06T00:40:22Z",
-   "url": "https://www.ufc.com/event/ufc-fight-night-december-05-2026",
+   "checked_at": "2026-12-06T02:35:26Z",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261205",
    "status": 200,
    "segments": {
     "main": {
@@ -15,74 +15,74 @@
      "utc": "2026-12-05T18:00:00Z"
     },
     "prelim": {
-     "et": "10:00",
+     "et": "09:50",
      "date": "2026-12-05",
-     "utc": "2026-12-05T15:00:00Z"
+     "utc": "2026-12-05T14:50:00Z"
     }
    },
    "bouts": {
     "main": [
      [
-      "Israel Adesanya",
-      "Roman Kopylov"
-     ],
-     [
-      "Ian Machado Garry",
-      "Yaroslav Amosov"
-     ],
-     [
-      "Luke Riley",
-      "Gabriel Santos"
-     ],
-     [
-      "Levan Chokheli",
-      "Islam Dulatov"
+      "Ion Cutelaba",
+      "Magomed Tuchalov"
      ],
      [
       "Mairon Santos",
       "Akbar Abdullaev"
      ],
      [
-      "Magomed Tuchalov",
-      "Ion Cutelaba"
+      "Levan Chokheli",
+      "Islam Dulatov"
+     ],
+     [
+      "Gabriel Santos",
+      "Luke Riley"
+     ],
+     [
+      "Yaroslav Amosov",
+      "Ian Machado Garry"
+     ],
+     [
+      "Israel Adesanya",
+      "Roman Kopylov"
      ]
     ],
     "prelim": [
      [
-      "Uran Satybaldiev",
-      "Ivan Gnizditskiy"
+      "Robert Bryczek",
+      "Anvarbek Daniyalbekov"
      ],
      [
-      "Abdul Hussein",
-      "Hecher Sosa"
+      "JunYong Park",
+      "Marco Tulio"
      ],
      [
-      "Mateusz Rębecki",
-      "Elves Brener"
-     ],
-     [
-      "Modestino Rodrigues",
-      "Matthieu Duclos"
+      "Mehemmedeli Osmanli",
+      "Pavel Andrusca"
      ],
      [
       "Bruno Silva",
       "Jafel Filho"
      ],
      [
-      "Pavel Andrusca",
-      "Mahammadali Osmanli"
+      "Matthieu Letho Duclos",
+      "Modestino Rodrigues"
      ],
      [
-      "Marco Tulio",
-      "JunYong Park"
+      "Mateusz Rębecki",
+      "Elves Brener"
      ],
      [
-      "Anvarbek Daniyalbekov",
-      "Robert Bryczek"
+      "Abdul Hussein",
+      "Hecher Sosa"
+     ],
+     [
+      "Uran Satybaldiev",
+      "Ivan Gnizditskiy"
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T00:40:22Z"
+   "confirmed_at": "2026-12-06T02:35:26Z"
   },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
