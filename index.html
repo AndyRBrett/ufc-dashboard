@@ -1311,6 +1311,25 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-stake-d{font-size:10px}
 .fnl-stake-d.up{color:#3ad07a}.fnl-stake-d.down{color:#e8505b}
 .fnl-tape{margin:0 16px 12px}
+.fnl-tvbtn{flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:15px;line-height:1;padding:5px 8px;cursor:pointer}
+.fnl-tvbtn[aria-pressed="true"]{background:rgba(212,175,55,.2);border-color:rgba(212,175,55,.5)}
+.fnl-tvjoin{position:absolute;right:2vw;bottom:2vw;z-index:4;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:14px;background:rgba(0,0,0,.72);border:1px solid rgba(212,175,55,.35)}
+.fnl-tvjoin canvas{width:min(17vh,180px);height:min(17vh,180px);border-radius:6px;image-rendering:pixelated}
+.fnl-tvjoin-tx{display:flex;flex-direction:column;gap:4px;max-width:16ch}
+.fnl-tvjoin-tx b{font-size:clamp(14px,1.6vw,22px);color:#fff}
+.fnl-tvjoin-tx span{font-size:clamp(11px,1.1vw,16px);color:rgba(255,255,255,.65)}
+.fnl-tvjoin[hidden]{display:none}
+/* TV party mode: landscape, two columns, bigger type, ticker always up. */
+.fn-tv .fnl-scroll{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:2.5vw;align-content:start;padding:0 1vw 22vh}
+.fn-tv .fnl-scroll>*{grid-column:1}
+.fn-tv .fnl-panel{grid-column:2;grid-row:1 / span 4}
+.fn-tv .fnl-bingo{grid-column:2;grid-row:5 / span 6}
+.fn-tv #fnl-more,.fn-tv .fnl-react,.fn-tv .fnl-tksum,.fn-tv .fnl-jump,.fn-tv .fnl-arrow{display:none}
+.fn-tv #fnLiveBody .fnl-ticker:not(:empty){display:block}
+.fn-mode.fn-tv{inset:0!important;padding:0}
+.fn-tv #fnLiveBody{max-width:none}
+@media (min-width:1100px){.fn-tv #fnLiveBody{zoom:1.3}}
+@media (min-width:1700px){.fn-tv #fnLiveBody{zoom:1.6}}
 .fnl-bingo>summary{text-transform:none;letter-spacing:.02em;font-size:12px;color:rgba(255,255,255,.75)}
 .bg-body{padding:2px 0 6px}
 .bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 10px}
@@ -2078,6 +2097,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <span class="fnl-live-dot">LIVE</span>
       <div class="fnl-hdr-ev" id="fnl-ev"></div>
       <span class="fnl-checked" id="fnlChecked"></span>
+      <button type="button" class="fnl-tvbtn" id="fnl-tvbtn" onclick="tvToggle()" aria-pressed="false" title="TV party mode" aria-label="TV party mode">📺</button>
     </div>
     <div class="fnl-scroll">
       <!-- Glance zone: which fight, who's in it, your pick, how it stands, your
@@ -2113,6 +2133,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <button onclick="fnReact('💀')">💀</button>
       <button onclick="fnReact('🤣')">🤣</button>
     </div>
+    <div class="fnl-tvjoin" id="fnl-tvjoin" hidden><canvas id="fnl-tvqr" width="1" height="1" role="img" aria-label="QR code to join"></canvas><div class="fnl-tvjoin-tx"><b id="fnl-tvjoin-hd"></b><span id="fnl-tvjoin-sub"></span></div></div>
   </div>
   <div class="fnl-floats" id="fnl-floats"></div>
 </div>
@@ -6659,6 +6680,7 @@ function openFN(evArg){
 }
 function closeFN(){
   var m=document.getElementById("fnMode");
+  if(typeof tvToggle==="function")tvToggle(false);
   m.classList.remove("open");m.classList.remove("fn-mode-live");unlockScroll();
   fnLive=false;fnAutoFollow=true;_fnPreShown=null;
   var fl=document.getElementById("fnl-floats");if(fl)fl.innerHTML="";
@@ -7099,6 +7121,7 @@ function updateFNLive(){
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
+  if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -8278,6 +8301,8 @@ var WHATS_NEW=[
    desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed folds into one line of reaction counts until you tap it."}
   ,{id:"2026-12-06-fight-night-bingo",emoji:"🎱",title:"Fight Night Bingo",
    desc:"Everyone gets a bingo card of fight-night squares, like a first-round finish, a split decision or you calling an underdog. Squares mark themselves as results land in the live view, and the first full row, column or diagonal in your room takes the night."}
+  ,{id:"2026-12-06-tv-party-mode",emoji:"📺",title:"TV party mode",
+   desc:"Hosting fight night? Open the live view on a laptop or cast it to the TV and tap 📺. The current fight and pick split sit on the left, your room's standings and bingo on the right, the ticker runs along the bottom, and a QR code lets friends join the room from their phones."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12924,6 +12949,179 @@ function bingoRender(ev,fights){
   if(race.length>6){var more=document.createElement("div");more.className="bg-race-more";more.textContent="+"+(race.length-6)+" more playing";body.appendChild(more);}
 }
 // fn-bingo:end
+// tv-qr:start
+// A small QR encoder for the TV screen's "scan to join" code: byte mode, error
+// correction M, versions 1-10 (a join link fits in version 4 or 5). No
+// library and no network: the code is drawn on a canvas from the link.
+var QR_M={ // version: [ec codewords per block, [[blocks, data codewords], ...]]
+  1:[10,[[1,16]]],2:[16,[[1,28]]],3:[26,[[1,44]]],4:[18,[[2,32]]],5:[24,[[2,43]]],
+  6:[16,[[4,27]]],7:[18,[[4,31]]],8:[22,[[2,38],[2,39]]],9:[22,[[3,36],[2,37]]],10:[26,[[4,43],[1,44]]]};
+var QR_ALIGN={2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+var _qrExp=[],_qrLog=[];
+(function(){var x=1;for(var i=0;i<255;i++){_qrExp[i]=x;_qrLog[x]=i;x<<=1;if(x&256)x^=0x11d;}for(i=255;i<512;i++)_qrExp[i]=_qrExp[i-255];})();
+function _qrMul(a,b){return a&&b?_qrExp[_qrLog[a]+_qrLog[b]]:0;}
+function _qrEc(data,n){
+  var gen=[1];
+  for(var i=0;i<n;i++){var next=new Array(gen.length+1).fill(0);for(var j=0;j<gen.length;j++){next[j]^=gen[j];next[j+1]^=_qrMul(gen[j],_qrExp[i]);}gen=next;}
+  var rem=data.concat(new Array(n).fill(0));
+  for(i=0;i<data.length;i++){var c=rem[i];if(c)for(j=1;j<gen.length;j++)rem[i+j]^=_qrMul(gen[j],c);}
+  return rem.slice(data.length);
+}
+function _qrBytes(text){return Array.prototype.slice.call(new TextEncoder().encode(String(text)));}
+// The matrix as rows of 0/1, or null when the text is too long.
+function qrMatrix(text,forceMask){
+  var bytes=_qrBytes(text),ver=0,cap;
+  for(var v=1;v<=10;v++){
+    cap=QR_M[v][1].reduce(function(s,g){return s+g[0]*g[1];},0);
+    if(4+(v<10?8:16)+bytes.length*8<=cap*8){ver=v;break;}
+  }
+  if(!ver)return null;
+  var bits=[];
+  function put(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>i)&1);}
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(function(b){put(b,8);});
+  put(0,Math.min(4,cap*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  var data=[];for(var i=0;i<bits.length;i+=8){var b=0;for(var j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+  for(var p=0;data.length<cap;p++)data.push(p%2?0x11:0xec);
+  // Split into blocks, add error correction, interleave.
+  var ecn=QR_M[ver][0],blocks=[],at=0;
+  QR_M[ver][1].forEach(function(g){for(var k=0;k<g[0];k++){var d=data.slice(at,at+g[1]);at+=g[1];blocks.push({d:d,e:_qrEc(d,ecn)});}});
+  var out=[],most=Math.max.apply(null,blocks.map(function(x){return x.d.length;}));
+  for(i=0;i<most;i++)blocks.forEach(function(x){if(i<x.d.length)out.push(x.d[i]);});
+  for(i=0;i<ecn;i++)blocks.forEach(function(x){out.push(x.e[i]);});
+  var size=17+4*ver,m=[],fn=[];
+  for(i=0;i<size;i++){m.push(new Array(size).fill(0));fn.push(new Array(size).fill(false));}
+  function set(r,c,val){if(r<0||c<0||r>=size||c>=size)return;m[r][c]=val?1:0;fn[r][c]=true;}
+  function finder(r,c){for(var y=-1;y<=7;y++)for(var x=-1;x<=7;x++){var on=y>=0&&y<=6&&x>=0&&x<=6&&(y===0||y===6||x===0||x===6||(y>=2&&y<=4&&x>=2&&x<=4));set(r+y,c+x,on);}}
+  finder(0,0);finder(0,size-7);finder(size-7,0);
+  for(i=8;i<size-8;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  var al=QR_ALIGN[ver]||[];
+  al.forEach(function(r,ai){al.forEach(function(c,aj){
+    var last=al.length-1;
+    if((ai===0&&aj===0)||(ai===0&&aj===last)||(ai===last&&aj===0))return;
+    for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)set(r+y,c+x,Math.max(Math.abs(y),Math.abs(x))!==1);
+  });});
+  // Reserve format (and version) areas; filled after masking.
+  for(i=0;i<9;i++){fn[8][i]=fn[i][8]=true;}
+  for(i=0;i<8;i++){fn[8][size-1-i]=fn[size-1-i][8]=true;}
+  set(size-8,8,1);
+  if(ver>=7)for(i=0;i<18;i++){fn[size-11+i%3][Math.floor(i/3)]=fn[Math.floor(i/3)][size-11+i%3]=true;}
+  // Data in the zigzag.
+  var bitAt=0,total=out.length*8;
+  for(var col=size-1;col>0;col-=2){
+    if(col===6)col=5;
+    for(var k2=0;k2<size;k2++){
+      var row=((col+1)&2)===0?size-1-k2:k2;
+      for(var s=0;s<2;s++){var cc=col-s;if(fn[row][cc])continue;
+        m[row][cc]=bitAt<total?(out[bitAt>>3]>>(7-(bitAt&7)))&1:0;bitAt++;}
+    }
+  }
+  var MASKS=[function(r,c){return (r+c)%2===0;},function(r){return r%2===0;},function(r,c){return c%3===0;},function(r,c){return (r+c)%3===0;},
+    function(r,c){return (Math.floor(r/2)+Math.floor(c/3))%2===0;},function(r,c){return r*c%2+r*c%3===0;},function(r,c){return (r*c%2+r*c%3)%2===0;},function(r,c){return ((r+c)%2+r*c%3)%2===0;}];
+  function build(mask){
+    var g=m.map(function(row,r){return row.map(function(v2,c){return fn[r][c]?v2:v2^(MASKS[mask](r,c)?1:0);});});
+    var data5=mask,rem=data5;for(var i2=0;i2<10;i2++)rem=(rem<<1)^((rem>>9)*0x537);
+    var fmt=((data5<<10)|rem)^0x5412; // level M is 00
+    function bit(i){return (fmt>>i)&1;}
+    for(i2=0;i2<=5;i2++)g[i2][8]=bit(i2);
+    g[7][8]=bit(6);g[8][8]=bit(7);g[8][7]=bit(8);
+    for(i2=9;i2<15;i2++)g[8][14-i2]=bit(i2);
+    for(i2=0;i2<8;i2++)g[8][size-1-i2]=bit(i2);
+    for(i2=8;i2<15;i2++)g[size-15+i2][8]=bit(i2);
+    g[size-8][8]=1;
+    if(ver>=7){var vr=ver;for(i2=0;i2<12;i2++)vr=(vr<<1)^((vr>>11)*0x1f25);var vi=(ver<<12)|vr;
+      for(i2=0;i2<18;i2++){var vb=(vi>>i2)&1,a=Math.floor(i2/3),b3=size-11+i2%3;g[a][b3]=vb;g[b3][a]=vb;}}
+    return g;
+  }
+  function penalty(g){
+    var n=g.length,score=0,r,c,run,dark=0;
+    for(var pass=0;pass<2;pass++)for(r=0;r<n;r++){run=1;for(c=1;c<=n;c++){var cur=c<n?(pass?g[c][r]:g[r][c]):-1,prev=pass?g[c-1][r]:g[r][c-1];if(cur===prev)run++;else{if(run>=5)score+=run-2;run=1;}}}
+    for(r=0;r<n-1;r++)for(c=0;c<n-1;c++){var q=g[r][c];if(q===g[r+1][c]&&q===g[r][c+1]&&q===g[r+1][c+1])score+=3;}
+    var pat=[1,0,1,1,1,0,1,0,0,0,0],pat2=pat.slice().reverse();
+    for(r=0;r<n;r++)for(c=0;c<=n-11;c++){var h1=true,h2=true,v1=true,v4=true;for(var t=0;t<11;t++){if(g[r][c+t]!==pat[t])h1=false;if(g[r][c+t]!==pat2[t])h2=false;if(g[c+t][r]!==pat[t])v1=false;if(g[c+t][r]!==pat2[t])v4=false;}score+=40*(h1+h2+v1+v4);}
+    for(r=0;r<n;r++)for(c=0;c<n;c++)dark+=g[r][c];
+    score+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10;
+    return score;
+  }
+  if(forceMask!=null)return build(forceMask);
+  var best=null,bestScore=Infinity;
+  for(var mk=0;mk<8;mk++){var g2=build(mk),sc=penalty(g2);if(sc<bestScore){best=g2;bestScore=sc;}}
+  return best;
+}
+function qrDraw(canvas,text,px){
+  var m=qrMatrix(text);if(!canvas||!m)return false;
+  var quiet=4,n=m.length+quiet*2,scale=Math.max(2,Math.floor((px||220)/n));
+  canvas.width=canvas.height=n*scale;
+  var ctx=canvas.getContext("2d");if(!ctx)return false;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#000";
+  for(var r=0;r<m.length;r++)for(var c=0;c<m.length;c++)if(m[r][c])ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+  return true;
+}
+// tv-qr:end
+// tv-mode:start
+// TV party mode: the live view laid out for a TV in landscape (the current
+// fight and pick split on the left, the room's standings and bingo on the
+// right, the ticker along the bottom) with a QR code that joins the room.
+// 📺 in the live header toggles it; ?tv=1 opens tonight's card in it. It asks
+// for full screen and keeps the screen awake while it's on. Nothing new is
+// stored or fetched: the QR is drawn from the room's own invite link.
+var _tv={on:false,lock:null,url:"",fs:false};
+function tvJoinInfo(){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(r&&r.code)return {url:roomInviteUrl(r),hd:"Scan to join "+(r.name||"the room"),sub:"Room code "+r.code};
+  return {url:location.origin+location.pathname,hd:"Scan to play along",sub:"Make your picks on your phone"};
+}
+function _tvWake(){
+  if(!_tv.on||_tv.lock||!navigator.wakeLock||document.visibilityState!=="visible")return;
+  navigator.wakeLock.request("screen").then(function(l){_tv.lock=l;l.addEventListener("release",function(){_tv.lock=null;});}).catch(function(){});
+}
+function tvToggle(force){
+  var on=force==null?!_tv.on:!!force;
+  if(on===_tv.on)return;
+  _tv.on=on;
+  var m=document.getElementById("fnMode");if(m)m.classList.toggle("fn-tv",on);
+  var b=document.getElementById("fnl-tvbtn");if(b){b.setAttribute("aria-pressed",String(on));b.title=on?"Leave TV mode":"TV party mode";}
+  if(on){
+    var bg=document.getElementById("fnl-bingo");if(bg)bg.open=true;
+    try{if(!document.fullscreenElement&&m&&m.requestFullscreen){var p=m.requestFullscreen();_tv.fs=true;if(p&&p.catch)p.catch(function(){_tv.fs=false;});}}catch(e){_tv.fs=false;}
+    _tvWake();_tv.url="";tvRender();
+  }else{
+    try{if(_tv.fs&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+    _tv.fs=false;
+    if(_tv.lock){try{_tv.lock.release();}catch(e){}_tv.lock=null;}
+    var j=document.getElementById("fnl-tvjoin");if(j)j.hidden=true;
+  }
+}
+function tvRender(){
+  var j=document.getElementById("fnl-tvjoin");if(!j)return;
+  j.hidden=!_tv.on;
+  if(!_tv.on)return;
+  var info=tvJoinInfo();
+  document.getElementById("fnl-tvjoin-hd").textContent=info.hd;
+  document.getElementById("fnl-tvjoin-sub").textContent=info.sub;
+  if(info.url!==_tv.url){_tv.url=info.url;qrDraw(document.getElementById("fnl-tvqr"),info.url,240);}
+}
+document.addEventListener("visibilitychange",_tvWake);
+// ?tv=1: open tonight's card straight into TV mode (full screen needs a tap,
+// so the 📺 button still offers it).
+function _tvBoot(){
+  var want=false;
+  try{
+    var u=new URL(location.href);
+    if(u.searchParams.has("tv")){
+      want=u.searchParams.get("tv")!=="0";
+      u.searchParams.delete("tv");
+      history.replaceState(null,"",u.pathname+(u.searchParams.toString()?"?"+u.searchParams.toString():"")+u.hash);
+    }
+  }catch(e){}
+  if(!want)return;
+  setTimeout(function(){
+    try{openFN();}catch(e){return;}
+    if(fnLive)tvToggle(true);
+    else toast("TV mode starts when tonight's card goes live");
+  },0);
+}
+// tv-mode:end
 // invites:start
 // Soft-launch prep (0020_founders_invites.sql). Two things, both readers of the
 // database, neither touching scoring:
@@ -15788,6 +15986,7 @@ sportsBoot();
 syncBlocks();
 // Rooms read ?join= before the tap router below rewrites the URL.
 _invitesBoot();   // before the tap router below rewrites the URL, like ?join=
+_tvBoot();        // ?tv=1: tonight's card in TV party mode
 _roomsBoot();
 (function(){
   var params=new URLSearchParams(window.location.search);
