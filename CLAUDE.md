@@ -57,6 +57,7 @@ other.
 | `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
 | `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, or the pro voice used without the host's switch |
 | `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
+| `npm run check:bold-calls` | Bold calls taken after the card starts, votes before it or on your own call, a verdict settled on too few votes or a tie, a non-member reading or voting, calls or votes surviving account deletion, a ticker line or badge for an open call, or a call written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1502,6 +1503,23 @@ has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
 
+## Bold call receipts (0030)
+
+`// bold-calls:start … :end` in index.html: `bcRenderPick` on the fight
+night picking screen (`#fn-bold`, from `updateFN`) and `bcRender` in the live
+view (`#fnl-bold`, from `updateFNLive`). With a room selected on Ranks and an
+email account, each member locks one bold call for the card (3 to 140
+characters) through `make_bold_call`, refused once `card_first_bell` has
+passed. After that, members vote hit or miss on each other's calls through
+`vote_bold_call` (never their own, up to three days after the card).
+`room_bold_calls(room, date)` returns each call with its hit and miss counts
+from current members and the reader's own vote, re-read every 20 seconds
+while fight night is open. `bcVerdict` settles a call at `bcNeed` votes (two,
+or one in a room of two) with more of one than the other; a tie stays open.
+A hit puts 🎯 beside the name in League tonight; a call that settles while the
+live view is open adds a ticker line (`kind:"bold"`), a hit or a miss. No
+spend.
+
 ## Ring-announcer intros (0031)
 
 `// announcer:start … :end` in index.html; 🎤 (`#fnl-anbtn`) in the live
@@ -1595,6 +1613,7 @@ select m, ok from (values
   ('0027 room recaps',             to_regclass('public.room_recaps') is not null),
   ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null),
   ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish')),
+  ('0030 bold calls',              exists(select 1 from pg_proc where proname='make_bold_call')),
   ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null)
 ) t(m, ok);
 ```
