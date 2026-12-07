@@ -1,8 +1,8 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-07T14:50:32.883133+00:00",
+  "last_fetch_at": "2026-12-07T21:20:29.696247+00:00",
   "last_status": 200,
-  "lines_digest": "b3196d67ab8fd3751ef6d1c4e0bcc13f587cc410",
+  "lines_digest": "2d5f3ecb4ae40c6a8beb39918f9c4efc73ef3825",
   "markets": {
     "2026-12-12": {
       "fighters": [
@@ -10,12 +10,12 @@
         "rojas",
         "cavalcanti",
         "montague",
+        "pasley",
+        "tafa",
         "padilla",
         "hooper",
         "gutierrez",
         "haddon",
-        "pasley",
-        "tafa",
         "hill",
         "dyer",
         "pinas",
@@ -171,25 +171,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-07T14:50:32.883133+00:00",
+  "markets_at": "2026-12-07T21:20:29.696247+00:00",
   "next_event_days_out": 5,
   "providers": {
     "the-odds-api": {
       "bouts": 40,
-      "last_fetch_at": "2026-12-07T14:50:32.883133+00:00",
-      "last_ok_at": "2026-12-07T14:50:32.883133+00:00",
+      "last_fetch_at": "2026-12-07T21:20:29.696247+00:00",
+      "last_ok_at": "2026-12-07T21:20:29.696247+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 290
+      "requests_remaining": 285
     },
     "the-odds-api-backup": {
       "bouts": 40,
-      "last_fetch_at": "2026-12-07T14:50:32.883133+00:00",
-      "last_ok_at": "2026-12-07T14:50:32.883133+00:00",
+      "last_fetch_at": "2026-12-07T21:20:29.696247+00:00",
+      "last_ok_at": "2026-12-07T21:20:29.696247+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 458
+      "requests_remaining": 457
     }
   },
-  "requests_remaining": 290
+  "requests_remaining": 285
 }
