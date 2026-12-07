@@ -22,6 +22,7 @@
 #   check:tv        — TV party mode: the QR encoder matches a reference encoder, the join panel shows the room's invite link as text, closing the live view leaves TV mode
 #   check:finish-calls — finish calls open the right round from ESPN and the bell, score 3/1/0 from the result, rank the room and lock a round once its bell rings
 #   check:bold-calls — bold calls lock at the first bell, votes open after it (never on your own call), the verdict needs enough votes, hits badge and both land in the ticker
+#   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
@@ -255,6 +256,9 @@ jobs:
       - name: Bold call receipts
         if: inputs.scope != 'data'
         run: npm run check:bold-calls
+      - name: Ring-announcer intros
+        if: inputs.scope != 'data'
+        run: npm run check:announcer
       - name: Picks scoped by promotion
         if: inputs.scope != 'data'
         run: npm run check:promotion

@@ -63,6 +63,10 @@ jobs:
       # facts (scored server-side, never the caller's) gate the deploy.
       - name: Room recap test
         run: npm run check:recap
+      # announcer-voice spends on OpenAI text-to-speech: hosts only, its caps,
+      # kept clips and the words (built from data.js, never the caller's).
+      - name: Ring-announcer voice test
+        run: npm run check:announcer
 
   deploy:
     needs: validate
@@ -90,6 +94,11 @@ jobs:
       # ROOM_RECAP_ENABLED=1 is set as a function secret (see CLAUDE.md).
       - name: Deploy room-recap
         run: supabase functions deploy room-recap --use-api --project-ref gkccophrdqtqcowmblre
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # Ring-announcer intros in a pro voice: hosts only, capped (see CLAUDE.md).
+      - name: Deploy announcer-voice
+        run: supabase functions deploy announcer-voice --use-api --project-ref gkccophrdqtqcowmblre
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       - name: Deploy check-results

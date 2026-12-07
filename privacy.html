@@ -74,14 +74,14 @@ th{color:var(--muted);font-weight:600}
 <p>Some settings (your theme, which cards you've expanded, photos already looked up) are stored only on your device, in your browser's local storage, and never leave it.</p>
 
 <h2 id="ai">AI features</h2>
-<p>When you tap an AI feature (⚡ AI, 💬 Ask Claude, 🎰 Parlay Picks, the scouting report, FightBot, or Trash Talk), the text needed for that request is sent to an AI provider to write the answer: the fight data, what you typed, and for FightBot or a roast, the relevant players' nicknames, picks and scores. A room recap sends that card's results and the room members' nicknames, picks and scores on it, when someone in the room asks for one. Trash Talk roasts are written by xAI's Grok; everything else is written by Anthropic's Claude. We don't send your email address or account ID to either. Nothing is sent unless you tap the feature, and the first time you do, the app asks before sending anything. You can turn AI features off again under <strong>Menu → Privacy &amp; Safety</strong>.</p>
+<p>When you tap an AI feature (⚡ AI, 💬 Ask Claude, 🎰 Parlay Picks, the scouting report, FightBot, or Trash Talk), the text needed for that request is sent to an AI provider to write the answer: the fight data, what you typed, and for FightBot or a roast, the relevant players' nicknames, picks and scores. A room recap sends that card's results and the room members' nicknames, picks and scores on it, when someone in the room asks for one. Trash Talk roasts are written by xAI's Grok; everything else is written by Anthropic's Claude. If a room host turns on the pro announcer voice, the fighter intro (names, records, heights and ranks from the card, nothing about you) is read aloud by OpenAI's text-to-speech. We don't send your email address or account ID to either. Nothing is sent unless you tap the feature, and the first time you do, the app asks before sending anything. You can turn AI features off again under <strong>Menu → Privacy &amp; Safety</strong>.</p>
 
 <h2>Who we share it with</h2>
 <p>We don't sell or rent personal data, and we don't share it for advertising. It is processed by the services that run the app, only to run it:</p>
 <ul>
 <li><strong>Supabase</strong>: our database, sign-in and server functions.</li>
 <li><strong>GitHub Pages</strong>: hosts the app's files. Like any web host, it sees your IP address when your device loads the app.</li>
-<li><strong>Anthropic</strong> and <strong>xAI</strong>: the AI features above, only when you use them.</li>
+<li><strong>Anthropic</strong> and <strong>xAI</strong>: the AI features above, only when you use them. <strong>OpenAI</strong>: the pro announcer voice, which receives only fighter intros from the card.</li>
 <li><strong>Your browser's push service</strong> (Apple, Google or Mozilla), or <strong>Apple Push Notification service</strong> in the iPhone app: delivers notifications you've turned on.</li>
 <li><strong>Wikipedia / Wikimedia</strong>: your device fetches fighter photos and bios directly from Wikipedia. No account information is included.</li>
 <li><strong>ESPN</strong>: your device loads UFC fighters' headshots directly from ESPN's image server. No account information is included.</li>

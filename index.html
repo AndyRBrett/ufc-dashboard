@@ -2101,6 +2101,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <span class="fnl-live-dot">LIVE</span>
       <div class="fnl-hdr-ev" id="fnl-ev"></div>
       <span class="fnl-checked" id="fnlChecked"></span>
+      <button type="button" class="fnl-tvbtn" id="fnl-anbtn" onclick="anTap()" aria-pressed="false" title="Announce this fight" aria-label="Announce this fight">🎤</button>
       <button type="button" class="fnl-tvbtn" id="fnl-tvbtn" onclick="tvToggle()" aria-pressed="false" title="TV party mode" aria-label="TV party mode">📺</button>
     </div>
     <div class="fnl-scroll">
@@ -6687,6 +6688,7 @@ function openFN(evArg){
 function closeFN(){
   var m=document.getElementById("fnMode");
   if(typeof tvToggle==="function")tvToggle(false);
+  if(typeof anStop==="function")anStop();
   m.classList.remove("open");m.classList.remove("fn-mode-live");unlockScroll();
   fnLive=false;fnAutoFollow=true;_fnPreShown=null;
   var fl=document.getElementById("fnl-floats");if(fl)fl.innerHTML="";
@@ -7132,6 +7134,7 @@ function updateFNLive(){
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
   if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
+  if(typeof anAuto==="function")try{anAuto();}catch(e){console.warn("[announcer]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -8317,6 +8320,8 @@ var WHATS_NEW=[
    desc:"Before each round in the live view, call it: finish this round, or goes the distance. A finish called for the round it lands in is 3 points and the distance is 1, and your room races for the night. Calls lock when the round starts, from ESPN's live round or your room host's bell."}
   ,{id:"2026-12-08-bold-calls",emoji:"🎯",title:"Bold call receipts",
    desc:"Before the card, lock one bold call for the night in your own words. Your room sees it, and once the card starts everyone votes on whether it hit. Hits earn a 🎯 badge beside your name in League tonight, and the ticker shows every hit and miss."}
+  ,{id:"2026-12-09-announcer-intros",emoji:"🎤",title:"Ring-announcer intros",
+   desc:"Tap 🎤 in the live view and the fight on screen gets the full arena intro: blue corner first, height, record, rank and the drawn-out name. In TV mode, the first tap announces each fight as it comes up. Room hosts can switch on a pro announcer voice under Rooms."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11215,6 +11220,17 @@ function renderRoomSheet(){
       var sp2=_rmEl("button","room-act",r.show_picks?"🙈 Hide picks until lock":"👀 Show picks before lock");
       sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
     }
+    if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
+      var anOn=anProOn()&&_aiConsented();
+      var an=_rmEl("button","room-act",anOn?"🎤 Pro announcer voice: on":"🎤 Pro announcer voice: off");
+      an.title="Ring-announcer intros in a pro voice on this device (about 10¢ a card). Off uses your browser's voice, free.";
+      // Turning it on goes through the AI consent sheet, like every other AI feature.
+      an.onclick=function(){
+        if(anOn){anSetPro(false);toast("🎤 Back to the browser's voice");renderRoomSheet();return;}
+        _aiConsentGate().then(function(){anSetPro(true);toast("🎤 Pro announcer voice on for this device");renderRoomSheet();},function(){});
+      };
+      acts.appendChild(an);
+    }
     if(typeof openFantasy==="function"){var fz=_rmEl("button","room-act","🏟️ Fantasy league");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};acts.appendChild(fz);}
     var lv=_rmEl("button","room-act room-act-danger",r.owner_id===USER_ID?"🗑️ Delete room":"🚪 Leave room");lv.onclick=function(){leaveRoom(r.id).then(renderRoomSheet);};
     acts.appendChild(lv);
@@ -13545,6 +13561,178 @@ function qrDraw(canvas,text,px){
   return true;
 }
 // tv-qr:end
+// announcer:start
+// Ring-announcer intros: 🎤 in the live header reads the bout on screen the
+// way the arena announcer does, blue corner first, from the card and the
+// fighters' stats. It uses the browser's own voice, free and offline. A room
+// owner can switch on the pro voice (Rooms → 🎤 Pro announcer voice), stored on
+// their own device: the announcer-voice edge function then voices the same
+// words with OpenAI (about 10¢ a card, each clip kept and replayed free) and
+// the app falls back to the browser's voice if it can't. In TV mode the first
+// 🎤 tap also arms auto intros: each bout is announced once as it comes up.
+// anIntroLines is a copy of supabase/functions/_shared/announcer.js's, so
+// both voices read the same words; check:announcer holds them together.
+var ANNOUNCER_URL=SUPABASE_URL+"/functions/v1/announcer-voice";
+var _an={playing:false,audio:null,clips:{},armed:false,done:{},busy:false,gen:0};
+// eslint-disable-next-line no-control-regex
+function _anClean(s,max){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f<>]+/g," ").replace(/\s+/g," ").trim().slice(0,max||60);}
+function anRecord(r){
+  var m=/^(\d{1,3})-(\d{1,3})-(\d{1,3})/.exec(String(r||""));
+  if(!m)return "";
+  var n=function(x,one,many){return x+" "+(Number(x)===1?one:many);};
+  return n(m[1],"win","wins")+", "+n(m[2],"loss","losses")+(Number(m[3])?", "+n(m[3],"draw","draws"):"");
+}
+function anHeight(ht){
+  var m=/^(\d)'\s*(\d{1,2})"?/.exec(String(ht||""));
+  if(!m)return "";
+  return m[1]+" feet"+(Number(m[2])?" "+Number(m[2])+(Number(m[2])===1?" inch":" inches"):"");
+}
+function anCallName(n){
+  var parts=_anClean(n).split(" ").filter(Boolean);
+  if(!parts.length)return "";
+  if(parts.length===1)return parts[0]+"!";
+  var last=parts.pop();
+  return parts.join(" ")+"... "+last+"!";
+}
+function anIntroLines(f,stats,rankOf){
+  if(!f||!f.f1||!f.f2||!_anClean(f.f1.n)||!_anClean(f.f2.n))return [];
+  var wc=_anClean(f.wc,40),div=wc.toLowerCase(),lbl=String(f.lbl||""),lines=[];
+  if(/^main event/i.test(lbl))lines.push("Ladies and gentlemen... this is the main event of the evening!");
+  else if(/^co-main/i.test(lbl))lines.push("Ladies and gentlemen... it is time for the co-main event!");
+  else lines.push("Ladies and gentlemen... our next bout"+(div?" is a "+div+" contest":"")+"!");
+  if(f.title&&div)lines.push("And it is for the UFC "+div+" championship of the world!");
+  var corner=function(side,first){
+    var x=f[side],st=(typeof stats==="function"&&stats(_anClean(x.n)))||null,bits=[];
+    bits.push(first?"Introducing first... fighting out of the blue corner.":"And across the Octagon... fighting out of the red corner.");
+    var rk=String(x.rk||"").trim();
+    var rn=Number(/^\d{1,2}$/.test(rk)?rk:(typeof rankOf==="function"&&rankOf(_anClean(x.n)))||0);
+    if(/^c$/i.test(rk))bits.push(f.title?"The reigning, defending UFC "+(div?div+" ":"")+"champion of the world.":"The UFC champion.");
+    else if(rn>=1&&rn<=15)bits.push("Ranked number "+rn+" in the division.");
+    var h=anHeight(st&&st.ht);
+    if(h)bits.push("Standing "+h+" tall.");
+    var rec=anRecord(x.r||(st&&st.rec));
+    if(rec)bits.push("With a professional record of "+rec+".");
+    bits.push(anCallName(x.n));
+    return bits;
+  };
+  return lines.concat(corner("f2",true),corner("f1",false));
+}
+function _anLinesFor(f){
+  return anIntroLines(f,function(n){return (typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS&&FIGHTER_STATS[n])||null;},
+    function(n){return (typeof RANKINGS!=="undefined"&&RANKINGS&&RANKINGS[n])||0;});
+}
+function anProOn(){try{return localStorage.getItem("ufc_an_pro")==="1";}catch(e){return false;}}
+function anSetPro(on){try{localStorage.setItem("ufc_an_pro",on?"1":"0");}catch(e){}}
+// The pro voice is a host's choice: signed in with an email and owning a room,
+// with AI features on in Privacy & Safety (turning those off silences it too).
+function anCanPro(){
+  if(!anProOn()||typeof _aiConsented!=="function"||!_aiConsented())return false;
+  if(typeof _sessEmail!=="function"||!_sessEmail())return false;
+  return (typeof _rooms!=="undefined"&&_rooms||[]).some(function(r){return r.owner_id===USER_ID;});
+}
+function _anKey(f){return (fnEv&&fnEv.date||"")+"|"+_anClean(f.f1.n)+"|"+_anClean(f.f2.n);}
+// Stopping also drops any announcement still loading: each one carries the
+// generation it started in, and plays nothing once that has moved on.
+function anStop(){
+  _an.gen++;_an.busy=false;
+  try{if(_an.audio){var a=_an.audio;_an.audio=null;a.pause();}}catch(e){}
+  try{if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel();}catch(e){}
+  _an.playing=false;_anBtn();
+}
+function _anBtn(){
+  var b=document.getElementById("fnl-anbtn");if(!b)return;
+  var on=_an.playing||_an.busy;
+  b.setAttribute("aria-pressed",on?"true":"false");
+  b.title=on?"Stop the announcer":"Announce this fight";
+}
+// The browser's own voice: one utterance a line, the names slower.
+function anSpeakBrowser(lines){
+  if(typeof speechSynthesis==="undefined"||typeof SpeechSynthesisUtterance==="undefined"){toast("This browser can't read aloud");return false;}
+  speechSynthesis.cancel();
+  var vs=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+  var v=vs.filter(function(x){return /^en(-|_|$)/i.test(x.lang||"");})[0]||null;
+  lines.forEach(function(t,i){
+    var u=new SpeechSynthesisUtterance(t);
+    if(v)u.voice=v;
+    u.rate=/!$/.test(t)&&i>0?0.8:0.95;u.pitch=0.8;u.volume=1;
+    if(i===lines.length-1){u.onend=u.onerror=function(){_an.playing=false;_anBtn();};}
+    speechSynthesis.speak(u);
+  });
+  _an.playing=true;_anBtn();return true;
+}
+// Plays a clip. Resolves true once it starts (false if stopped first), and
+// rejects if the browser won't play it, so the browser voice can take over.
+function _anPlayClip(b64,gen){
+  return new Promise(function(res,rej){
+    if(gen!==_an.gen){res(false);return;}
+    var a=new Audio("data:audio/mpeg;base64,"+b64),settled=false;
+    var done=function(){if(_an.audio===a){_an.audio=null;_an.playing=false;_anBtn();}};
+    var fail=function(){
+      var mine=_an.audio===a;done();
+      if(settled)return;settled=true;
+      if(mine&&gen===_an.gen)rej(new Error("playback"));else res(false);
+    };
+    _an.audio=a;_an.playing=true;_anBtn();
+    a.onended=done;a.onerror=fail;
+    var ok=function(){if(!settled){settled=true;res(true);}};
+    var p;
+    try{p=a.play();}catch(e){fail();return;}
+    if(p&&p.then)p.then(ok,fail);else ok();
+  });
+}
+function _anFetchPro(f){
+  var k=_anKey(f);
+  if(_an.clips[k])return Promise.resolve(_an.clips[k]);
+  return Promise.resolve(_authReady).catch(function(){}).then(function(){return _ensureFreshToken();}).catch(function(){}).then(function(){
+    return fetch(ANNOUNCER_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":_authBearer()},
+      body:JSON.stringify({date:fnEv.date,f1:f.f1.n,f2:f.f2.n})});
+  }).then(function(res){
+    return res.json().catch(function(){return {};}).then(function(j){
+      if(res.ok&&j&&typeof j.audio==="string"&&j.audio){_an.clips[k]=j.audio;return j.audio;}
+      throw new Error((j&&j.error)||("HTTP "+res.status));
+    });
+  });
+}
+// Announce one bout: the pro voice when the host has it on, else the browser.
+function anAnnounce(f){
+  if(!f||!fnEv)return Promise.resolve(false);
+  var lines=_anLinesFor(f);
+  if(!lines.length)return Promise.resolve(false);
+  anStop();
+  var gen=_an.gen;
+  _an.done[_anKey(f)]=true;
+  if(!anCanPro())return Promise.resolve(anSpeakBrowser(lines));
+  _an.busy=true;_anBtn();
+  var fallback=function(msg){
+    if(gen!==_an.gen)return false;
+    _an.busy=false;toast(msg);return anSpeakBrowser(lines);
+  };
+  return _anFetchPro(f).then(function(b64){
+    if(gen!==_an.gen)return false;
+    _an.busy=false;
+    return _anPlayClip(b64,gen).catch(function(){return fallback("The pro clip couldn't play, so the browser is announcing");});
+  },function(e){
+    var m=String(e&&e.message||"");
+    return fallback(/daily-cap|busy/.test(m)?"Pro voice is out for today, so the browser is announcing":"Pro voice isn't available right now, so the browser is announcing");
+  });
+}
+// 🎤: announce the bout on screen, or stop if it's already talking.
+function anTap(){
+  if(_an.playing||_an.busy){anStop();return;}
+  if(typeof _tv!=="undefined"&&_tv.on&&!_an.armed){_an.armed=true;toast("🎤 Each fight will be announced as it comes up");}
+  var f=fnFights&&fnFights[fnIdx];
+  if(f)anAnnounce(f);
+}
+// TV mode, once armed: the next bout is announced once, as it comes up.
+function anAuto(){
+  if(!_an.armed||typeof _tv==="undefined"||!_tv.on||!fnLive||!fnFights||!fnFights.length||_an.playing||_an.busy)return;
+  var i=_liveFightIdx(fnFights);
+  if(i<0)return;
+  var f=fnFights[i];
+  if(!f||boutDecided(f)||_an.done[_anKey(f)])return;
+  anAnnounce(f);
+}
+// announcer:end
 // tv-mode:start
 // TV party mode: the live view laid out for a TV in landscape (the current
 // fight and pick split on the left, the room's standings and bingo on the
@@ -13576,6 +13764,7 @@ function tvToggle(force){
     try{if(_tv.fs&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
     _tv.fs=false;
     if(_tv.lock){try{_tv.lock.release();}catch(e){}_tv.lock=null;}
+    if(typeof anStop==="function"){_an.armed=false;anStop();}
     var j=document.getElementById("fnl-tvjoin");if(j)j.hidden=true;
   }
 }
