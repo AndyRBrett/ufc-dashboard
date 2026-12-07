@@ -143,6 +143,19 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   for (let i = 0; i < 6; i++) ctx.tkOnReaction({ e: "👏", by: "P" + i, uid: "p" + i }, 100000 + i);
   check("…naming three people and counting the rest", / · P5, P4, P3 \+\d+/.test(sum().textContent));
 }
+{
+  // Bold calls (check:bold-calls): scoped to the room they were made in, and
+  // a feed holding only bold calls still has a summary line to open it by.
+  const ctx = makeCtx({ id: "A", members: ["u1", "u2"] });
+  ctx.bcTickerText = (it) => [(it.hit ? "🎯 " : "❌ ") + it.call];
+  ctx.tkSync(ev, [bout("Ana Lima", "Bea Kowal")]);
+  ctx._tkAdd({ kind: "bold", room: "B", hit: true, nick: "U1", call: "Room B's call", uid: "u1", t: 1 });
+  ctx._tkAdd({ kind: "bold", room: "A", hit: false, nick: "U1", call: "Room A's call", uid: "u1", t: 2 });
+  const txt = lines(ctx);
+  check("a bold call shows only in the room it was made in, even for a member of both", /Room A's call/.test(txt) && !/Room B's call/.test(txt));
+  const sum = ctx.__els["fnl-tksum"];
+  check("a feed of only bold calls still has a summary line", sum.hidden === false && sum.textContent === "❌ Room A's call");
+}
 check("the summary line is a button that opens the full feed", /<button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle\(\)"/.test(html) && /#fnLiveBody:not\(\.fnl-feed-open\) \.fnl-ticker\{display:none\}/.test(html));
 check("the ticker's picks keep the prelims when Ranks shows Main Card only",
   /_fnPicksAllBouts=lbScope==="main"\?_fnIndexPicks\(boardStandings\(_boardRows,roomScope\(\{[^}]*mainCard:false\}\)\)\):_fnPicksByFight;/.test(html) &&
