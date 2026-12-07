@@ -2,22 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Chris Wojcik",
-   "b": "Andrew Tackett",
-   "a_odds": 979,
-   "b_odds": -1800,
-   "commence_time": "2026-12-04T01:00:00Z",
-   "seen_at": "2026-12-03T20:45:45Z"
-  },
-  {
-   "a": "Matheus Camilo",
-   "b": "Kody Steele",
-   "a_odds": 1041,
-   "b_odds": -2000,
-   "commence_time": "2026-12-04T01:00:00Z",
-   "seen_at": "2026-12-03T20:45:45Z"
-  },
-  {
    "a": "Aleksandar Stefanovic",
    "b": "Harun Uzun",
    "a_odds": 120,
@@ -268,10 +252,10 @@
   {
    "a": "Roque Conceicao",
    "b": "Nilson Rojas",
-   "a_odds": -230,
-   "b_odds": 182,
+   "a_odds": -228,
+   "b_odds": 180,
    "commence_time": "2026-12-12T22:15:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Jacqueline Cavalcanti",
@@ -284,18 +268,18 @@
   {
    "a": "Chris Gutierrez",
    "b": "Cody Haddon",
-   "a_odds": 250,
-   "b_odds": -330,
+   "a_odds": 253,
+   "b_odds": -335,
    "commence_time": "2026-12-12T23:00:00Z",
-   "seen_at": "2026-12-06T05:35:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Chris Padilla",
    "b": "Chase Hooper",
-   "a_odds": -235,
-   "b_odds": 186,
+   "a_odds": -238,
+   "b_odds": 188,
    "commence_time": "2026-12-12T23:00:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Quentin Pasley",
@@ -309,9 +293,9 @@
    "a": "Angela Hill",
    "b": "Shanelle Dyer",
    "a_odds": 213,
-   "b_odds": -263,
+   "b_odds": -275,
    "commence_time": "2026-12-13T02:00:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Joseph Pyfer",
@@ -324,18 +308,18 @@
   {
    "a": "King Green",
    "b": "Jared Gordon",
-   "a_odds": -262,
-   "b_odds": 210,
+   "a_odds": -255,
+   "b_odds": 200,
    "commence_time": "2026-12-13T02:00:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Malcolm Wellmaker",
    "b": "John Yannis",
-   "a_odds": -186,
-   "b_odds": 154,
+   "a_odds": -185,
+   "b_odds": 150,
    "commence_time": "2026-12-13T02:00:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Kyler Phillips",
@@ -348,10 +332,10 @@
   {
    "a": "Brandon Moreno",
    "b": "Charles Johnson",
-   "a_odds": -237,
-   "b_odds": 185,
+   "a_odds": -239,
+   "b_odds": 187,
    "commence_time": "2026-12-13T03:15:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Sergey Pavlovich",
@@ -364,10 +348,10 @@
   {
    "a": "Charles Oliveira",
    "b": "Diego Lopes",
-   "a_odds": -155,
-   "b_odds": 124,
+   "a_odds": -151,
+   "b_odds": 122,
    "commence_time": "2026-12-13T04:15:00Z",
-   "seen_at": "2026-12-06T18:50:25Z"
+   "seen_at": "2026-12-07T01:50:26Z"
   },
   {
    "a": "Justin Gaethje",

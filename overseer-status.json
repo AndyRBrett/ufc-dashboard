@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T00:45:57Z",
+  "generated_at": "2026-12-07T01:50:51Z",
   "events_tracked": 9,
   "stale_events": 3,
   "parse_failure_events": 0,
@@ -33,7 +33,7 @@
     },
     {
       "tier": "main-card",
-      "bouts": 95,
+      "bouts": 94,
       "target_alert_rate": 0.35,
       "source": "calibrated",
       "observed_p": 48,
@@ -44,10 +44,10 @@
     },
     {
       "tier": "prelim",
-      "bouts": 173,
+      "bouts": 174,
       "target_alert_rate": 0.2,
       "source": "calibrated",
-      "observed_p": 145,
+      "observed_p": 129,
       "persistence_at_default": 0.831,
       "persistence_at_threshold": 0.842,
       "persistence_samples": 279,
@@ -89,17 +89,17 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-06T18:51:05Z",
+      "last_changed_at": "2026-12-07T01:50:51Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 10,
-      "line_movement": 11,
+      "line_movement": 15,
       "odds_market_priced": true
     },
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-07T00:45:57Z",
+      "last_changed_at": "2026-12-07T01:50:51Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -139,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-07T00:45:57Z",
+      "last_changed_at": "2026-12-07T01:50:51Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,
