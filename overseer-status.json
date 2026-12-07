@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T23:41:06Z",
-  "events_tracked": 10,
+  "generated_at": "2026-12-07T00:45:57Z",
+  "events_tracked": 9,
   "stale_events": 3,
   "parse_failure_events": 0,
   "awaiting_card_events": 2,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 26,
+    "resets_in_days": 25,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -57,16 +57,6 @@
   "movement_alert_low_confidence_tiers": [],
   "events": [
     {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "status": "ok",
-      "last_changed_at": "2026-11-08T04:15:47Z",
-      "is_stale": false,
-      "has_data": true,
-      "bout_count": 14,
-      "line_movement": 15,
-      "odds_market_priced": false
-    },
-    {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
       "status": "ok",
       "last_changed_at": "2026-11-15T03:50:35Z",
@@ -109,7 +99,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-06T23:41:06Z",
+      "last_changed_at": "2026-12-07T00:45:57Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -149,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-06T23:41:06Z",
+      "last_changed_at": "2026-12-07T00:45:57Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,
@@ -158,22 +148,6 @@
     }
   ],
   "alerts": [
-    {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "f1": "Murtazali Magomedov",
-      "f2": "Jose Mauro Delano",
-      "f1_movement": 307,
-      "f2_movement": -192,
-      "magnitude": 307,
-      "main_event": false,
-      "tier": "prelim",
-      "threshold": 120,
-      "low_confidence": false,
-      "wc": "Featherweight",
-      "f1_prob_shift": -18.0,
-      "f2_prob_shift": 21.9,
-      "priority": 307.0
-    },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
       "f1": "Amir Albazi",
@@ -255,22 +229,6 @@
       "priority": 212.0
     },
     {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "f1": "Austin Bashi",
-      "f2": "Carlos Calderon",
-      "f1_movement": -187,
-      "f2_movement": 115,
-      "magnitude": 187,
-      "main_event": false,
-      "tier": "prelim",
-      "threshold": 120,
-      "low_confidence": false,
-      "wc": "Featherweight",
-      "f1_prob_shift": 4.4,
-      "f2_prob_shift": -4.7,
-      "priority": 187.0
-    },
-    {
       "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
       "f1": "Quillan Salkilld",
       "f2": "Benoit Saint Denis",
@@ -319,38 +277,6 @@
       "priority": 100.0
     },
     {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "f1": "Elijah Smith",
-      "f2": "Davey Grant",
-      "f1_movement": -97,
-      "f2_movement": 92,
-      "magnitude": 97,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 50,
-      "low_confidence": false,
-      "wc": "Bantamweight",
-      "f1_prob_shift": 6.5,
-      "f2_prob_shift": -9.1,
-      "priority": 97.0
-    },
-    {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "f1": "Lucas Fernando",
-      "f2": "Billy Elekana",
-      "f1_movement": -84,
-      "f2_movement": 61,
-      "magnitude": 84,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 50,
-      "low_confidence": false,
-      "wc": "Light Heavyweight",
-      "f1_prob_shift": 5.3,
-      "f2_prob_shift": -5.3,
-      "priority": 84.0
-    },
-    {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
       "f1": "Ikram Aliskerov",
       "f2": "Jared Cannonier",
@@ -365,22 +291,6 @@
       "f1_prob_shift": -3.8,
       "f2_prob_shift": 3.3,
       "priority": 80.0
-    },
-    {
-      "event_id": "2026-11-07:ufc-fight-night-cortes-acosta-vs-walker",
-      "f1": "Johnny Walker",
-      "f2": "Waldo Cortes-Acosta",
-      "f1_movement": 15,
-      "f2_movement": -29,
-      "magnitude": 29,
-      "main_event": true,
-      "tier": "main-event",
-      "threshold": 20,
-      "low_confidence": false,
-      "wc": "Heavyweight",
-      "f1_prob_shift": -1.9,
-      "f2_prob_shift": 2.9,
-      "priority": 72.5
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",

@@ -1,93 +1,11 @@
 {
- "generated_at": "2026-12-06T23:40:26Z",
+ "generated_at": "2026-12-07T00:45:33Z",
  "source": "ESPN",
  "cards": {
-  "UFC Fight Night: Adesanya vs. Kopylov|2026-12-05": {
-   "name": "UFC Fight Night: Adesanya vs. Kopylov",
-   "date": "2026-12-05",
-   "checked_at": "2026-12-06T23:40:26Z",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261205",
-   "status": 200,
-   "segments": {
-    "main": {
-     "et": "13:00",
-     "date": "2026-12-05",
-     "utc": "2026-12-05T18:00:00Z"
-    },
-    "prelim": {
-     "et": "09:50",
-     "date": "2026-12-05",
-     "utc": "2026-12-05T14:50:00Z"
-    }
-   },
-   "bouts": {
-    "main": [
-     [
-      "Ion Cutelaba",
-      "Magomed Tuchalov"
-     ],
-     [
-      "Mairon Santos",
-      "Akbar Abdullaev"
-     ],
-     [
-      "Levan Chokheli",
-      "Islam Dulatov"
-     ],
-     [
-      "Gabriel Santos",
-      "Luke Riley"
-     ],
-     [
-      "Yaroslav Amosov",
-      "Ian Machado Garry"
-     ],
-     [
-      "Israel Adesanya",
-      "Roman Kopylov"
-     ]
-    ],
-    "prelim": [
-     [
-      "Robert Bryczek",
-      "Anvarbek Daniyalbekov"
-     ],
-     [
-      "JunYong Park",
-      "Marco Tulio"
-     ],
-     [
-      "Mehemmedeli Osmanli",
-      "Pavel Andrusca"
-     ],
-     [
-      "Bruno Silva",
-      "Jafel Filho"
-     ],
-     [
-      "Matthieu Letho Duclos",
-      "Modestino Rodrigues"
-     ],
-     [
-      "Mateusz Rębecki",
-      "Elves Brener"
-     ],
-     [
-      "Abdul Hussein",
-      "Hecher Sosa"
-     ],
-     [
-      "Uran Satybaldiev",
-      "Ivan Gnizditskiy"
-     ]
-    ]
-   },
-   "confirmed_at": "2026-12-06T23:40:26Z"
-  },
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "checked_at": "2026-12-06T21:00:33Z",
+   "checked_at": "2026-12-07T00:45:33Z",
    "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261212",
    "status": 200,
    "segments": {
@@ -155,7 +73,7 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-06T21:00:33Z"
+   "confirmed_at": "2026-12-07T00:45:33Z"
   }
  }
 }
