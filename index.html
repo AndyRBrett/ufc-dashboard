@@ -1294,6 +1294,25 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-panel{margin:4px 16px 8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 0 4px}
 .fnl-panel-hd{font:600 9px var(--font-body);color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.12em;padding:0 12px 6px}
 .fnl-stakes{margin:4px 12px 4px;border-top:1px solid rgba(255,255,255,.07);padding:8px 0 2px}
+/* The title on the line tonight (room-belt block): the room's 🏆 champion, their
+   defense count, and who walks out with the belt if the card ended now. */
+.fnl-belt{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.04));border:1px solid rgba(212,175,55,.4)}
+.fnl-belt[hidden]{display:none}
+.fnl-belt-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.fnl-belt-ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fnl-belt-def{white-space:nowrap}
+.fnl-belt-champ{font:700 13px var(--font-body);color:#fff;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnl-belt-line{font:600 11px var(--font-body);color:rgba(255,255,255,.7);margin-top:3px}
+.fnl-belt.take{border-color:rgba(232,80,91,.65)}
+.fnl-belt.take .fnl-belt-line{color:#ff8a93}
+.fnl-belt.done .fnl-belt-line{color:var(--gold)}
+@media (prefers-reduced-motion:no-preference){.fnl-belt.flip{animation:fnlBeltFlip 1.1s ease 2}}
+@keyframes fnlBeltFlip{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,0)}50%{box-shadow:0 0 18px 4px rgba(212,175,55,.6)}}
+.fn-tv .fnl-belt{padding:10px 12px}
+.fn-tv .fnl-belt-hd{font-size:12px}
+.fn-tv .fnl-belt-def{font-size:15px}
+.fn-tv .fnl-belt-champ{font-size:17px}
+.fn-tv .fnl-belt-line{font-size:13px}
 .fnl-more{margin:0 16px 14px}
 .fnl-more>summary{list-style:none;cursor:pointer;font:600 10px var(--font-body);color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-more>summary::-webkit-details-marker{display:none}
@@ -2123,6 +2142,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-score" id="fnl-score" hidden></div>
       <div class="fnl-calls" id="fnl-calls" hidden></div>
       <div class="fnl-panel">
+        <div class="fnl-belt" id="fnl-belt" hidden></div>
         <div class="fnl-panel-hd">League tonight</div>
         <div class="fnl-stand" id="fnl-stand"></div>
         <div class="fnl-stakes" id="fnl-stakes"></div>
@@ -2561,7 +2581,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-03-1"></script>
+<script src="scoring.js?v=2026-12-08-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -2586,7 +2606,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-03-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-08-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -7129,6 +7149,7 @@ function updateFNLive(){
   var jump=document.getElementById("fnl-jump");
   if(jump)jump.classList.toggle("show",!fnAutoFollow&&liveIdx>=0&&liveIdx!==fnIdx);
   fnRenderStandings();
+  if(typeof fnRenderBelt==="function")try{fnRenderBelt();}catch(e){console.warn("[belt]",e);}
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof fcRender==="function")try{fcRender(f);}catch(e){console.warn("[calls]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
@@ -13736,6 +13757,73 @@ function anAuto(){
   anAnnounce(f);
 }
 // announcer:end
+// room-belt:start
+// The title on the line in the live view (#fnl-belt, top of "League tonight",
+// and so the right column on TV party mode). In a room it is the room's own
+// belt, everywhere else the app's: who walks in as champion and with how many
+// defenses, and who walks out with it if the card ended now. Every number comes
+// from scoring.js's beltOnTheLine over the rows the board read (_lbRows), in
+// the same scope the board's belt uses; this block only words it. Names are
+// other people's input and go in as text. check:belt holds it.
+var _fnBelt={key:"",rows:null,val:null,who:""};
+function _fnBeltPts(n){return n%1===0?String(n):n.toFixed(1);}
+function fnBeltState(){
+  if(!fnEv||!Array.isArray(_lbRows)||(typeof curSport==="function"&&curSport()!=="ufc"))return null;
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  var done=(fnFights||[]).filter(function(f){return boutDecided(f);}).length;
+  // Keyed on the rows array itself: loadLeaderboard assigns a new one with
+  // every fetch, and a refetch can hold the same number of rows with
+  // different contents (a nickname change rewrites old picks).
+  var key=[r?r.id:"",r?(r.members||[]).join(","):"",fnEv.date,done,_eventFinished(fnEv.date)].join("|");
+  if(key!==_fnBelt.key||_fnBelt.rows!==_lbRows){_fnBelt.key=key;_fnBelt.rows=_lbRows;_fnBelt.val=beltOnTheLine(_lbRows,r?{users:r.members}:null,fnEv.date);}
+  return _fnBelt.val?{room:r,b:_fnBelt.val}:null;
+}
+function fnBeltWords(st){
+  var b=st.b,nm=function(n){return _fnNameShort(n||"");};
+  var ti=st.room?(st.room.name||"Room")+" title":"The Belt";
+  var w={title:"🏆 "+ti,def:"",champ:"",line:"",cls:""};
+  if(b.state==="won"||b.state==="defended"||b.state==="vacated"){
+    w.cls="done";
+    if(b.state==="won"){w.champ="👑 "+nm(b.name);w.line=b.took?"Took the belt from "+nm(b.took)+" tonight":"Won the vacant belt tonight";w.def="New champ";}
+    else if(b.state==="defended"){w.champ="🛡️ "+nm(b.name);w.line="Defended tonight";w.def=b.defenses+" DEF";}
+    else{w.champ=nm(b.name);w.line="Dead heat at the top: the belt went vacant tonight";w.def="Vacant";}
+    return w;
+  }
+  var c=b.champ;
+  w.def=c?c.defenses+" DEF":"Vacant";
+  w.champ=c?"Champ: "+nm(c.name)+" · defense #"+(c.defenses+1)+" tonight":"Vacant: up for grabs tonight";
+  var rival=(b.top||[]).filter(function(e){return !c||e.base!==c.base;})[0];
+  if(b.state==="none")w.line=c?"Outscore the champ tonight to take it":"First to score leads the race";
+  else if(b.state==="retain")w.line="Retains as it stands · "+_fnBeltPts(b.champPts)+(rival?" to "+nm(rival.name)+"'s "+_fnBeltPts(rival.pts):" pts");
+  else if(b.state==="vacate")w.line="Level at the top: the belt would go vacant";
+  else{
+    w.cls="take";
+    var via=b.via?" (on "+b.via+")":"";
+    w.line=c?nm(b.leader.name)+" takes it as it stands · "+_fnBeltPts(b.leader.pts)+" to the champ's "+_fnBeltPts(b.champPts)+via
+            :nm(b.leader.name)+" would win it · "+_fnBeltPts(b.leader.pts)+" pts"+via;
+  }
+  return w;
+}
+function fnRenderBelt(){
+  var el=document.getElementById("fnl-belt");if(!el)return;
+  var st=fnBeltState();
+  if(!st){el.hidden=true;return;}
+  var w=fnBeltWords(st);
+  el.hidden=false;el.textContent="";
+  var hd=document.createElement("div");hd.className="fnl-belt-hd";
+  var ti=document.createElement("span");ti.className="fnl-belt-ti";ti.textContent=w.title;
+  var df=document.createElement("span");df.className="fnl-belt-def";df.textContent=w.def;
+  hd.appendChild(ti);hd.appendChild(df);el.appendChild(hd);
+  var ch=document.createElement("div");ch.className="fnl-belt-champ";ch.textContent=w.champ;el.appendChild(ch);
+  var ln=document.createElement("div");ln.className="fnl-belt-line";ln.textContent=w.line;el.appendChild(ln);
+  // Glow when the belt would change hands, or the challenger in line changes.
+  var who=st.b.state+":"+(st.b.leader?st.b.leader.base:st.b.base||"");
+  var flip=_fnBelt.who&&who!==_fnBelt.who&&st.b.state!=="none";
+  _fnBelt.who=who;
+  el.className="fnl-belt"+(w.cls?" "+w.cls:"");
+  if(flip){void el.offsetWidth;el.classList.add("flip");}
+}
+// room-belt:end
 // tv-mode:start
 // TV party mode: the live view laid out for a TV in landscape (the current
 // fight and pick split on the left, the room's standings and bingo on the
