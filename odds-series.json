@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T09:25:50Z",
+  "generated_at": "2026-12-08T10:31:25Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26639,7 +26639,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 10,
+          "points": 11,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26690,6 +26690,11 @@
               "at": "2026-12-07T21:20:56Z",
               "f1_odds": 132,
               "f2_odds": -162
+            },
+            {
+              "at": "2026-12-08T10:31:25Z",
+              "f1_odds": 133,
+              "f2_odds": -164
             }
           ],
           "open": {
@@ -35027,7 +35032,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 10,
+        "points": 11,
         "open": 130,
         "close": null,
         "clv": null
@@ -35038,7 +35043,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 10,
+        "points": 11,
         "open": -152,
         "close": null,
         "clv": null
