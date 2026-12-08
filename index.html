@@ -13765,14 +13765,17 @@ function anAuto(){
 // from scoring.js's beltOnTheLine over the rows the board read (_lbRows), in
 // the same scope the board's belt uses; this block only words it. Names are
 // other people's input and go in as text. check:belt holds it.
-var _fnBelt={key:"",val:null,who:""};
+var _fnBelt={key:"",rows:null,val:null,who:""};
 function _fnBeltPts(n){return n%1===0?String(n):n.toFixed(1);}
 function fnBeltState(){
   if(!fnEv||!Array.isArray(_lbRows)||(typeof curSport==="function"&&curSport()!=="ufc"))return null;
   var r=typeof _curRoom==="function"?_curRoom():null;
   var done=(fnFights||[]).filter(function(f){return boutDecided(f);}).length;
-  var key=[typeof _lbGen!=="undefined"?_lbGen:0,_lbRows.length,r?r.id:"",r?(r.members||[]).length:0,fnEv.date,done,_eventFinished(fnEv.date)].join("|");
-  if(key!==_fnBelt.key){_fnBelt.key=key;_fnBelt.val=beltOnTheLine(_lbRows,r?{users:r.members}:null,fnEv.date);}
+  // Keyed on the rows array itself: loadLeaderboard assigns a new one with
+  // every fetch, and a refetch can hold the same number of rows with
+  // different contents (a nickname change rewrites old picks).
+  var key=[r?r.id:"",r?(r.members||[]).join(","):"",fnEv.date,done,_eventFinished(fnEv.date)].join("|");
+  if(key!==_fnBelt.key||_fnBelt.rows!==_lbRows){_fnBelt.key=key;_fnBelt.rows=_lbRows;_fnBelt.val=beltOnTheLine(_lbRows,r?{users:r.members}:null,fnEv.date);}
   return _fnBelt.val?{room:r,b:_fnBelt.val}:null;
 }
 function fnBeltWords(st){

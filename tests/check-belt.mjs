@@ -148,10 +148,15 @@ uctx.fnRenderBelt();
 check("a challenger ahead: 'takes it as it stands', in the take style",
   !banner.hidden && /Bob takes it as it stands · 1 to the champ's 0/.test(banner.textContent) && /take/.test(banner.className));
 check("…with the champ and the defense on the line", /Champ: Ann · defense #1 tonight/.test(banner.textContent) && /0 DEF/.test(banner.textContent));
-uctx._lbRows = base.concat([pick("Bob", T, 0, 0), pick("Ann", T, 0, 0)]); uctx._lbGen = 2;
+uctx._lbRows = base.concat([pick("Bob", T, 0, 0), pick("Ann", T, 0, 0)]);
 uctx.fnRenderBelt();
 check("the champ draws level: 'Retains', and the banner glows for the swing",
   /Retains as it stands · 1 to Bob's 1/.test(banner.textContent) && /flip/.test(banner.className));
+// A refetch with the same number of rows but different contents (a nickname
+// change rewrites old picks) must not reuse the cached banner.
+uctx._lbRows = base.concat([pick("Bob", T, 0, 0), pick("Ann", T, 0, 0)]).map((p) => p.nickname === "🥊 Bob" ? { ...p, nickname: "🥊 Bo" } : p);
+uctx.fnRenderBelt();
+check("a refetch with as many rows but new contents recomputes the banner", /to Bo's 1/.test(banner.textContent));
 uctx.__room = { id: "r1", name: "Jordan's <b>crew</b>", members: ["u-Ann", "u-Bob"] }; uctx._lbGen = 3;
 uctx.fnRenderBelt();
 check("in a room: the room's name, as text, in the title", banner.textContent.startsWith("🏆 Jordan's <b>crew</b> title"));
