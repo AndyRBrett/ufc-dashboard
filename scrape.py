@@ -1547,9 +1547,61 @@ def parse_upcoming_card(wikitext):
             "f2_rk":   f2_rk,
             "wc":      norm_wc(clean_wiki(wc_raw)),
             "title":   "(c)" in block.group(1).lower(),
+            "belt":    _belt_in_block(block.group(1)),
             "rematch": bool(re.search(r"\brematch\b", block.group(1), re.I)),
         })
     return fights
+
+
+# Symbolic belts that aren't a UFC championship: Wikipedia still marks the
+# holder "(c)", so the bout reads as a title fight, and the app would call
+# Oliveira vs. Lopes (UFC 335) the lightweight championship when it's the BMF
+# title. A bout carries "belt" when its block or the article's prose names one.
+_BELT_RE = re.compile(r"\bBMF\b")
+
+
+def _belt_in_block(text):
+    """"BMF" when a bout's own template block names the BMF title, else ""."""
+    return "BMF" if _BELT_RE.search(text or "") else ""
+
+
+def belt_from_prose(wikitext, f1, f2):
+    """"BMF" when the article's prose ties the BMF title to this bout.
+
+    The prose says it ("Charles Oliveira is scheduled to defend his symbolic
+    "BMF" title against ... Diego Lopes"); the bout block itself often
+    doesn't. Both surnames must sit within 400 characters of the mention.
+    """
+    if not wikitext or not f1 or not f2:
+        return ""
+    last = lambda n: re.escape(n.split()[-1]) if n.split() else ""
+    a, b = last(f1), last(f2)
+    if not a or not b:
+        return ""
+    for m in _BELT_RE.finditer(wikitext):
+        window = wikitext[max(0, m.start() - 400):m.end() + 400]
+        if re.search(rf"\b{a}\b", window) and re.search(rf"\b{b}\b", window):
+            return "BMF"
+    return ""
+
+
+# Bouts checked by hand where the article doesn't name the belt yet:
+# frozenset of both names -> (belt, last UTC date the pin holds).
+_BELT_PINS = {
+    # UFC 335 (2026-12-12): Oliveira defends the BMF title, not a UFC belt
+    # (Wikipedia's UFC 335 article and its "BMF is back" source).
+    frozenset(["charles oliveira", "diego lopes"]): ("BMF", "2026-12-13"),
+}
+
+
+def belt_for(wf, wikitext, f1, f2, now=None, pins=None):
+    """The symbolic belt on this bout ("BMF"), or ""."""
+    belt = wf.get("belt") or belt_from_prose(wikitext, f1, f2)
+    if belt:
+        return belt
+    pin = (_BELT_PINS if pins is None else pins).get(frozenset([str(f1).lower(), str(f2).lower()]))
+    today = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+    return pin[0] if pin and today <= pin[1] else ""
 
 
 def parse_results(wikitext):
@@ -4789,6 +4841,7 @@ def step_build_events(doc, now):
                 "label":   lbl,
                 "wc":      wf.get("wc", "TBD"),
                 "title":   wf.get("title", False),
+                "belt":    belt_for(wf, wt, f1, f2, now),
                 "rematch": wiki_rematch,
                 "odds":   get_odds_with_fallback(odds_index, existing_odds, f1, f2),
                 "winner": "", "method": "", "round": None, "state": "pre",

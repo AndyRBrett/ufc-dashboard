@@ -71,7 +71,8 @@ const odd = [
   { lbl: "Main Event", wc: "Lightweight", title: true, f1: { n: "Charles Oliveira", r: "37-11-0", rk: "C" }, f2: { n: "Diego Lopes", r: "28-8-0", rk: "" } },
   { lbl: "Prelim", wc: "Women's Flyweight", f1: { n: "Ana Ruiz", r: "10-1-1", rk: "7" }, f2: { n: "Bea <b>Cole</b>", r: "", rk: "" } },
   { lbl: "Co-Main", wc: "", f1: { n: "Mononym", r: "1-0-0" }, f2: { n: "Two Words", r: "junk" } },
-  { lbl: "Main Card", f1: { n: "" }, f2: { n: "X" } }
+  { lbl: "Main Card", f1: { n: "" }, f2: { n: "X" } },
+  { lbl: "Main Event", wc: "Lightweight", title: true, belt: "BMF", f1: { n: "Charles Oliveira", r: "37-11-0", rk: "C" }, f2: { n: "Diego Lopes", r: "28-8-0", rk: "" } }
 ];
 for (const f of odd) check("same words: " + (f.f1.n || "(empty)") + " vs " + f.f2.n,
   JSON.stringify(ctx.anIntroLines(f, () => ({ ht: `6' 1"` }), () => 4)) === JSON.stringify(shared.anIntroLines(f, () => ({ ht: `6' 1"` }), () => 4)));
@@ -87,6 +88,11 @@ check("a rank from RANKINGS", shared.anIntroLines(odd[1], () => null, n => n ===
 check("no round counts and no pronouns", !main.some(l => /round|\bhis\b|\bher\b|\bhe\b|\bshe\b/i.test(l)));
 check("markup in a name is dropped", !shared.anIntroLines(odd[1]).some(l => /[<>]/.test(l)));
 check("an empty bout says nothing", shared.anIntroLines(odd[3]).length === 0);
+const bmf = shared.anIntroLines(odd[4], () => null);
+check("a BMF bout is called the BMF title, never the division's championship", bmf[1] === "And it is for the BMF title!" && bmf.includes("The reigning, defending BMF champion.") && !bmf.some(l => /championship|lightweight champion/i.test(l)));
+const card335 = (env.EVENTS || []).find(e => e.date === "2026-12-12");
+const main335 = card335 && card335.fights.find(f => /Oliveira/.test(f.f1.n + f.f2.n));
+check("UFC 335's main event is on the card as the BMF title", Boolean(main335) && main335.belt === "BMF" && shared.anIntroLines(main335, () => null)[1] === "And it is for the BMF title!");
 
 // The browser voice is the default.
 const bout = odd[0];

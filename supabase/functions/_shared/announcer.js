@@ -43,14 +43,18 @@ export function anIntroLines(f, stats, rankOf) {
   if (/^main event/i.test(lbl)) lines.push("Ladies and gentlemen... this is the main event of the evening!");
   else if (/^co-main/i.test(lbl)) lines.push("Ladies and gentlemen... it is time for the co-main event!");
   else lines.push("Ladies and gentlemen... our next bout" + (div ? " is a " + div + " contest" : "") + "!");
-  if (f.title && div) lines.push("And it is for the UFC " + div + " championship of the world!");
+  // A non-UFC belt on the line (the BMF title) is named as itself, never as
+  // the division's championship.
+  const belt = clean(f.belt, 20);
+  if (belt) lines.push("And it is for the " + belt + " title!");
+  else if (f.title && div) lines.push("And it is for the UFC " + div + " championship of the world!");
   const corner = (side, first) => {
     const x = f[side], st = (typeof stats === "function" && stats(clean(x.n))) || null;
     const bits = [];
     bits.push(first ? "Introducing first... fighting out of the blue corner." : "And across the Octagon... fighting out of the red corner.");
     const rk = String(x.rk || "").trim();
     const rn = Number(/^\d{1,2}$/.test(rk) ? rk : (typeof rankOf === "function" && rankOf(clean(x.n))) || 0);
-    if (/^c$/i.test(rk)) bits.push(f.title ? "The reigning, defending UFC " + (div ? div + " " : "") + "champion of the world." : "The UFC champion.");
+    if (/^c$/i.test(rk)) bits.push(belt ? "The reigning, defending " + belt + " champion." : f.title ? "The reigning, defending UFC " + (div ? div + " " : "") + "champion of the world." : "The UFC champion.");
     else if (rn >= 1 && rn <= 15) bits.push("Ranked number " + rn + " in the division.");
     const h = anHeight(st && st.ht);
     if (h) bits.push("Standing " + h + " tall.");
