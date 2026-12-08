@@ -1570,7 +1570,9 @@ def belt_from_prose(wikitext, f1, f2):
 
     The prose says it ("Charles Oliveira is scheduled to defend his symbolic
     "BMF" title against ... Diego Lopes"); the bout block itself often
-    doesn't. Both surnames must sit within 400 characters of the mention.
+    doesn't. Both surnames must sit in the same sentence as the mention:
+    a wider window caught the paragraphs after it, so every main-card bout
+    the article describes next was tagged BMF too (UFC 335, Dec 2026).
     """
     if not wikitext or not f1 or not f2:
         return ""
@@ -1578,11 +1580,21 @@ def belt_from_prose(wikitext, f1, f2):
     a, b = last(f1), last(f2)
     if not a or not b:
         return ""
-    for m in _BELT_RE.finditer(wikitext):
-        window = wikitext[max(0, m.start() - 400):m.end() + 400]
-        if re.search(rf"\b{a}\b", window) and re.search(rf"\b{b}\b", window):
+    for sentence in _prose_sentences(wikitext):
+        if (_BELT_RE.search(sentence) and re.search(rf"\b{a}\b", sentence)
+                and re.search(rf"\b{b}\b", sentence)):
             return "BMF"
     return ""
+
+
+_REF_RE = re.compile(r"<ref[^>/]*/>|<ref[^>]*>.*?</ref>", re.DOTALL | re.IGNORECASE)
+
+
+def _prose_sentences(wikitext):
+    """The article's sentences, with <ref> citations taken out first, so a
+    source's title can't join one sentence to the next."""
+    text = _REF_RE.sub(" ", wikitext)
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\[\"'])|\n+", text) if s.strip()]
 
 
 # Bouts checked by hand where the article doesn't name the belt yet:
@@ -1602,6 +1614,27 @@ def belt_for(wf, wikitext, f1, f2, now=None, pins=None):
     pin = (_BELT_PINS if pins is None else pins).get(frozenset([str(f1).lower(), str(f2).lower()]))
     today = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
     return pin[0] if pin and today <= pin[1] else ""
+
+
+def one_belt_per_card(card):
+    """Keep each symbolic belt on one bout of a card.
+
+    Only one bout on a card can be for a given belt. When more than one
+    carries it, keep it on the bout Wikipedia marks with the holder ("(c)",
+    so title is True), else the first in card order (the main event), and
+    clear the rest. Returns the bouts it cleared.
+    """
+    cleared = []
+    for belt in {f.get("belt") for f in card if f.get("belt")}:
+        holders = [f for f in card if f.get("belt") == belt]
+        if len(holders) < 2:
+            continue
+        keep = next((f for f in holders if f.get("title")), holders[0])
+        for f in holders:
+            if f is not keep:
+                f["belt"] = ""
+                cleared.append(f)
+    return cleared
 
 
 def parse_results(wikitext):
@@ -4896,6 +4929,9 @@ def step_build_events(doc, now):
                       file=sys.stderr)
         if not card:
             continue
+        for f in one_belt_per_card(card):
+            print(f"  Belt on more than one bout: cleared it from "
+                  f"{f['f1']['name']} vs {f['f2']['name']}", file=sys.stderr)
         # Per-event source attribution: count which adapter covered each bout's
         # line, so a card filled by the secondary fallback is visible in the logs.
         # Count over the card being PUBLISHED, not the parse that produced it.
