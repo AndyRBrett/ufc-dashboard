@@ -92,7 +92,9 @@ const bmf = shared.anIntroLines(odd[4], () => null);
 check("a BMF bout is called the BMF title, never the division's championship", bmf[1] === "And it is for the BMF title!" && bmf.includes("The reigning, defending BMF champion.") && !bmf.some(l => /championship|lightweight champion/i.test(l)));
 const card335 = (env.EVENTS || []).find(e => e.date === "2026-12-12");
 const main335 = card335 && card335.fights.find(f => /Oliveira/.test(f.f1.n + f.f2.n));
-check("UFC 335's main event is on the card as the BMF title", Boolean(main335) && main335.belt === "BMF" && shared.anIntroLines(main335, () => null)[1] === "And it is for the BMF title!");
+// Only while UFC 335 is still in data.js (the scraper drops events after 30
+// days); the BMF case above keeps covering the lines after that.
+if (main335) check("UFC 335's main event is on the card as the BMF title", main335.belt === "BMF" && shared.anIntroLines(main335, () => null)[1] === "And it is for the BMF title!");
 
 // The browser voice is the default.
 const bout = odd[0];
