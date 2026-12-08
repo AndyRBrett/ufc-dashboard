@@ -2361,6 +2361,46 @@ def test_bmf_belt_from_block_and_prose():
     assert scrape.belt_from_prose("", "Charles Oliveira", "Diego Lopes") == ""
 
 
+def test_bmf_prose_tags_only_the_bout_in_its_own_sentence():
+    # UFC 335's article: the BMF sentence, then the paragraphs on the other
+    # main-card bouts. A 400-character window tagged all five as BMF.
+    import scrape
+    wt = ('Charles Oliveira is scheduled to defend his symbolic "BMF" (baddest motherfucker) title '
+          'against former UFC Featherweight Championship challenger Diego Lopes in a lightweight bout '
+          'serving as the headliner.<ref>{{cite web|title=BMF is back: Charles Oliveira '
+          'defends vs. Diego Lopes at UFC 335}}</ref>\n\nA heavyweight bout between former two-division '
+          'champion Alex Pereira and Sergei Pavlovich is expected to serve as the co-main event. '
+          'Brandon Moreno is scheduled to face Charles Johnson in a flyweight bout.')
+    assert scrape.belt_from_prose(wt, "Charles Oliveira", "Diego Lopes") == "BMF"
+    assert scrape.belt_from_prose(wt, "Alex Pereira", "Sergei Pavlovich") == ""
+    assert scrape.belt_from_prose(wt, "Brandon Moreno", "Charles Johnson") == ""
+
+
+def test_a_belt_stays_on_one_bout_per_card():
+    import scrape
+    bout = lambda a, b, title, belt: {"title": title, "belt": belt,
+                                      "f1": {"name": a}, "f2": {"name": b}}
+    card = [bout("Charles Oliveira", "Diego Lopes", True, "BMF"),
+            bout("Alex Pereira", "Sergei Pavlovich", False, "BMF"),
+            bout("Brandon Moreno", "Charles Johnson", False, "BMF"),
+            bout("A B", "C D", False, "")]
+    cleared = scrape.one_belt_per_card(card)
+    assert [f["belt"] for f in card] == ["BMF", "", "", ""] and len(cleared) == 2
+    # No holder marked: the first bout (the main event) keeps it.
+    card = [bout("E F", "G H", False, "BMF"), bout("I J", "K L", False, "BMF")]
+    scrape.one_belt_per_card(card)
+    assert [f["belt"] for f in card] == ["BMF", ""]
+
+
+def test_data_js_has_at_most_one_bout_per_belt_on_each_card():
+    import datafile
+    from pathlib import Path
+    doc = datafile.loads((Path(__file__).resolve().parent.parent / "data.js").read_text())
+    for ev in doc["EVENTS"]:
+        belts = [f["belt"] for f in ev["fights"] if f.get("belt")]
+        assert len(belts) == len(set(belts)), f"{ev['name']}: {belts}"
+
+
 def test_bmf_belt_pin_expires():
     from datetime import datetime, timezone
     import scrape
