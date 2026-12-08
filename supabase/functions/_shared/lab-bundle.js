@@ -1244,7 +1244,7 @@ export function kernelFactory(EVENTS, RESULTS_ARCHIVE, FIGHTER_STATS, RANKINGS, 
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-03-1";
+var SCORING_VERSION="2026-12-08-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -1854,6 +1854,73 @@ function computeBeltLineage(rows,scope){
   var cur=reigns[reigns.length-1];
   return {holderBase:holder?holder.base:null,holderName:holder?holder.name:null,
           defenses:holder?cur.defenses:0,reigns:reigns};
+}
+
+// The belt on the line tonight: who walks in with the title (computeBeltLineage
+// over the cards already finished, in the same scope, so a room's own belt in a
+// room) and who would walk out with it if the card ended now, from the picks on
+// `date` scored so far. It replays computeBeltLineage's rules on one card and
+// never decides anything itself: ties go to the champion, a challenger has to
+// strictly outscore them, challengers level above the champ go to cumulative
+// accuracy then total picks, a dead heat vacates. Once the card is finished the
+// lineage has it, and this only reports what happened (state "won", "defended",
+// "vacated"). check:belt holds the projection equal to the lineage's verdict.
+//   state: "none"     nobody has scored on the card yet
+//          "retain"   the champion leads or is level
+//          "take"     a challenger would take it (incl. a vacant belt's winner)
+//          "vacate"   a dead heat at the top would leave it vacant
+//          "won" / "defended" / "vacated"   the finished card's result
+function beltOnTheLine(rows,scope,date){
+  if(!date)return null;
+  if(scope)rows=rows.filter(standingsKeep(scope));
+  var lin=computeBeltLineage(rows);
+  if(_eventFinished(date)){
+    if(!lin)return null;
+    var out=null,evName=_beltEvName(date);
+    lin.reigns.forEach(function(r,i){
+      var prev=lin.reigns[i-1];
+      if(r.date===date)out={state:"won",name:r.name,base:r.base,via:r.via,took:prev&&prev.end&&prev.end.takenBy?prev.name:null};
+      var d=r.defDates.indexOf(date);
+      if(d>=0)out={state:"defended",name:r.name,base:r.base,defenses:d+1};
+      if(r.end&&r.end.vacated&&r.end.evName===evName)out={state:"vacated",name:r.name,base:r.base};
+    });
+    return out;
+  }
+  // Walk in: the lineage so far, which can't hold this card until it finishes.
+  var champ=lin&&lin.holderBase?{base:lin.holderBase,name:lin.holderName,defenses:lin.defenses}:null;
+  // Tonight's scores and everyone's accuracy through tonight, scored the way
+  // computeBeltLineage scores them.
+  var tonight=Object.create(null),cum=Object.create(null);
+  rows.forEach(function(p){
+    if(!_isUfcRow(p)||!(p.event_date<=date))return;
+    var base=_lbBaseName(p.nickname);if(!base)return;
+    var res=_findFightResult(p.event_date,p.f1,p.f2);if(!res)return;
+    var c=cum[base]||(cum[base]={correct:0,total:0});
+    var hit=nmEq(res.winner,p.pick);
+    c.total++;if(hit)c.correct++;
+    if(p.event_date!==date)return;
+    var u=tonight[base]||(tonight[base]={base:base,name:p.nickname,pts:0});
+    u.pts+=pickPts(p,res);
+  });
+  var entries=Object.keys(tonight).map(function(b){return tonight[b];}).sort(function(a,b){return b.pts-a.pts;});
+  var out2={state:"none",champ:champ,champPts:champ&&tonight[champ.base]?tonight[champ.base].pts:0,
+            champIn:!!(champ&&tonight[champ.base]),leader:null,via:null,top:entries.slice(0,3)};
+  if(!entries.length||entries[0].pts<=0)return out2;
+  var top=entries[0],tied=entries.filter(function(e){return e.pts===top.pts;});
+  if(champ&&out2.champPts>=top.pts){out2.state="retain";out2.leader={base:champ.base,name:champ.name,pts:out2.champPts};return out2;}
+  if(tied.length>1){
+    var acc=function(b){var c=cum[b];return c.total?c.correct/c.total:0;};
+    tied.sort(function(a,b){var d=acc(b.base)-acc(a.base);return d||cum[b.base].total-cum[a.base].total;});
+    var a0=acc(tied[0].base),a1=acc(tied[1].base);
+    if(a0===a1&&cum[tied[0].base].total===cum[tied[1].base].total){out2.state="vacate";return out2;}
+    out2.via=a0!==a1?"accuracy":"picks";
+  }
+  out2.state="take";out2.leader={base:tied[0].base,name:tied[0].name,pts:tied[0].pts};
+  return out2;
+}
+function _beltEvName(date){
+  for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].date===date)return EVENTS[i].name;
+  return RESULTS_ARCHIVE[date]?RESULTS_ARCHIVE[date].name:null;
 }
 
 // fantasy:start

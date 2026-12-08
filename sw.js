@@ -2,7 +2,7 @@
 // Bump SW_VERSION on every deploy: changing this file's bytes makes browsers
 // detect a SW update, which (via the controllerchange listener in index.html)
 // auto-reloads open clients onto the latest code.
-const SW_VERSION = "2026-12-06-6";
+const SW_VERSION = "2026-12-08-1";
 const CACHE = 'ufc-' + SW_VERSION;
 // Handoff caches that must survive SW upgrades: 'ufc-push-id' carries the push
 // identity used by pushsubscriptionchange while the app is closed, 'ufc-tap'
@@ -14,7 +14,7 @@ self.addEventListener('install', function(e) {
   // Precache the app shell so the PWA opens offline. Each URL is cached
   // independently — one miss must not block install.
   e.waitUntil(caches.open(CACHE).then(function(c) {
-    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-03-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v3.png'];
+    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-08-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v3.png'];
     // No sounds. Each mascot's recording (the USA eagle, the Noche grito, the
     // seasonal month's cue) is fetched by the page only once its theme is on,
     // and the fetch handler below runtime-caches same-origin responses, so a
