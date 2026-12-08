@@ -1,31 +1,31 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-08T10:30:25.902488+00:00",
+  "last_fetch_at": "2026-12-08T16:50:23.982384+00:00",
   "last_status": 200,
-  "lines_digest": "c5a92ad1dc71719d1185f6890737eeea853cc7a8",
+  "lines_digest": "dbc40e4f4d9441b684fbf86bd5d0f99be6a2a280",
   "markets": {
     "2026-12-12": {
       "fighters": [
         "conceicao",
         "rojas",
+        "hill",
+        "dyer",
+        "wellmaker",
+        "yannis",
         "cavalcanti",
         "montague",
-        "pasley",
-        "tafa",
         "padilla",
         "hooper",
         "gutierrez",
         "haddon",
-        "hill",
-        "dyer",
+        "pasley",
+        "tafa",
+        "phillips",
+        "ewing",
         "pinas",
         "ewert",
         "green",
         "gordon",
-        "wellmaker",
-        "yannis",
-        "phillips",
-        "ewing",
         "moreno",
         "johnson",
         "pavlovich",
@@ -35,25 +35,6 @@
       ],
       "listed": 13,
       "priced": 13
-    },
-    "2026-12-31": {
-      "fighters": [
-        "gaethje",
-        "topuria",
-        "mcgregor",
-        "masvidal",
-        "silva",
-        "grasso",
-        "chimaev",
-        "costa",
-        "strickland",
-        "holloway",
-        "pimblett",
-        "imavov",
-        "shevchenko"
-      ],
-      "listed": 8,
-      "priced": 8
     },
     "2027-01-23": {
       "fighters": [
@@ -88,108 +69,27 @@
       ],
       "listed": 2,
       "priced": 2
-    },
-    "2027-04-24": {
-      "fighters": [
-        "makhachev",
-        "prates",
-        "morales"
-      ],
-      "listed": 2,
-      "priced": 2
-    },
-    "2027-06-26": {
-      "fighters": [
-        "volkanovski",
-        "silva",
-        "yan",
-        "o'malley"
-      ],
-      "listed": 2,
-      "priced": 2
-    },
-    "2027-07-01": {
-      "fighters": [
-        "makhachev",
-        "usman"
-      ],
-      "listed": 1,
-      "priced": 1
-    },
-    "2027-07-10": {
-      "fighters": [
-        "pimblett",
-        "mcgregor"
-      ],
-      "listed": 1,
-      "priced": 1
-    },
-    "2027-07-24": {
-      "fighters": [
-        "yan",
-        "yadong"
-      ],
-      "listed": 1,
-      "priced": 1
-    },
-    "2027-07-31": {
-      "fighters": [
-        "ankalaev",
-        "ulberg",
-        "prochazka",
-        "harrison",
-        "shevchenko"
-      ],
-      "listed": 3,
-      "priced": 3
-    },
-    "2027-10-24": {
-      "fighters": [
-        "gaethje",
-        "volkanovski"
-      ],
-      "listed": 1,
-      "priced": 1
-    },
-    "2027-12-01": {
-      "fighters": [
-        "gane",
-        "volkov",
-        "aspinall",
-        "harrison",
-        "edwards"
-      ],
-      "listed": 3,
-      "priced": 3
-    },
-    "2028-07-30": {
-      "fighters": [
-        "gaethje",
-        "tsarukyan"
-      ],
-      "listed": 1,
-      "priced": 1
     }
   },
-  "markets_at": "2026-12-08T10:30:25.902488+00:00",
+  "markets_at": "2026-12-08T16:50:23.982384+00:00",
   "next_event_days_out": 4,
   "providers": {
     "the-odds-api": {
-      "bouts": 40,
-      "last_fetch_at": "2026-12-08T10:30:25.902488+00:00",
-      "last_ok_at": "2026-12-08T10:30:25.902488+00:00",
+      "bouts": 18,
+      "last_fetch_at": "2026-12-08T16:50:23.982384+00:00",
+      "last_ok_at": "2026-12-08T16:50:23.982384+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 275
+      "requests_remaining": 270
     },
     "the-odds-api-backup": {
-      "bouts": 40,
-      "last_fetch_at": "2026-12-08T10:30:25.902488+00:00",
-      "last_ok_at": "2026-12-08T10:30:25.902488+00:00",
+      "bouts": 17,
+      "last_fetch_at": "2026-12-08T16:50:23.982384+00:00",
+      "last_ok_at": "2026-12-08T16:50:23.982384+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 455
+      "requests_remaining": 454
     }
   },
-  "requests_remaining": 275
+  "requests_remaining": 270
 }
