@@ -3085,7 +3085,8 @@ function _botBoutLine(f){
   };
   var bits=[(f.lbl?"["+f.lbl+"] ":"")+side(f.f1,odds&&odds.f1)+" vs "+side(f.f2,odds&&odds.f2)];
   if(f.wc)bits.push(f.wc);
-  if(f.title)bits.push("title fight");
+  if(f.belt)bits.push(f.belt+" title fight (a symbolic belt, not a UFC championship)");
+  else if(f.title)bits.push("title fight");
   if(f.winner)bits.push("result: "+f.winner+" won"+(f.method?" by "+f.method:"")+(f.round?" in round "+f.round:""));
   return bits.join(" · ");
 }
@@ -6721,7 +6722,7 @@ function updateFNPre(){
   document.getElementById("fn-ev").textContent=fnEv?fnEv.name:"";
   var wc=document.getElementById("fn-wc");wc.innerHTML="";
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
-  if(f.title){var tt=document.createElement("span");tt.className="fn-tag fn-tag-title";tt.textContent="TITLE";wc.appendChild(tt);}
+  if(f.title||f.belt){var tt=document.createElement("span");tt.className="fn-tag fn-tag-title";tt.textContent=f.belt?String(f.belt).toUpperCase():"TITLE";wc.appendChild(tt);}
   if(f.rematch){var rm=document.createElement("span");rm.className="fn-tag fn-tag-rematch";rm.textContent="REMATCH";wc.appendChild(rm);}
   document.getElementById("fn-f1").textContent=f.f1.n;document.getElementById("fn-r1").textContent=f.f1.r||"";
   document.getElementById("fn-f2").textContent=f.f2.n;document.getElementById("fn-r2").textContent=f.f2.r||"";
@@ -7102,7 +7103,7 @@ function updateFNLive(){
   // The header names the card, not the bout on screen: a Fight Night is named
   // for its main event, which read as the fight being shown (Andy, 2026-12-05).
   document.getElementById("fnl-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night:\s*/,"Fight Night · "):"";
-  document.getElementById("fnl-fightlbl").textContent=f.lbl+" · "+wcShort(f.wc)+(f.title?" · TITLE":"")+" · Fight "+(fnIdx+1)+" of "+fnFights.length;
+  document.getElementById("fnl-fightlbl").textContent=f.lbl+" · "+wcShort(f.wc)+(f.belt?" · "+String(f.belt).toUpperCase():f.title?" · TITLE":"")+" · Fight "+(fnIdx+1)+" of "+fnFights.length;
   document.getElementById("fnl-n1").textContent=f.f1.n;document.getElementById("fnl-r1").textContent=f.f1.r||"";
   document.getElementById("fnl-n2").textContent=f.f2.n;document.getElementById("fnl-r2").textContent=f.f2.r||"";
   var s1=document.getElementById("fnl-s1"),s2=document.getElementById("fnl-s2");
@@ -7951,7 +7952,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
   row.className="fight-row "+(isMain?"fmain":isCo?"fco":fight.lbl==="Main Card"?"fcard":"fpre");
   var lbl=document.createElement("div");
   lbl.className="flbl "+(isMain?"lmain":isCo?"lco":"lpre");
-  lbl.textContent=fight.lbl+" - "+wcLabel(fight.wc)+(fight.title?" - TITLE":"");
+  lbl.textContent=fight.lbl+" - "+wcLabel(fight.wc)+(fight.belt?" - "+String(fight.belt).toUpperCase():fight.title?" - TITLE":"");
   if(fight.rematch){var rt=document.createElement("span");rt.className="rematch-tag";rt.textContent="Rematch";lbl.appendChild(rt);}
   row.appendChild(lbl);
   var sz=isMain?"lg":isCo?"sm":"xs";
@@ -13600,13 +13601,15 @@ function anIntroLines(f,stats,rankOf){
   if(/^main event/i.test(lbl))lines.push("Ladies and gentlemen... this is the main event of the evening!");
   else if(/^co-main/i.test(lbl))lines.push("Ladies and gentlemen... it is time for the co-main event!");
   else lines.push("Ladies and gentlemen... our next bout"+(div?" is a "+div+" contest":"")+"!");
-  if(f.title&&div)lines.push("And it is for the UFC "+div+" championship of the world!");
+  var belt=_anClean(f.belt,20);
+  if(belt)lines.push("And it is for the "+belt+" title!");
+  else if(f.title&&div)lines.push("And it is for the UFC "+div+" championship of the world!");
   var corner=function(side,first){
     var x=f[side],st=(typeof stats==="function"&&stats(_anClean(x.n)))||null,bits=[];
     bits.push(first?"Introducing first... fighting out of the blue corner.":"And across the Octagon... fighting out of the red corner.");
     var rk=String(x.rk||"").trim();
     var rn=Number(/^\d{1,2}$/.test(rk)?rk:(typeof rankOf==="function"&&rankOf(_anClean(x.n)))||0);
-    if(/^c$/i.test(rk))bits.push(f.title?"The reigning, defending UFC "+(div?div+" ":"")+"champion of the world.":"The UFC champion.");
+    if(/^c$/i.test(rk))bits.push(belt?"The reigning, defending "+belt+" champion.":f.title?"The reigning, defending UFC "+(div?div+" ":"")+"champion of the world.":"The UFC champion.");
     else if(rn>=1&&rn<=15)bits.push("Ranked number "+rn+" in the division.");
     var h=anHeight(st&&st.ht);
     if(h)bits.push("Standing "+h+" tall.");

@@ -39,7 +39,7 @@ _SORTED_VARS = {"RESULTS_ARCHIVE", "FIGHTER_ALIASES", "FIGHTER_ESPN"}
 
 _EVENT_KEYS = ("name", "date", "venue", "loc", "slug", "tv", "time",
                "prelimTime", "earlyPrelimTime", "fights")
-_FIGHT_KEYS = ("lbl", "wc", "title", "rematch", "odds", "winner", "method",
+_FIGHT_KEYS = ("lbl", "wc", "title", "belt", "rematch", "odds", "winner", "method",
                "round", "state", "f1", "f2")
 _SIDE_KEYS = ("n", "r", "rk", "s")
 
@@ -197,7 +197,7 @@ def _fight_from_js(f, what):
     rnd = f.get("round")
     if rnd is not None and not (isinstance(rnd, int) and not isinstance(rnd, bool)):
         raise DataError(f"{what} round is not a whole number")
-    for k in ("lbl", "wc", "winner", "method", "state"):
+    for k in ("lbl", "wc", "belt", "winner", "method", "state"):
         if k in f and f[k] is not None and not isinstance(f[k], str):
             raise DataError(f"{what} {k} is not text")
     return {
@@ -206,6 +206,8 @@ def _fight_from_js(f, what):
         "label":   f.get("lbl") or "",
         "wc":      f.get("wc") or "TBD",
         "title":   f.get("title") is True,
+        # A non-UFC belt on the line ("BMF"); absent on almost every bout.
+        **({"belt": f["belt"]} if f.get("belt") else {}),
         "rematch": f.get("rematch") is True,
         "odds":    odds,
         "winner":  f.get("winner") or "",
@@ -264,9 +266,10 @@ def fight_js(f, comma=""):
     odds = f.get("odds")
     odds_s = f"{{f1:{odds['f1']},f2:{odds['f2']}}}" if odds else "null"
     rnd    = str(f.get("round") or "null")
+    belt_s = f"belt:{json.dumps(f['belt'])}," if f.get("belt") else ""
     return (
         f"      {{lbl:{json.dumps(f.get('label', ''))},wc:{json.dumps(f.get('wc', 'TBD'))},"
-        f"title:{'true' if f.get('title') else 'false'},"
+        f"title:{'true' if f.get('title') else 'false'},{belt_s}"
         f"rematch:{'true' if f.get('rematch') else 'false'},odds:{odds_s},"
         f"winner:{json.dumps(f.get('winner', ''))},method:{json.dumps(f.get('method', ''))},"
         f"round:{rnd},state:{json.dumps(f.get('state', 'pre'))},"
@@ -360,7 +363,8 @@ def _fight_to_js(f):
     odds = f.get("odds")
     return {
         "lbl": f.get("label", ""), "wc": f.get("wc", "TBD"),
-        "title": bool(f.get("title")), "rematch": bool(f.get("rematch")),
+        "title": bool(f.get("title")), **({"belt": f["belt"]} if f.get("belt") else {}),
+        "rematch": bool(f.get("rematch")),
         "odds": {"f1": odds["f1"], "f2": odds["f2"]} if odds else None,
         "winner": f.get("winner", ""), "method": f.get("method", ""),
         "round": f.get("round") or None, "state": f.get("state", "pre"),

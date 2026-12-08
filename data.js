@@ -92,7 +92,7 @@ var EVENTS=[
     prelimTime:"19:00",
     earlyPrelimTime:"17:00",
     fights:[
-      {lbl:"Main Event",wc:"Lightweight",title:true,rematch:false,odds:{f1:-155,f2:124},winner:"",method:"",round:null,state:"pre",f1:{n:"Charles Oliveira",r:"37-11-0",rk:"C",s:null},f2:{n:"Diego Lopes",r:"28-8-0",rk:"",s:null}},
+      {lbl:"Main Event",wc:"Lightweight",title:true,belt:"BMF",rematch:false,odds:{f1:-155,f2:124},winner:"",method:"",round:null,state:"pre",f1:{n:"Charles Oliveira",r:"37-11-0",rk:"C",s:null},f2:{n:"Diego Lopes",r:"28-8-0",rk:"",s:null}},
       {lbl:"Co-Main",wc:"Heavyweight",title:false,rematch:false,odds:{f1:163,f2:-205},winner:"",method:"",round:null,state:"pre",f1:{n:"Alex Pereira",r:"13-4-0",rk:"",s:null},f2:{n:"Sergei Pavlovich",r:"21-3-0",rk:"",s:null}},
       {lbl:"Main Card",wc:"Flyweight",title:false,rematch:false,odds:{f1:-239,f2:187},winner:"",method:"",round:null,state:"pre",f1:{n:"Brandon Moreno",r:"24-10-2",rk:"",s:null},f2:{n:"Charles Johnson",r:"20-9-0",rk:"",s:null}},
       {lbl:"Main Card",wc:"Catchweight (165 Lbs)",title:false,rematch:false,odds:null,winner:"",method:"",round:null,state:"pre",f1:{n:"King Green",r:"36-18-1",rk:"",s:null},f2:{n:"Jared Gordon",r:"21-10-0",rk:"",s:null}},

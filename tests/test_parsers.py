@@ -2344,3 +2344,38 @@ def test_needs_stats_fetch_researches_a_conflict():
              "url": "https://en.wikipedia.org/wiki/Alex", "fetched_at": now.isoformat()}
     assert scrape._needs_stats_fetch(fresh, now) == (False, False)
     assert scrape._needs_stats_fetch(fresh, now, conflict=True) == (True, True)
+
+
+# ── Symbolic belts (BMF): named as themselves, never as the division's title ──
+def test_bmf_belt_from_block_and_prose():
+    import scrape
+    block = "{{MMAevent bout\n|Lightweight\n|[[Charles Oliveira]] (c)\n|vs.\n|[[Diego Lopes]]\n|For the BMF title.\n}}"
+    [bout] = scrape.parse_upcoming_card(block)
+    assert bout["belt"] == "BMF" and bout["title"] is True
+    plain = "{{MMAevent bout\n|Lightweight\n|[[Ilia Topuria]] (c)\n|vs.\n|[[Arman Tsarukyan]]\n}}"
+    assert scrape.parse_upcoming_card(plain)[0]["belt"] == ""
+    prose = ('Charles Oliveira is scheduled to defend his symbolic "BMF" (baddest motherfucker) title '
+             'against former UFC Featherweight Championship challenger Diego Lopes in a lightweight bout.')
+    assert scrape.belt_from_prose(prose, "Charles Oliveira", "Diego Lopes") == "BMF"
+    assert scrape.belt_from_prose(prose, "Ilia Topuria", "Diego Lopes") == ""
+    assert scrape.belt_from_prose("", "Charles Oliveira", "Diego Lopes") == ""
+
+
+def test_bmf_belt_pin_expires():
+    from datetime import datetime, timezone
+    import scrape
+    before = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    after = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    assert scrape.belt_for({}, "", "Diego Lopes", "Charles Oliveira", before) == "BMF"
+    assert scrape.belt_for({}, "", "Charles Oliveira", "Diego Lopes", after) == ""
+    assert scrape.belt_for({"belt": "BMF"}, "", "A B", "C D", after) == "BMF"
+
+
+def test_belt_round_trips_through_data_js_only_when_set():
+    import datafile
+    fight = {"label": "Main Event", "wc": "Lightweight", "title": True, "belt": "BMF", "rematch": False,
+             "odds": None, "winner": "", "method": "", "round": None, "state": "pre",
+             "f1": {"name": "Charles Oliveira", "record": "", "ranking": "C"},
+             "f2": {"name": "Diego Lopes", "record": "", "ranking": ""}}
+    assert 'title:true,belt:"BMF",rematch:false' in datafile.fight_js(fight)
+    assert "belt" not in datafile.fight_js({**fight, "belt": ""})
