@@ -4690,6 +4690,9 @@ _RECORD_PINS = {
     # list: wins at MFL 4 and 5 after the DWCS and LFA 228 losses).
     "Cody Haddon":            ("9-1-0",  "2026-12-13"),
     "Christopher Ewert":      ("9-2-0",  "2026-12-13"),
+    # Yannis, Wellmaker's opponent, has no Wikipedia article, so his record
+    # was blank (10-5-0 per UFC.com, ESPN and mmasucka, Dec 2026).
+    "John Yannis":            ("10-5-0", "2026-12-13"),
 }
 
 
