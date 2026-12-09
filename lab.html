@@ -36,6 +36,23 @@ nav button{background:var(--card);border:1px solid var(--border);border-radius:1
 nav button[aria-selected="true"]{color:var(--on-accent,#fff);background:var(--red);border-color:var(--red)}
 @media (max-width:560px){nav{grid-template-columns:repeat(3,1fr)}}
 main{max-width:880px;margin:0 auto;padding:16px 16px 64px}
+.dm-pick{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+@media (max-width:520px){.dm-pick{grid-template-columns:1fr}}
+.dm-btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.dm-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.dm-stage{min-height:120px}
+.dm-vs{display:flex;gap:10px;align-items:baseline;justify-content:center;font:400 28px/1.1 'Bebas Neue',Impact,sans-serif;text-align:center;flex-wrap:wrap}
+.dm-vs b{color:var(--red)}
+.dm-odds{text-align:center;margin:4px 0 10px}
+.dm-round{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.dm-line{padding:4px 0;animation:dm-in .4s ease both}
+.dm-fin{font-weight:800;color:var(--red)}
+.dm-result{margin-top:14px;font:400 24px/1.2 'Bebas Neue',Impact,sans-serif;animation:dm-in .4s ease both}
+@keyframes dm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dm-line,.dm-result{animation:none}}
+.dm-tv .dm-stage{font-size:clamp(18px,3vw,34px);background:var(--bg);padding:4vh 6vw;overflow:auto}
+.dm-tv .dm-vs{font-size:clamp(34px,6vw,80px)}
+.dm-tv .dm-result{font-size:clamp(30px,5vw,64px)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font:400 22px/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.4px;margin:0 0 10px}
 .card h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 8px}
@@ -165,6 +182,7 @@ if(!_css&&_t!=="octagon"){document.documentElement.style.visibility="hidden";
     <button role="tab" data-tab="market">📈 Market</button>
     <button role="tab" data-tab="week">📰 Fight Week</button>
     <button role="tab" data-tab="matchup">🔬 Matchup</button>
+    <button role="tab" data-tab="dream">🥊 Dream match</button>
     <button role="tab" data-tab="party">🍻 Watch Party</button>
     <button role="tab" data-tab="hub">🥊 Hub</button>
   </nav>
@@ -967,6 +985,60 @@ function viewMatchup(root){
   go();
 }
 
+function viewDream(root){
+  // Any two fighters in the stats cache, played out round by round by
+  // FightLab.dreamMatch on the app's own model. Free text with a list to pick
+  // from; a name the cache doesn't know gets a plain message, never a guess.
+  var names=Object.keys(FIGHTER_STATS).sort();
+  function resolveName(v){v=String(v||"").trim();if(FIGHTER_STATS[v])return v;var hit=names.filter(function(n){return L.kernel.nmEq(n,v);})[0];return hit||v;}
+  var dl=h("datalist",{id:"dm-names"});names.forEach(function(n){dl.appendChild(h("option",{value:n}));});
+  var main=null;L.engine.upcoming(new Date(),"ufc").some(function(ev){return ev.bouts.some(function(bt){var c=bt.competitors;if(c&&FIGHTER_STATS[c[0].name]&&FIGHTER_STATS[c[1].name]){main=c;return true;}return false;});});
+  var inA=h("input",{list:"dm-names",class:"mu-sel",placeholder:"Fighter A","aria-label":"Fighter A",autocomplete:"off",value:main?main[0].name:""});
+  var inB=h("input",{list:"dm-names",class:"mu-sel",placeholder:"Fighter B","aria-label":"Fighter B",autocomplete:"off",value:main?main[1].name:""});
+  var rds=h("select",{class:"mu-sel","aria-label":"Rounds"},h("option",{value:"3",text:"3 rounds"}),h("option",{value:"5",text:"5 rounds"}));
+  var seed=0,timer=null;
+  var stage=h("div",{class:"dm-stage",id:"dm-stage","aria-live":"polite"});
+  function stop(){if(timer){clearTimeout(timer);timer=null;}}
+  function play(again){
+    stop();if(again)seed++;else seed=0;
+    stage.textContent="";
+    var a=resolveName(inA.value),b=resolveName(inB.value);
+    if(!a||!b){stage.appendChild(h("div",{class:"err",text:"Pick two fighters first."}));return;}
+    var m=FL.dreamMatch(a,b,{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,rounds:Number(rds.value),seed:seed});
+    if(m.missing){stage.appendChild(h("div",{class:"err",text:"No stats cached for "+m.missing.join(" and ")+". Pick a name from the list."}));return;}
+    if(m.same){stage.appendChild(h("div",{class:"err",text:"Pick two different fighters."}));return;}
+    var p1=Math.round(m.p1*100);
+    stage.appendChild(h("div",{class:"dm-vs"},h("span",{text:m.a}),h("b",{text:"vs"}),h("span",{text:m.b})));
+    stage.appendChild(h("div",{class:"muted small dm-odds",text:m.model?"The model has it "+p1+"% to "+(100-p1)+"%. "+m.rounds+" rounds.":"The model can't rate this one, so it's a coin flip. "+m.rounds+" rounds."}));
+    var steps=[];
+    m.log.forEach(function(r){
+      steps.push(function(){stage.appendChild(h("div",{class:"dm-round",text:"Round "+r.round}));});
+      r.lines.forEach(function(t,i){steps.push(function(){stage.appendChild(h("div",{class:"dm-line"+(r.end&&i===r.lines.length-1?" dm-fin":""),text:t}));});});
+    });
+    steps.push(function(){
+      if(m.cards)stage.appendChild(h("div",{class:"dm-round",text:"The judges' scorecards"}));
+      stage.appendChild(h("div",{class:"dm-result",text:"🏆 "+m.headline}));
+      stage.appendChild(h("p",{class:"muted small",text:"Make-believe on real numbers: the winner is drawn against the fight model, the finish from the winner's own record. Run it back for another version."}));
+    });
+    var i=0;(function next(){if(L.tab!=="dream"||!stage.isConnected){stop();return;}steps[i++]();if(i<steps.length)timer=setTimeout(next,i===1?600:1500);})();
+  }
+  function bigScreen(){
+    var on=!document.body.classList.contains("dm-tv");
+    document.body.classList.toggle("dm-tv",on);
+    if(on&&stage.requestFullscreen)stage.requestFullscreen().catch(function(){});
+    else if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+  }
+  root.appendChild(card("Dream match",
+    h("p",{class:"muted small",style:"margin-top:0",text:"Any two fighters with cached stats, played out round by round on the app's fight model."}),
+    dl,h("div",{class:"dm-pick"},inA,inB,rds),
+    h("div",{class:"row",style:"gap:8px;margin-top:10px;flex-wrap:wrap"},
+      h("button",{type:"button",class:"dm-btn",onclick:function(){play(false);},text:"▶ Play it out"}),
+      h("button",{type:"button",class:"dm-btn ghost",onclick:function(){play(true);},text:"🔁 Run it back"}),
+      h("button",{type:"button",class:"dm-btn ghost",onclick:bigScreen,text:"📺 Big screen"}))));
+  root.appendChild(card(null,stage));
+  stage.appendChild(h("div",{class:"empty",text:"Pick two fighters and tap Play it out."}));
+}
+
 function viewParty(root){
   var now=new Date(),evs=L.engine.events("ufc").filter(function(e){return e.date<=PE.isoDate(now)&&e.bouts.some(function(b){return b.result;});});
   var ev=evs[evs.length-1];
@@ -1009,7 +1081,7 @@ function viewHub(root){
   root.appendChild(card("About the hub",notes));
 }
 
-var VIEWS={iq:viewIQ,market:viewMarket,week:viewWeek,matchup:viewMatchup,party:viewParty,hub:viewHub};
+var VIEWS={iq:viewIQ,market:viewMarket,week:viewWeek,matchup:viewMatchup,dream:viewDream,party:viewParty,hub:viewHub};
 function render(){
   var main=document.getElementById("main");main.textContent="";
   L.errors.forEach(function(e){main.appendChild(h("div",{class:"err",style:"margin-bottom:12px",text:e}));});
