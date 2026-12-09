@@ -1,28 +1,9 @@
 {
-  "generated_at": "2026-12-09T02:40:53Z",
+  "generated_at": "2026-12-09T03:00:24Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 2
+    "warn": 0
   },
-  "findings": [
-    {
-      "severity": "WARN",
-      "check": "record-blank",
-      "message": "UFC 335: Oliveira vs. Lopes (3d out): John Yannis has no record",
-      "fighter": "John Yannis",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 3
-    },
-    {
-      "severity": "WARN",
-      "check": "stats-fetch-failed",
-      "message": "UFC 335: Oliveira vs. Lopes (3d out): John Yannis stats lookup failed (2026-12-09)",
-      "fighter": "John Yannis",
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 3
-    }
-  ]
+  "findings": []
 }
