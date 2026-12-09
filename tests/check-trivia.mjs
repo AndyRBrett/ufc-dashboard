@@ -117,8 +117,9 @@ check("after your own round-1 bell: closed", ctx.tqMine(D, ctx.fnFights[0]) === 
 const e = (user_id, ok, at, nick = "") => ({ user_id, nick, ok, at });
 const pts = ctx.tqBoutPoints([e("u1", true, 300), e("u2", true, 100), e("u3", false, 50), e("u4", true, 400), e("me", true, 200)], null, "me");
 check("first right answer 3, second 2, later 1, wrong 0", pts.u2 === 3 && pts.me === 2 && pts.u1 === 1 && pts.u4 === 1 && pts.u3 === 0);
-check("alone, a right answer is 3", ctx.tqBoutPoints([], { ok: true, at: 5 }, "me").me === 3);
-check("the server's row of mine wins over the device's time", ctx.tqBoutPoints([e("me", true, 900), e("u1", true, 500)], { ok: true, at: 1 }, "me").me === 2);
+check("alone, a right answer is 3", ctx.tqBoutPoints([], { ok: true, at: 5 }, "me", true).me === 3);
+check("the server's row of mine wins over the device's time", ctx.tqBoutPoints([e("me", true, 900), e("u1", true, 500)], { ok: true, at: 1 }, "me", true).me === 2);
+check("in a room, an answer that never reached the server doesn't race", !("me" in ctx.tqBoutPoints([e("u1", true, 300)], { ok: true, at: 100 }, "me", false)) && ctx.tqBoutPoints([e("u1", true, 300)], { ok: true, at: 100 }, "me", false).u1 === 3);
 const rows = [
   { user_id: "u1", nickname: "🦁 Jordan", f1: "Bea Cole", f2: "Ana Ruiz", qid: "wins", correct: true, answered_at: "2026-12-13T01:00:00Z" },
   { user_id: "me", nickname: "🥊 Andy", f1: "Ana Ruiz", f2: "Bea Cole", qid: "wins", correct: false, answered_at: "2026-12-13T01:00:05Z" },
@@ -130,6 +131,16 @@ check("room rows by bout, either fighter order", idx[k] && idx[k].length === 3);
 const done = bout({ winner: "Ana Ruiz", method: "KO/TKO", round: 1 });
 const board = ctx.tqBoard([done], D, idx, "me", () => true);
 check("board ranks the room", board[0].name === "Jordan" && board[0].pts === 3 && board[1].name === "Sam" && board[1].pts === 2 && board[2].isMe && board[2].pts === 0 && board[2].made === 1);
+{
+  // Device says right, server says wrong (answered wrong on another device first): the server wins.
+  const saved = ctx._tqLoad(); const day = saved[D] || (saved[D] = {});
+  const before = day[k];
+  day[k] = { qid: "wins", ans: "x", ok: true, at: 1 };
+  const b2 = ctx.tqBoard([done], D, idx, "me", () => true, false);
+  const meRow = b2.find(x => x.isMe);
+  check("the server's grade wins on the board", meRow.right === 0 && meRow.pts === 0 && meRow.made === 1);
+  if (before) day[k] = before; else delete day[k];
+}
 check("an open question isn't on the board yet", ctx.tqBoard([bout()], D, idx, "me", () => false).every(x => x.made === 0));
 
 // The panel.
