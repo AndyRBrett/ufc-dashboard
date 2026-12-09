@@ -1540,7 +1540,8 @@ after a round-1 bell in any of the player's rooms. `room_trivia(room, date)`
 returns members' right/wrong and the server's `answered_at`, not the option
 chosen. Points per bout: first right answer 3, second 2, later ones 1, in the
 server's order; alone a right answer is 3. Who got it right shows only once
-the question closes. No spend.
+the question closes. `trivia_answers` is in 0014's lists and `privacy.html`
+(re-apply 0014 with 0032). No spend.
 
 ## Ring-announcer intros (0031)
 

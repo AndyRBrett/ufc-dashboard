@@ -24,7 +24,8 @@
 -- members only, like 0029's room_finish_calls. The chosen option isn't
 -- returned, only whether it was right.
 --
--- Deleting an account: the triggers below remove its answers and refuse new
+-- Deleting an account: delete_my_account (0014, its lists now name
+-- trivia_answers) and the triggers below remove its answers and refuse new
 -- rows for a deleted account, as 0029 does.
 --
 -- Additive and safe in any deploy order: until this is applied the app keeps
