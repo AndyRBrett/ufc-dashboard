@@ -54,6 +54,11 @@ check("lab modules define PickEngine and FightLab", PE && FL);
     many.filter(m => m.method === "Decision (Split)").every(m => m.cards[2] !== m.cards[0]));
   check("dream match: five rounds when asked, three otherwise", run(1, { rounds: 5 }).rounds === 5 && run(1, { rounds: 4 }).rounds === 3);
   check("dream match: an unknown name is refused, not guessed", JSON.stringify(FL.dreamMatch("Ann Striker", "Nobody", { stats: DS }).missing) === '["Nobody"]');
+  check("dream match: finish rate counts UFC finishes over UFC wins, not career wins",
+    FL.dreamFinishRate({ rec: "30-1-0", ko: 0, sub: 2, res: ["W Sub R2 2026", "W Sub R1 2025"] }, 2) === 0.85 &&
+    FL.dreamFinishRate({ rec: "20-3-0", ko: 1, sub: 0, form: [{ r: "W" }, { r: "L" }, { r: "W" }, { r: "W" }] }, 1) === 1 / 3);
+  check("dream match: no UFC history falls back to career wins",
+    FL.dreamFinishRate({ rec: "10-0-0", ko: 0, sub: 0 }, 0) === 0.15 && FL.dreamFinishRate({ rec: "0-0-0" }, 0) === 0.45);
   check("dream match: no model, no edge (a coin flip)", FL.dreamMatch("Ann Striker", "Bea Grappler", { stats: DS, seed: 2 }).p1 === 0.5);
   check("dream match: the play-by-play names fighters by surname, never with he or she",
     many.slice(0, 200).every(m => m.log.every(r => r.lines.every(t => /Striker|Grappler/.test(t) && !/\b(he|she|his|her|him)\b/i.test(t)))));

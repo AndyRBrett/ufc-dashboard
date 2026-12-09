@@ -727,6 +727,19 @@
       "{w} catches a guillotine in the scramble and squeezes until the tap!"]
   };
   function dreamLine(t, w, l) { return t.replace(/\{w\}/g, surname(w)).replace(/\{l\}/g, surname(l)); }
+  // How often the winner finishes. ko and sub count UFC wins only (scrape.py's
+  // wiki_fight_history), so the denominator is UFC wins too: every "W" in res
+  // (the full UFC history), else in form when it's short enough to be all of it.
+  // With no UFC history at all, career wins stand in, and with no wins either,
+  // an even-ish 0.45.
+  function dreamFinishRate(s, fins) {
+    var w = function (list, get) { return list.filter(function (x) { return /^W/.test(String(get(x) || "")); }).length; };
+    var ufc = null;
+    if (Array.isArray(s.res) && s.res.length) ufc = w(s.res, function (x) { return x; });
+    else if (Array.isArray(s.form) && s.form.length && s.form.length < 5) ufc = w(s.form, function (x) { return x && x.r; });
+    var wins = ufc !== null ? ufc : (/^(\d+)-/.exec(s.rec || "") || [0, 0])[1] * 1;
+    return wins ? Math.min(0.85, Math.max(0.15, Math.min(fins, wins) / wins)) : 0.45;
+  }
   function dreamMatch(a, b, ctx) {
     ctx = ctx || {};
     var S = ctx.stats || {}, sa = S[a], sb = S[b];
@@ -737,9 +750,8 @@
     var p1 = model ? model.p1 : 0.5;
     var rnd = dreamRng(a + "|" + b + "|" + rounds + "|" + seed);
     var aWins = rnd() < p1, W = aWins ? a : b, Lz = aWins ? b : a, sw = aWins ? sa : sb, sl = aWins ? sb : sa;
-    var wins = (/^(\d+)-/.exec(sw.rec || "") || [0, 0])[1] * 1;
     var fins = (sw.ko || 0) + (sw.sub || 0);
-    var finRate = wins ? Math.min(0.85, Math.max(0.15, fins / wins)) : 0.45;
+    var finRate = dreamFinishRate(sw, fins);
     var finish = rnd() < finRate;
     var method, endRound, time = null, cards = null;
     if (finish) {
@@ -883,6 +895,7 @@
     fightCard: fightCard, CARD_QUIPS: CARD_QUIPS, fightXP: fightXP, levelFor: levelFor, xpForLevel: xpForLevel, XP: XP, BADGES: BADGES,
     marketMovers: marketMovers, versusMarket: versusMarket, crowdVsMarket: crowdVsMarket,
     fightWeekBrief: fightWeekBrief, matchup: matchup, backtest: backtest, activityTicker: activityTicker,
-    dreamMatch: dreamMatch
+    dreamMatch: dreamMatch,
+    dreamFinishRate: dreamFinishRate
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

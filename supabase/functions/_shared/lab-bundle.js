@@ -1110,6 +1110,114 @@ export function analyticsInto(globalThis) {
     return { a: a, b: b, rows: rows, formA: form(sa), formB: form(sb), model: model, notes: notes,
       history: { a: (ctx.fighterOdds && ctx.fighterOdds[a]) || [], b: (ctx.fighterOdds && ctx.fighterOdds[b]) || [] } };
   }
+  // ---------------------------------------------------------- Dream match --
+  // Any two fighters in the stats cache, played out round by round. The
+  // winner is drawn against the app's own fight model (the same modelProb the
+  // cards and the Matchup tab use), the way it ends from the winner's own
+  // finish record, and the play-by-play from each fighter's style. Seeded, so
+  // the same two names and seed always tell the same story on every screen;
+  // "run it back" is a new seed. Make-believe on real numbers: nothing is
+  // stored, nothing is scored, no model call.
+  function dreamRng(key) {
+    var h = 2166136261;
+    for (var i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return function () {
+      h = (h + 0x6D2B79F5) | 0;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function surname(n) { var p = String(n || "").trim().split(/\s+/); return p[p.length - 1] || String(n || ""); }
+  var DREAM_LINES = {
+    striker: ["{w} snaps the jab and finds a home for it.", "{w} chops at the lead leg; {l} is feeling it.",
+      "{w} lands a crisp one-two down the middle.", "{w} slips a punch and counters over the top.",
+      "{w} cracks a body kick that echoes round the arena.", "{w} backs {l} to the fence with a long combination."],
+    grappler: ["{w} changes levels and dumps {l} to the canvas.", "{w} takes the back and hunts for the neck.",
+      "{w} grinds {l} against the cage and drags it down.", "{w} passes to mount and the crowd rises.",
+      "{w} chains a single leg into a trip and lands on top.", "{w} rides out the round on top, landing short elbows."],
+    any: ["{w} wins the exchanges in the pocket.", "{w} beats {l} to the punch again and again.",
+      "{w} stuffs a takedown and makes {l} pay for it.", "{w} edges a scrappy, back-and-forth round."],
+    reply: ["{l} answers with a hard right hand.", "{l} shoots for a takedown but can't keep it there.",
+      "{l} lands a big leg kick of their own.", "{l} has a moment late, but the round is gone."]
+  };
+  var DREAM_FINISH = {
+    "KO/TKO": ["{w} lands a left hook flush and {l} goes down. The referee waves it off!",
+      "{w} buries a knee to the body, then pours it on until the referee steps in!",
+      "{w} drops {l} with a counter right and finishes it on the ground!"],
+    "Submission": ["{w} sinks in a rear-naked choke and {l} taps!",
+      "{w} locks up an arm-triangle from side control. {l} taps!",
+      "{w} catches a guillotine in the scramble and squeezes until the tap!"]
+  };
+  function dreamLine(t, w, l) { return t.replace(/\{w\}/g, surname(w)).replace(/\{l\}/g, surname(l)); }
+  // How often the winner finishes. ko and sub count UFC wins only (scrape.py's
+  // wiki_fight_history), so the denominator is UFC wins too: every "W" in res
+  // (the full UFC history), else in form when it's short enough to be all of it.
+  // With no UFC history at all, career wins stand in, and with no wins either,
+  // an even-ish 0.45.
+  function dreamFinishRate(s, fins) {
+    var w = function (list, get) { return list.filter(function (x) { return /^W/.test(String(get(x) || "")); }).length; };
+    var ufc = null;
+    if (Array.isArray(s.res) && s.res.length) ufc = w(s.res, function (x) { return x; });
+    else if (Array.isArray(s.form) && s.form.length && s.form.length < 5) ufc = w(s.form, function (x) { return x && x.r; });
+    var wins = ufc !== null ? ufc : (/^(\d+)-/.exec(s.rec || "") || [0, 0])[1] * 1;
+    return wins ? Math.min(0.85, Math.max(0.15, Math.min(fins, wins) / wins)) : 0.45;
+  }
+  function dreamMatch(a, b, ctx) {
+    ctx = ctx || {};
+    var S = ctx.stats || {}, sa = S[a], sb = S[b];
+    if (!sa || !sb) return { a: a, b: b, missing: [!sa ? a : null, !sb ? b : null].filter(Boolean) };
+    if (a === b) return { a: a, b: b, same: true };
+    var rounds = ctx.rounds === 5 ? 5 : 3, seed = Math.max(0, Math.floor(Number(ctx.seed) || 0));
+    var model = ctx.kernel ? ctx.kernel.modelProb(a, b, S, ctx.rankings || {}, ctx.archive || {}) : null;
+    var p1 = model ? model.p1 : 0.5;
+    var rnd = dreamRng(a + "|" + b + "|" + rounds + "|" + seed);
+    var aWins = rnd() < p1, W = aWins ? a : b, Lz = aWins ? b : a, sw = aWins ? sa : sb, sl = aWins ? sb : sa;
+    var fins = (sw.ko || 0) + (sw.sub || 0);
+    var finRate = dreamFinishRate(sw, fins);
+    var finish = rnd() < finRate;
+    var method, endRound, time = null, cards = null;
+    if (finish) {
+      var koShare = fins ? (sw.ko || 0) / fins : (styleOf(sw) === "grappler" ? 0.3 : 0.7);
+      method = rnd() < koShare ? "KO/TKO" : "Submission";
+      var wts = [0.4, 0.3, 0.2, 0.06, 0.04].slice(0, rounds), tot = wts.reduce(function (x, y) { return x + y; }, 0), r = rnd() * tot;
+      endRound = 1;
+      for (var i = 0; i < wts.length; i++) { if (r < wts[i]) { endRound = i + 1; break; } r -= wts[i]; endRound = i + 2; }
+      endRound = Math.min(endRound, rounds);
+      var secs = 10 + Math.floor(rnd() * 290);
+      time = Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
+    } else {
+      endRound = rounds;
+      var clear = Math.abs(p1 - 0.5) >= 0.15;
+      method = clear || rnd() < 0.7 ? "Decision (Unanimous)" : "Decision (Split)";
+    }
+    // Who takes each round. A finish round always goes to the winner; on the
+    // cards the winner must take a majority, so rounds are flipped until they do.
+    var q = 0.55 + Math.min(0.3, Math.abs((aWins ? p1 : 1 - p1) - 0.5)), takes = [];
+    for (var n = 1; n <= endRound; n++) takes.push(n === endRound && finish ? true : rnd() < q);
+    if (!finish) {
+      var need = Math.floor(rounds / 2) + 1;
+      for (var k = 0; k < takes.length && takes.filter(Boolean).length < need; k++) if (!takes[k]) takes[k] = true;
+      if (method === "Decision (Split)" && takes.filter(Boolean).length === rounds && rounds > 1) takes[0] = false;
+      var won = takes.filter(Boolean).length, lost = rounds - won, hi = 10 * rounds - lost, lo = 10 * rounds - won;
+      var card = hi + "-" + lo;
+      cards = method === "Decision (Split)" ? [card, card, lo + "-" + hi] : [card, card, card];
+    }
+    var log = [];
+    takes.forEach(function (wonIt, idx) {
+      var who = wonIt ? W : Lz, other = wonIt ? Lz : W, st = wonIt ? sw : sl;
+      var pool = DREAM_LINES[styleOf(st) || "any"].concat(DREAM_LINES.any);
+      var lines = [], used = {};
+      for (var j = 0; j < 2; j++) { var t = pool[Math.floor(rnd() * pool.length)]; if (used[t]) continue; used[t] = 1; lines.push(dreamLine(t, who, other)); }
+      lines.push(dreamLine(DREAM_LINES.reply[Math.floor(rnd() * DREAM_LINES.reply.length)], who, other));
+      var last = idx === takes.length - 1 && finish;
+      if (last) lines = lines.slice(0, 1).concat(dreamLine(DREAM_FINISH[method][Math.floor(rnd() * DREAM_FINISH[method].length)], W, Lz));
+      log.push({ round: idx + 1, winner: who, lines: lines, end: last });
+    });
+    var headline = W + " def. " + Lz + " by " + method + (finish ? ", round " + endRound + " (" + time + ")" : " (" + cards.join(", ") + ")");
+    return { a: a, b: b, p1: p1, model: model, rounds: rounds, seed: seed, winner: W, loser: Lz, method: method,
+      round: endRound, time: time, cards: cards, log: log, headline: headline };
+  }
   // How the app's model would have done on every archived result it can rate.
   // Walk-forward on results: each card is rated from an archive that stops
   // the day before it (the model replays results into its ratings, so handing
@@ -1209,7 +1317,9 @@ export function analyticsInto(globalThis) {
     styleOf: styleOf, streakBefore: streakBefore, fmtOdds: fmtOdds, fightIQ: fightIQ, archetype: archetype, ARCHETYPES: ARCHETYPES,
     fightCard: fightCard, CARD_QUIPS: CARD_QUIPS, fightXP: fightXP, levelFor: levelFor, xpForLevel: xpForLevel, XP: XP, BADGES: BADGES,
     marketMovers: marketMovers, versusMarket: versusMarket, crowdVsMarket: crowdVsMarket,
-    fightWeekBrief: fightWeekBrief, matchup: matchup, backtest: backtest, activityTicker: activityTicker
+    fightWeekBrief: fightWeekBrief, matchup: matchup, backtest: backtest, activityTicker: activityTicker,
+    dreamMatch: dreamMatch,
+    dreamFinishRate: dreamFinishRate
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
