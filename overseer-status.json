@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:35:50Z",
+  "generated_at": "2026-12-09T12:40:54Z",
   "events_tracked": 9,
   "stale_events": 1,
   "parse_failure_events": 0,
@@ -89,7 +89,7 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-09T06:16:05Z",
+      "last_changed_at": "2026-12-09T12:40:54Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 13,
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-09T11:35:50Z",
+      "last_changed_at": "2026-12-09T12:40:54Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -139,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-09T11:35:50Z",
+      "last_changed_at": "2026-12-09T12:40:54Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 1,
@@ -163,6 +163,22 @@
       "f1_prob_shift": 9.0,
       "f2_prob_shift": -8.4,
       "priority": 241.0
+    },
+    {
+      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
+      "f1": "Damian Pinas",
+      "f2": "Christopher Ewert",
+      "f1_movement": -172,
+      "f2_movement": 80,
+      "magnitude": 172,
+      "main_event": false,
+      "tier": "main-card",
+      "threshold": 50,
+      "low_confidence": false,
+      "wc": "Light Heavyweight",
+      "f1_prob_shift": 1.5,
+      "f2_prob_shift": -1.7,
+      "priority": 240.8
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
@@ -291,22 +307,6 @@
       "f1_prob_shift": -3.8,
       "f2_prob_shift": 3.3,
       "priority": 80.0
-    },
-    {
-      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
-      "f1": "Damian Pinas",
-      "f2": "Christopher Ewert",
-      "f1_movement": -55,
-      "f2_movement": 21,
-      "magnitude": 55,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 50,
-      "low_confidence": false,
-      "wc": "Light Heavyweight",
-      "f1_prob_shift": 0.5,
-      "f2_prob_shift": -0.5,
-      "priority": 77.0
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
