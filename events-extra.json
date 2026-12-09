@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-06T04:31:18Z",
+ "generated_at": "2026-12-09T07:15:53Z",
  "promotions": [
   {
    "id": "pfl",
@@ -164,7 +164,10 @@
      "label": "",
      "division": "Bantamweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -105,
+      "b": -115
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -175,7 +178,10 @@
      "label": "",
      "division": "Women's Strawweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -150,
+      "b": 130
+     },
      "winner": "",
      "method": "",
      "round": null
