@@ -30,6 +30,35 @@ vm.runInContext(readFileSync(join(ROOT, "lab/analytics.js"), "utf8"), ctx, { fil
 const PE = ctx.PickEngine, FL = ctx.FightLab;
 check("lab modules define PickEngine and FightLab", PE && FL);
 
+// ------------------------------------------------------------ dream match --
+// Dream match is make-believe, but on the app's own model: the same two names
+// and seed tell the same story; across seeds the winner follows modelProb; a
+// decision goes to whoever took most rounds; a finish ends the fight in the
+// round it says; and a name the cache doesn't know is refused, not guessed.
+{
+  const DS = {
+    "Ann Striker": { rec: "20-2-0", ko: 14, sub: 1, slpm: 6.1, td: 0.4, tdd: 80 },
+    "Bea Grappler": { rec: "15-3-0", ko: 1, sub: 10, slpm: 2.2, td: 4.5, tdd: 60 },
+  };
+  const k = p => ({ modelProb: () => ({ p1: p, p2: 1 - p, confidence: 1 }) });
+  const run = (seed, extra = {}) => FL.dreamMatch("Ann Striker", "Bea Grappler", Object.assign({ stats: DS, kernel: k(0.7), seed }, extra));
+  check("dream match: same names and seed, same fight", JSON.stringify(run(4)) === JSON.stringify(run(4)));
+  const many = Array.from({ length: 1500 }, (_, i) => run(i));
+  const share = many.filter(m => m.winner === "Ann Striker").length / many.length;
+  check("dream match: the winner follows the model (70% → " + Math.round(share * 100) + "%)", share > 0.64 && share < 0.76);
+  check("dream match: every fight ends in the round it says, and only a finish ends early",
+    many.every(m => m.log.length === m.round && (m.time ? m.log[m.log.length - 1].end : m.round === m.rounds && !m.log.some(r => r.end))));
+  check("dream match: a decision goes to whoever took most rounds",
+    many.filter(m => m.cards).every(m => m.log.filter(r => r.winner === m.winner).length > m.rounds / 2));
+  check("dream match: a split decision has a dissenting card",
+    many.filter(m => m.method === "Decision (Split)").every(m => m.cards[2] !== m.cards[0]));
+  check("dream match: five rounds when asked, three otherwise", run(1, { rounds: 5 }).rounds === 5 && run(1, { rounds: 4 }).rounds === 3);
+  check("dream match: an unknown name is refused, not guessed", JSON.stringify(FL.dreamMatch("Ann Striker", "Nobody", { stats: DS }).missing) === '["Nobody"]');
+  check("dream match: no model, no edge (a coin flip)", FL.dreamMatch("Ann Striker", "Bea Grappler", { stats: DS, seed: 2 }).p1 === 0.5);
+  check("dream match: the play-by-play names fighters by surname, never with he or she",
+    many.slice(0, 200).every(m => m.log.every(r => r.lines.every(t => /Striker|Grappler/.test(t) && !/\b(he|she|his|her|him)\b/i.test(t)))));
+}
+
 // ---------------------------------------------------------------- fixture --
 const C1 = "2026-08-29", C2 = "2026-09-26";   // C2 is on/after LOCKS_START: locks count
 const bout = (a, b, winner, odds, extra) => Object.assign({
@@ -432,7 +461,7 @@ else {
         booted && txt.length > 40 && !/hit an error|couldn't start|could not load/.test(txt) && asked.includes("/kernel.js"));
       await nb.close();
     }
-    const tabs = ["iq", "market", "week", "matchup", "party", "hub"];
+    const tabs = ["iq", "market", "week", "matchup", "dream", "party", "hub"];
     for (const t of tabs) {
       await page.click(`#tabs button[data-tab="${t}"]`);
       await page.waitForTimeout(150);
@@ -458,6 +487,19 @@ else {
     check("Matchup is one menu of upcoming bouts (no free text, no any-two-fighters menus), each pair profiled, re-comparing on change",
       mu.text === 0 && mu.selects === 1 && mu.n > 0 && mu.allProfiled && mu.updated);
     check("...and it offers every upcoming card with a comparable bout (" + mu.withBouts + ")", mu.cards === mu.withBouts);
+    // Dream match plays two cached fighters out on a tap.
+    await page.click('#tabs button[data-tab="dream"]');
+    const dm = await page.evaluate(() => new Promise((res) => {
+      const btn = [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play it out/.test(b.textContent));
+      if (!btn) return res(null);
+      const inputs = document.querySelectorAll("#main .dm-pick input");
+      const n = Object.keys(FIGHTER_STATS);
+      if (!inputs[0].value) inputs[0].value = n[0];
+      if (!inputs[1].value || inputs[1].value === inputs[0].value) inputs[1].value = n[1];
+      btn.click();
+      setTimeout(() => res({ vs: !!document.querySelector("#dm-stage .dm-vs"), lines: document.querySelectorAll("#dm-stage .dm-line").length, err: !!document.querySelector("#dm-stage .err") }), 2600);
+    }));
+    check("Dream match plays out on a tap (the matchup and the first lines show)", dm && dm.vs && dm.lines >= 1 && !dm.err);
     await page.click('#tabs button[data-tab="iq"]');
     const iqTxt = await page.evaluate(() => document.getElementById("main").innerText);
     check("Fight IQ opens on the viewer's own picks and shows an archetype", /\(you\)/.test(await page.evaluate(() => document.querySelector("select").selectedOptions[0].textContent)) && /Record/.test(iqTxt));
