@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T05:10:48Z",
+  "generated_at": "2026-12-09T06:16:06Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26359,7 +26359,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 27,
+          "points": 28,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -26495,6 +26495,11 @@
               "at": "2026-12-08T23:25:58Z",
               "f1_odds": -191,
               "f2_odds": 153
+            },
+            {
+              "at": "2026-12-09T06:16:05Z",
+              "f1_odds": -193,
+              "f2_odds": 154
             }
           ],
           "open": {
@@ -27473,7 +27478,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 27,
+        "points": 28,
         "open": -166,
         "close": null,
         "clv": null
@@ -28279,7 +28284,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 27,
+        "points": 28,
         "open": 140,
         "close": null,
         "clv": null

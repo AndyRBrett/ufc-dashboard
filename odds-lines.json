@@ -2,6 +2,22 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
+   "a": "Dwight Joseph",
+   "b": "Raphael Uchegbu",
+   "a_odds": -105,
+   "b_odds": -115,
+   "commence_time": "2026-12-12T05:00:00Z",
+   "seen_at": "2026-12-09T06:15:41Z"
+  },
+  {
+   "a": "Juliet Ukah",
+   "b": "Benita van Rooij",
+   "a_odds": -150,
+   "b_odds": 130,
+   "commence_time": "2026-12-12T05:00:00Z",
+   "seen_at": "2026-12-09T06:15:41Z"
+  },
+  {
    "a": "Roque Conceicao",
    "b": "Nilson Rojas",
    "a_odds": -224,
@@ -100,10 +116,10 @@
   {
    "a": "Sergey Pavlovich",
    "b": "Alex Pereira",
-   "a_odds": -191,
-   "b_odds": 153,
+   "a_odds": -193,
+   "b_odds": 154,
    "commence_time": "2026-12-13T03:45:00Z",
-   "seen_at": "2026-12-08T23:25:32Z"
+   "seen_at": "2026-12-09T06:15:41Z"
   },
   {
    "a": "Charles Oliveira",
