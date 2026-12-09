@@ -1,5 +1,5 @@
 {
- "last_fetch": "2026-12-09T07:15:52Z",
+ "last_fetch": "2026-12-09T10:30:55Z",
  "fingerprint": "be8df54e11396f83",
  "sources": [
   {
@@ -29,16 +29,16 @@
   {
    "id": "yt-ufc",
    "name": "UFC",
-   "status": 503,
-   "items": 0
+   "status": 200,
+   "items": 15
   },
   {
    "id": "yt-mmaf",
    "name": "MMA Fighting",
-   "status": 503,
+   "status": 404,
    "items": 0
   }
  ],
  "events": 1,
- "items": 6
+ "items": 8
 }

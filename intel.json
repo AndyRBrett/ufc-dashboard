@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T07:15:52Z",
+ "generated_at": "2026-12-09T10:30:55Z",
  "window_days": 10,
  "sources": [
   {
@@ -29,13 +29,13 @@
   {
    "id": "yt-ufc",
    "name": "UFC",
-   "status": 503,
-   "items": 0
+   "status": 200,
+   "items": 15
   },
   {
    "id": "yt-mmaf",
    "name": "MMA Fighting",
-   "status": 503,
+   "status": 404,
    "items": 0
   }
  ],
@@ -44,6 +44,23 @@
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
    "items": [
+    {
+     "title": "UFC 335 Embedded: Vlog Series - Episode 2",
+     "url": "https://www.youtube.com/watch?v=MNNj0_f-sK0",
+     "source": "UFC",
+     "kind": "video",
+     "published": "2026-12-08T16:20:55Z",
+     "thumb": "https://i2.ytimg.com/vi/MNNj0_f-sK0/hqdefault.jpg",
+     "blurb": "Diego Lopes enjoys his new diet as a Lightweight; Charles Oliveira arrives to Las Vegas for fight week; Alex Pereira trains at the PI; Sergei Pavlovich signs autographs at Culture Kings; Brandon Moreno shows that he…",
+     "fighters": [
+      "Alex Pereira",
+      "Brandon Moreno",
+      "Charles Oliveira",
+      "Damian Pinas",
+      "Diego Lopes",
+      "Sergei Pavlovich"
+     ]
+    },
     {
      "title": "Exclusive: Charles Oliveira spots an opening for Alex Pereira at UFC 335",
      "url": "https://www.sherdog.com/news/news/Exclusive-Charles-Oliveira-spots-an-opening-for-Alex-Pereira-at-UFC-335-203911",
@@ -85,6 +102,18 @@
      ]
     },
     {
+     "title": "Charles Oliveira's Career So Far #ufc335",
+     "url": "https://www.youtube.com/shorts/xhd37YeMaVI",
+     "source": "UFC",
+     "kind": "video",
+     "published": "2026-12-08T16:30:23Z",
+     "thumb": "https://i1.ytimg.com/vi/xhd37YeMaVI/hqdefault.jpg",
+     "blurb": "Watch UFC on Paramount Plus ➡️ https://ufc.ac/4rZnRQc Subscribe to get all the latest UFC content: https://ufc.ac/3u8FIJp Experience UFC live with UFC FIGHT PASS, the digital subscription service of the UFC. Visit…",
+     "fighters": [
+      "Charles Oliveira"
+     ]
+    },
+    {
      "title": "Charles Oliveira anticipates fan criticism for UFC 335 performance as he talks ‘strategic’ approach",
      "url": "https://bloodyelbow.com/2026/12/08/charles-oliveira-anticipates-fan-criticism-for-ufc-335-performance-as-he-talks-strategic-approach/",
      "source": "Bloody Elbow",
@@ -109,13 +138,13 @@
      ]
     },
     {
-     "title": "Alex Pereira will have to overcome 80% disadvantage at UFC 335 says heavyweight legend Semmy Schilt",
-     "url": "https://bloodyelbow.com/2026/12/08/alex-pereira-will-have-to-overcome-80-disadvantage-at-ufc-335-says-heavyweight-legend-semmy-schilt/",
-     "source": "Bloody Elbow",
-     "kind": "article",
-     "published": "2026-12-08T23:00:00Z",
-     "thumb": null,
-     "blurb": "Semmy Schilt doesn’t think the odds are great for fighters facing natural heavyweights. That is exactly the challenge that awaits ‘Poatan’ when he faces the ...",
+     "title": "Alex Pereira gets a royal knight's welcome #ufc335",
+     "url": "https://www.youtube.com/shorts/LUee_uZuwOM",
+     "source": "UFC",
+     "kind": "video",
+     "published": "2026-12-08T23:41:32Z",
+     "thumb": "https://i1.ytimg.com/vi/LUee_uZuwOM/hqdefault.jpg",
+     "blurb": "Watch UFC on Paramount Plus ➡️ https://ufc.ac/4rZnRQc Subscribe to get all the latest UFC content: https://ufc.ac/3u8FIJp Experience UFC live with UFC FIGHT PASS, the digital subscription service of the UFC. Visit…",
      "fighters": [
       "Alex Pereira"
      ]
