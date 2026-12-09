@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T18:06:08Z",
+  "generated_at": "2026-12-09T19:11:18Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26359,7 +26359,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 28,
+          "points": 29,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -26500,6 +26500,11 @@
               "at": "2026-12-09T06:16:05Z",
               "f1_odds": -193,
               "f2_odds": 154
+            },
+            {
+              "at": "2026-12-09T19:11:18Z",
+              "f1_odds": -191,
+              "f2_odds": 153
             }
           ],
           "open": {
@@ -26669,7 +26674,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 13,
+          "points": 14,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26735,6 +26740,11 @@
               "at": "2026-12-09T12:40:54Z",
               "f1_odds": 131,
               "f2_odds": -163
+            },
+            {
+              "at": "2026-12-09T19:11:18Z",
+              "f1_odds": 133,
+              "f2_odds": -166
             }
           ],
           "open": {
@@ -27074,7 +27084,7 @@
           "f1": "Damian Pinas",
           "f2": "Christopher Ewert",
           "lbl": "Main Card",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27100,6 +27110,11 @@
               "at": "2026-12-09T12:40:54Z",
               "f1_odds": -1067,
               "f2_odds": 637
+            },
+            {
+              "at": "2026-12-09T19:11:18Z",
+              "f1_odds": -1117,
+              "f2_odds": 653
             }
           ],
           "open": {
@@ -27154,7 +27169,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27165,6 +27180,11 @@
               "at": "2026-12-09T12:40:54Z",
               "f1_odds": 207,
               "f2_odds": -265
+            },
+            {
+              "at": "2026-12-09T19:11:18Z",
+              "f1_odds": 212,
+              "f2_odds": -272
             }
           ],
           "open": {
@@ -27508,7 +27528,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 28,
+        "points": 29,
         "open": -166,
         "close": null,
         "clv": null
@@ -27730,7 +27750,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": 202,
         "close": null,
         "clv": null
@@ -28314,7 +28334,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 28,
+        "points": 29,
         "open": 140,
         "close": null,
         "clv": null
@@ -29694,7 +29714,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Christopher Ewert",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": -895,
         "close": null,
         "clv": null
@@ -31199,7 +31219,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": -258,
         "close": null,
         "clv": null
@@ -35147,7 +35167,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 13,
+        "points": 14,
         "open": 130,
         "close": null,
         "clv": null
@@ -35158,7 +35178,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 13,
+        "points": 14,
         "open": -152,
         "close": null,
         "clv": null
@@ -35202,7 +35222,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Damian Pinas",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": 557,
         "close": null,
         "clv": null
