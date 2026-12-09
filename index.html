@@ -1323,6 +1323,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-calls{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-calls[hidden]{display:none}.fc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.fc-title{font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}.fc-total{color:rgba(255,255,255,.55);text-align:right;font-size:11px}.fc-q{font-size:12px;color:rgba(255,255,255,.8);margin:2px 0 6px}.fc-row{display:flex;gap:6px}.fc-btn{flex:1 1 0;min-width:0;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.fc-bell{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:8px;border:1px dashed rgba(212,175,55,.45);background:transparent;color:var(--gold);font:inherit;font-size:12px}.fc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.fc-mine{font-size:12px;color:rgba(255,255,255,.75);margin-top:7px}.fc-board{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.fc-board-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.fc-board-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.fc-board-row.me{color:var(--gold)}.fc-board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tq-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tq-btn{min-width:0;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.85);font:inherit;font-size:12px;padding:4px 6px;overflow:hidden;text-overflow:ellipsis}.tq-btn:disabled{opacity:.55}.tq-btn.right{border-color:rgba(76,175,80,.7);color:#8fd694;font-weight:700;opacity:1}.tq-btn.wrong{border-color:rgba(229,57,53,.7);color:#ef9a9a;opacity:1}
 .fn-bold{margin:8px 16px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fn-bold[hidden],.fnl-boldbox[hidden]{display:none}.bc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.bc-title{font-weight:700;color:rgba(255,255,255,.8)}.bc-room{color:rgba(255,255,255,.45);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-in{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 9px}.bc-row{display:flex;gap:6px;margin-top:6px}.bc-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px}.bc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.bc-said{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0;overflow-wrap:anywhere}.bc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.bc-body{padding:4px 2px}.bc-item{border-top:1px solid rgba(255,255,255,.07);padding:7px 0}.bc-item:first-child{border-top:0}.bc-item.hit .bc-tally{color:var(--gold)}.bc-item.miss .bc-said{color:rgba(255,255,255,.5)}.bc-who{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75)}.bc-item.me .bc-nm{color:var(--gold)}.bc-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-tally{white-space:nowrap;color:rgba(255,255,255,.5);font-size:11px}.fnl-tk-row.bold.hit{color:var(--gold)}
+.fn-survivor>.bc-btn{display:block;width:100%;margin-top:6px}.sv-sum{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0 6px}.sv-sel{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 8px}.sv-list{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.sv-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.8);margin:3px 0}.sv-row.me .sv-nm{color:var(--gold)}.sv-row.out{color:rgba(255,255,255,.4)}.sv-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-st{text-align:right;color:rgba(255,255,255,.55);font-size:11px}
 .fn-tv .fnl-boldbox{display:none}
 .fnl-stakes-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
@@ -2111,6 +2112,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fn-extras" id="fn-extras"></div>
     <div class="fn-info" id="fn-tape"></div>
     <div class="fn-bold" id="fn-bold" hidden></div>
+    <div class="fn-bold fn-survivor" id="fn-survivor" hidden></div>
     <div class="fn-foot">
       <div class="fn-nav"><button class="fn-nb" onclick="fnNav(-1)">← Prev</button><button class="fn-nb" onclick="fnNav(1)">Next →</button></div>
       <div class="fn-ctr" id="fn-ctr"></div>
@@ -2151,6 +2153,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       </div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-bold" hidden><summary id="fnl-bold-sum">🎯 Bold calls</summary><div class="bc-body" id="fnl-bold-body"></div></details>
+      <details class="fnl-more fnl-boldbox" id="fnl-survivor" hidden><summary id="fnl-survivor-sum">🛡️ Survivor pool</summary><div class="bc-body" id="fnl-survivor-body"></div></details>
       <details class="fnl-more" id="fnl-more"><summary>Tale of the Tape</summary><div class="fnl-tape" id="fnl-tape"></div></details>
     </div>
     <button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle()" aria-expanded="false" aria-controls="fnl-ticker" hidden></button>
@@ -6765,6 +6768,7 @@ function updateFNPre(){
   }
   _fnExtras(f,myPick,fnLocked||!!f.winner);
   if(typeof bcRenderPick==="function")try{bcRenderPick();}catch(e){console.warn("[bold]",e);}
+  if(typeof svRenderPick==="function")try{svRenderPick();}catch(e){console.warn("[survivor]",e);}
   _fnInfo(f);
   _fnFitNames();
 }
@@ -7158,6 +7162,7 @@ function updateFNLive(){
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
+  if(typeof svRenderLive==="function")try{svRenderLive();}catch(e){console.warn("[survivor]",e);}
   if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
   if(typeof anAuto==="function")try{anAuto();}catch(e){console.warn("[announcer]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
@@ -8351,6 +8356,8 @@ var WHATS_NEW=[
    desc:"Pick any two fighters in the Fight Lab's new Dream match tab and watch it play out round by round: the winner is drawn against the app's fight model, the finish from the winner's own record. Run it back for another version, or tap 📺 Big screen for the TV."}
   ,{id:"2026-12-10-between-bout-trivia",emoji:"🧠",title:"Between-bout trivia",
    desc:"Between fights, the live view asks everyone one quick question about the next two fighters: who has more wins, the longer reach, who the betting favorite is. You get one answer, it closes when the fight starts, and in your room the fastest right answer gets 3 points, the next 2 and the rest 1."}
+  ,{id:"2026-12-10-survivor-pool",emoji:"🛡️",title:"Survivor pool",
+   desc:"A season-long game for your room. Your host starts a season on a card, and on every card after that you pick one fighter to win. Lose and you're out, and you can't pick the same fighter twice all season. The last one standing takes your room's title. Find it on the fight night picking screen."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -13386,6 +13393,261 @@ setInterval(function(){
   if(_bcRoom()&&_bcOn())bcLoad(true);
 },BC_POLL_MS);
 // bold-calls:end
+// survivor:start
+// Survivor pool (0033_survivor.sql): a room's season-long game. The room's
+// owner starts a season on a card; everyone in the room who picks a fighter
+// on that card is in. On each card after it, every player still in picks
+// one fighter to win, never one they've picked before this season. A loss
+// or a card with no pick puts them out; a draw, a no contest or a bout that
+// didn't happen doesn't. The last one standing is the room's survivor
+// champion; if everyone left goes out on the same card, they share it.
+// Results come from EVENTS and RESULTS_ARCHIVE, so a season outlives the
+// EVENTS window. Shown on the fight night picking screen (#fn-survivor) and
+// in the live view (#fnl-survivor). Names go in with textContent.
+var SV_POLL_MS=30000;
+var _sv={off:false,busy:false,draft:"",room:{key:"",rows:null,state:"",at:0}};
+function _svOn(){return !!_sessEmail()&&!_sv.off;}
+function _svRoom(){return typeof _curRoom==="function"?_curRoom():null;}
+function _svLow(n){return String(n||"").trim().toLowerCase();}
+// Every card from the season's start on: {date, started, name, fights:[{a,b,winner,decided}]}.
+// EVENTS has the live cards; RESULTS_ARCHIVE keeps the older ones.
+function svCards(start){
+  var out={};
+  var ar=typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE?RESULTS_ARCHIVE:{};
+  Object.keys(ar).forEach(function(d){
+    if(d<start)return;
+    var a=ar[d]||{};
+    out[d]={date:d,started:true,name:a.name||"",fights:(a.fights||[]).map(function(x){
+      return {a:x.f1,b:x.f2,winner:x.winner||"",decided:!!(x.winner||x.method)};
+    })};
+  });
+  (typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[]).forEach(function(ev){
+    if(!ev||!ev.date||ev.date<start)return;
+    out[ev.date]={date:ev.date,started:!!picksLocked(ev),name:ev.name||"",fights:(ev.fights||[]).map(function(f){
+      return {a:f.f1&&f.f1.n,b:f.f2&&f.f2.n,winner:f.winner||"",decided:!!boutDecided(f)};
+    })};
+  });
+  return Object.keys(out).sort().map(function(k){return out[k];});
+}
+// One pick on one card: "win", "loss", "push" (a draw, a no contest, or no
+// such bout on the card) or "pending".
+function svOutcome(card,fighter){
+  var me=_svLow(fighter),f=null;
+  for(var i=0;i<card.fights.length;i++){var x=card.fights[i];if(_svLow(x.a)===me||_svLow(x.b)===me){f=x;break;}}
+  if(!f)return card.started?"push":"pending";   // not on the card: the bout fell through
+  if(!f.decided)return "pending";
+  if(!f.winner)return "push";
+  return _svLow(f.winner)===me?"win":"loss";
+}
+// The room's rows: {season:{start,by}|null, picks:{uid:{nick, by:{date: fighter|null}}}}.
+function svIndex(rows){
+  var o={season:null,picks:{}};
+  (rows||[]).forEach(function(x){
+    if(!x)return;
+    if(x.kind==="season"){o.season={start:x.event_date,by:x.user_id};return;}
+    if(x.kind!=="pick"||!x.user_id||!x.event_date)return;
+    var u=o.picks[x.user_id]||(o.picks[x.user_id]={nick:"",by:{}});
+    if(x.nickname)u.nick=x.nickname;
+    u.by[x.event_date]=x.fighter==null?null:String(x.fighter);
+  });
+  return o;
+}
+// Who's still in. {first, players:[{id,nick,alive,outOn,outWith,why,log:[{date,fighter,res}]}],
+// over, champs:[ids], pending}
+function svStandings(idx,cards){
+  var res={first:null,players:[],over:false,champs:[],pending:false};
+  if(!idx||!idx.season||!cards.length)return res;
+  var first=cards[0].date;res.first=first;
+  var ps=Object.keys(idx.picks).filter(function(id){return Object.prototype.hasOwnProperty.call(idx.picks[id].by,first);})
+    .map(function(id){return {id:id,nick:idx.picks[id].nick,alive:true,outOn:null,outWith:"",why:"",log:[]};});
+  res.players=ps;
+  for(var c=0;c<cards.length&&!res.over;c++){
+    var card=cards[c],live=ps.filter(function(p){return p.alive;}),outs=[],pend=false;
+    live.forEach(function(p){
+      var by=idx.picks[p.id].by,has=Object.prototype.hasOwnProperty.call(by,card.date),fighter=has?by[card.date]:null;
+      if(!card.started){if(has)p.log.push({date:card.date,fighter:fighter,res:"pending"});return;}
+      if(!has){outs.push(p);p.why="none";p.log.push({date:card.date,fighter:null,res:"none"});return;}
+      if(fighter===null){pend=true;p.log.push({date:card.date,fighter:null,res:"pending"});return;}
+      var r=svOutcome(card,fighter);
+      p.log.push({date:card.date,fighter:fighter,res:r});
+      if(r==="pending")pend=true;
+      else if(r==="loss"){outs.push(p);p.why="loss";p.outWith=fighter;}
+    });
+    if(!card.started)break;
+    outs.forEach(function(p){p.alive=false;p.outOn=card.date;});
+    if(pend){res.pending=true;break;}
+    var left=ps.filter(function(p){return p.alive;});
+    if(ps.length>=2&&left.length<=1){
+      res.over=true;
+      res.champs=(left.length?left:live).map(function(p){return p.id;});
+    }
+  }
+  return res;
+}
+// Fighters I've already used this season, on cards other than this one.
+function svUsed(idx,me,date){
+  var u=(idx&&idx.picks[me])||{by:{}},out={};
+  Object.keys(u.by).forEach(function(d){if(d!==date&&u.by[d])out[_svLow(u.by[d])]=true;});
+  return out;
+}
+function svLoad(force){
+  var r=_svRoom();
+  if(!r||!_svOn()){_sv.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
+  var key=r.id,st=_sv.room;
+  if(st.key===key&&(st.state==="loading"||st.state==="off"))return Promise.resolve(st.rows);
+  if(st.key===key&&st.state==="error"&&Date.now()-st.at<SV_POLL_MS)return Promise.resolve(st.rows);
+  if(!force&&st.key===key&&st.state==="ok"&&Date.now()-st.at<SV_POLL_MS)return Promise.resolve(st.rows);
+  _sv.room={key:key,rows:st.key===key?st.rows:null,state:"loading",at:Date.now()};
+  return _roomRpc("room_survivor",{p_room:r.id}).then(function(rows){
+    if(_sv.room.key!==key)return null;
+    _sv.room.rows=Array.isArray(rows)?rows:[];_sv.room.state="ok";_sv.room.at=Date.now();
+    svRenderAll();
+    return _sv.room.rows;
+  }).catch(function(err){
+    if(_sv.room.key!==key)return null;
+    _sv.room.state=/room_survivor|does not exist|schema cache/i.test((err&&err.message)||"")?"off":"error";
+    _sv.room.at=Date.now();
+    svRenderAll();
+    return null;
+  });
+}
+function svRenderAll(){
+  try{svRenderPick();}catch(e){}
+  if(fnLive&&typeof fnModeOpen==="function"&&fnModeOpen())try{svRenderLive();}catch(e){}
+}
+function svPick(fighter){
+  var r=_svRoom();
+  if(!r||!fnEv||_sv.busy)return Promise.resolve(false);
+  if(picksLocked(fnEv)){toast("The card has started: survivor picks are locked");return Promise.resolve(false);}
+  _sv.busy=true;
+  return _roomRpc("survivor_pick",{p_room:r.id,p_date:fnEv.date,p_fighter:fighter||"",p_nick:userName||""}).then(function(){
+    _sv.busy=false;_sv.draft="";toast(fighter?"🛡️ Survivor pick locked in: "+fighter:"Survivor pick taken back");
+    return svLoad(true).then(function(){return true;});
+  }).catch(function(err){
+    _sv.busy=false;
+    var m=(err&&err.message)||"";
+    toast(/already used/i.test(m)?"You've already used "+fighter+" this season":/card started/i.test(m)?"The card has started: survivor picks are locked":/no season/i.test(m)?"Your room hasn't started a season":/does not exist|schema cache/i.test(m)?"The survivor pool isn't on yet":"Couldn't save your survivor pick");
+    svRenderAll();return false;
+  });
+}
+function svStart(){
+  var r=_svRoom();
+  if(!r||!fnEv||r.owner_id!==USER_ID||_sv.busy)return Promise.resolve(false);
+  var had=svIndex(_sv.room.rows).season;
+  if(had&&typeof confirm==="function"&&!confirm("Start a new survivor season on this card? This season's picks are cleared."))return Promise.resolve(false);
+  _sv.busy=true;
+  return _roomRpc("survivor_start",{p_room:r.id,p_date:fnEv.date}).then(function(){
+    _sv.busy=false;toast("🛡️ Survivor season started. Everyone who picks on this card is in.");
+    return svLoad(true).then(function(){return true;});
+  }).catch(function(err){
+    _sv.busy=false;
+    var m=(err&&err.message)||"";
+    toast(/room owners only/i.test(m)?"Only your room's host can start a season":/does not exist|schema cache/i.test(m)?"The survivor pool isn't on yet":"Couldn't start the season");
+    return false;
+  });
+}
+function _svMk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _svCardName(date){
+  var ev=(typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[]).filter(function(e){return e&&e.date===date;})[0];
+  var ar=typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE&&RESULTS_ARCHIVE[date];
+  var n=String((ev&&ev.name)||(ar&&ar.name)||date),num=/^UFC \d+/.exec(n);
+  return num?num[0]:n.replace(/^UFC Fight Night:\s*/,"");
+}
+function _svName(st,idx,id){return id===USER_ID?"You":(_fnNameShort((idx.picks[id]||{}).nick)||"Someone");}
+// The standings list, shared by both panels.
+function _svList(el,st,idx,date){
+  var ps=st.players.slice().sort(function(a,b){
+    return (b.alive?1:0)-(a.alive?1:0)||String(b.outOn||"").localeCompare(String(a.outOn||""))||(a.id===USER_ID?-1:b.id===USER_ID?1:0)||_svName(st,idx,a.id).localeCompare(_svName(st,idx,b.id));
+  });
+  ps.forEach(function(p){
+    var champ=st.champs.indexOf(p.id)>=0,row=_svMk("div","sv-row"+(p.id===USER_ID?" me":"")+(p.alive||champ?"":" out"));
+    row.appendChild(_svMk("span","sv-nm",(champ?"🏆 ":p.alive?"🛡️ ":"")+_svName(st,idx,p.id)));
+    var tonight=(idx.picks[p.id]||{by:{}}).by[date],line;
+    if(champ)line=st.champs.length>1?"Shared the title":"Survivor champion";
+    else if(!p.alive)line=p.why==="none"?"Out: no pick on "+_svCardName(p.outOn):"Out: "+p.outWith+" lost";
+    else if(tonight)line="Tonight: "+tonight;
+    else if(tonight===null)line="Picked, hidden until the card starts";
+    else line="Still in";
+    row.appendChild(_svMk("span","sv-st",line));
+    el.appendChild(row);
+  });
+}
+function svRenderPick(){
+  var el=document.getElementById("fn-survivor");if(!el)return;
+  var r=_svRoom();
+  el.hidden=!(r&&fnEv&&_svOn()&&_sv.room.state!=="off");
+  if(el.hidden){el.textContent="";return;}
+  if(_sv.room.key!==r.id||_sv.room.state===""){el.textContent="";svLoad(false);return;}
+  // A poll while the player has the list open leaves it alone.
+  var cur=el.querySelector?el.querySelector(".sv-sel"):null;
+  if(cur&&document.activeElement===cur&&!_sv.busy)return;
+  el.textContent="";
+  var idx=svIndex(_sv.room.rows),owner=r.owner_id===USER_ID,date=fnEv.date,started=picksLocked(fnEv);
+  var hd=_svMk("div","bc-hd");hd.appendChild(_svMk("span","bc-title","🛡️ Survivor pool"));hd.appendChild(_svMk("span","bc-room",r.name||"Your room"));el.appendChild(hd);
+  var canStart=owner&&!started;
+  if(!idx.season){
+    el.appendChild(_svMk("div","bc-note","Pick one fighter a card to win. Lose and you're out, and you can't pick the same fighter twice all season. Last one standing takes your room's title."));
+    if(canStart){var b=_svMk("button","bc-btn on","Start a season on this card");b.type="button";b.disabled=_sv.busy;b.onclick=svStart;el.appendChild(b);}
+    else el.appendChild(_svMk("div","bc-note",owner?"Start a season from an upcoming card.":"Your room's host starts a season."));
+    return;
+  }
+  var cards=svCards(idx.season.start),st=svStandings(idx,cards),me=st.players.filter(function(p){return p.id===USER_ID;})[0];
+  var inSeason=date>=idx.season.start,isFirst=st.first===date||(!st.first&&inSeason);
+  var left=st.players.filter(function(p){return p.alive;}).length;
+  el.appendChild(_svMk("div","sv-sum",st.over?(st.champs.length>1?"🏆 Shared title: ":"🏆 Champion: ")+st.champs.map(function(id){return _svName(st,idx,id);}).join(", "):st.players.length?left+" of "+st.players.length+" still in":"No one's in yet. Pick on "+_svCardName(st.first||idx.season.start)+" to join."));
+  var mine=(idx.picks[USER_ID]||{by:{}}).by[date];
+  var mayPick=!st.over&&inSeason&&!started&&(isFirst||(me&&me.alive));
+  if(mayPick){
+    var used=svUsed(idx,USER_ID,date),sel=document.createElement("select");sel.className="sv-sel";sel.setAttribute("aria-label","Your survivor pick");
+    var o0=document.createElement("option");o0.value="";o0.textContent=mine?"Your pick: "+mine:"Pick a fighter to win";sel.appendChild(o0);
+    fnFights.forEach(function(f){
+      [[f.f1,f.f2],[f.f2,f.f1]].forEach(function(s){
+        if(!s[0]||!s[0].n||boutDecided(f))return;
+        var o=document.createElement("option");o.value=s[0].n;
+        o.textContent=s[0].n+" (vs "+s[1].n+")"+(used[_svLow(s[0].n)]?" · used":"");
+        o.disabled=!!used[_svLow(s[0].n)];
+        if(_sv.draft===s[0].n)o.selected=true;
+        sel.appendChild(o);
+      });
+    });
+    sel.onchange=function(){_sv.draft=sel.value;};
+    el.appendChild(sel);
+    var row=_svMk("div","bc-row");
+    var go=_svMk("button","bc-btn on",mine?"Change pick":"Lock it in");go.type="button";go.disabled=_sv.busy;
+    go.onclick=function(){if(sel.value)svPick(sel.value);else toast("Pick a fighter first");};
+    row.appendChild(go);
+    if(mine){var rm=_svMk("button","bc-btn","Take it back");rm.type="button";rm.onclick=function(){svPick("");};row.appendChild(rm);}
+    el.appendChild(row);
+    el.appendChild(_svMk("div","bc-note",(isFirst?"Pick on this card to join the season. ":"")+"Locks when the card starts. Your room sees picks then."));
+  }else if(me&&!me.alive&&st.champs.indexOf(USER_ID)<0){
+    el.appendChild(_svMk("div","bc-note",me.why==="none"?"You're out: no pick on "+_svCardName(me.outOn)+".":"You're out: "+me.outWith+" lost on "+_svCardName(me.outOn)+"."));
+  }else if(!me&&!isFirst&&!st.over){
+    el.appendChild(_svMk("div","bc-note","This season started on "+_svCardName(st.first||idx.season.start)+". You can join the next one."));
+  }
+  var box=_svMk("div","sv-list");_svList(box,st,idx,date);if(box.children.length)el.appendChild(box);
+  if(canStart&&(st.over||!st.players.length)){var nb=_svMk("button","bc-btn","Start a new season on this card");nb.type="button";nb.onclick=svStart;el.appendChild(nb);}
+}
+function svRenderLive(){
+  var box=document.getElementById("fnl-survivor"),body=document.getElementById("fnl-survivor-body"),sum=document.getElementById("fnl-survivor-sum");
+  if(!box||!body)return;
+  var r=_svRoom();
+  box.hidden=!(r&&fnEv&&_svOn()&&_sv.room.state!=="off");
+  if(box.hidden)return;
+  if(_sv.room.key!==r.id||_sv.room.state===""){svLoad(false);return;}
+  var idx=svIndex(_sv.room.rows);
+  if(!idx.season){box.hidden=true;return;}
+  var st=svStandings(idx,svCards(idx.season.start)),left=st.players.filter(function(p){return p.alive;}).length;
+  if(!st.players.length){box.hidden=true;return;}
+  body.textContent="";
+  if(sum)sum.textContent="🛡️ Survivor pool · "+(st.over?"🏆 "+st.champs.map(function(id){return _svName(st,idx,id);}).join(", "):left+" of "+st.players.length+" left");
+  _svList(body,st,idx,fnEv.date);
+}
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  if(typeof fnModeOpen!=="function"||!fnModeOpen()||!fnEv)return;
+  if(_svRoom()&&_svOn())svLoad(true);
+},SV_POLL_MS);
+// survivor:end
 // room-recap:start
 // A room's recap of a finished card, written once by the room-recap edge
 // function (paid, switched off until Andy turns it on) and stored in

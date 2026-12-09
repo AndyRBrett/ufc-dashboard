@@ -23,6 +23,7 @@
 #   check:belt      — the live title banner: its projection equals the Belt lineage once the card is final, ties go to the champ, a room's belt counts members only, names as text
 #   check:finish-calls — finish calls open the right round from ESPN and the bell, score 3/1/0 from the result, rank the room and lock a round once its bell rings
 #   check:trivia — between-bout trivia asks the same question on every phone from the card and fighter data, closes when the bout starts, takes one answer and races the room 3/2/1
+#   check:survivor — the survivor pool puts a player out on a loss or a missed card, not on a draw, no contest or cancelled bout, crowns the last one in, never takes a fighter twice and hides picks until the card starts
 #   check:bold-calls — bold calls lock at the first bell, votes open after it (never on your own call), the verdict needs enough votes, hits badge and both land in the ticker
 #   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
@@ -261,6 +262,9 @@ jobs:
       - name: Between-bout trivia
         if: inputs.scope != 'data'
         run: npm run check:trivia
+      - name: Survivor pool
+        if: inputs.scope != 'data'
+        run: npm run check:survivor
       - name: Bold call receipts
         if: inputs.scope != 'data'
         run: npm run check:bold-calls
