@@ -58,6 +58,7 @@ other.
 | `npm run check:belt` | the live title banner promising a belt change (or defence) the Belt lineage then doesn't record once the card is final, a room's banner counting someone outside the room, or a name written as HTML |
 | `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, the pro voice used without the host's switch, or a symbolic belt (`belt:"BMF"`) read as the division's championship |
 | `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
+| `npm run check:trivia` | Between-bout trivia asking a tied or unknown fact, different questions on different phones, a wins-count question without exactly one right option, staying open after the bout starts (ESPN's round 1, a round-1 bell, the result), a second answer counting, the race not going 3/2/1 by the server's clock, showing the right option while the question is open, an answer after a bell or twice reaching the database, a non-member reading a room's answers, answers surviving account deletion, or a name written as HTML |
 | `npm run check:bold-calls` | Bold calls taken after the card starts, votes before it or on your own call, a verdict settled on too few votes or a tie, a non-member reading or voting, calls or votes surviving account deletion, a ticker line or badge for an open call, or a call written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
@@ -1521,6 +1522,27 @@ A hit puts 🎯 beside the name in League tonight; a call that settles while the
 live view is open adds a ticker line (`kind:"bold"`), a hit or a miss. No
 spend.
 
+## Between-bout trivia (0032)
+
+`// trivia:start … :end` in index.html, `tqRender` from `updateFNLive` into
+`#fnl-trivia`. While the bout on screen hasn't started, everyone gets one
+multiple-choice question about its two fighters, built from the card and
+`FIGHTER_STATS`: more pro wins, longer reach, taller, older, the betting
+favorite, more strikes or takedowns (only when both have rates), who's the
+southpaw, or how many pro wins one of them has (four numbers). A tied or
+unknown fact is never asked. `tqQuestion` picks the first available kind in
+an order rotated by a hash of the card date and bout, so every phone asks the
+same one. It closes on ESPN's round 1, a round-1 bell (finish calls' room bell
+or the player's own) or the result. One answer per bout, graded on the phone
+and kept with the question as asked (`ufc_trivia`), and for an email account
+sent through `answer_trivia`, which takes one answer per bout and refuses one
+after a round-1 bell in any of the player's rooms. `room_trivia(room, date)`
+returns members' right/wrong and the server's `answered_at`, not the option
+chosen. Points per bout: first right answer 3, second 2, later ones 1, in the
+server's order; alone a right answer is 3. Who got it right shows only once
+the question closes. `trivia_answers` is in 0014's lists and `privacy.html`
+(re-apply 0014 with 0032). No spend.
+
 ## Ring-announcer intros (0031)
 
 `// announcer:start … :end` in index.html; 🎤 (`#fnl-anbtn`) in the live
@@ -1619,7 +1641,8 @@ select m, ok from (values
   ('0028 fantasy live draft',      to_regclass('public.fantasy_leagues') is not null),
   ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish')),
   ('0030 bold calls',              exists(select 1 from pg_proc where proname='make_bold_call')),
-  ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null)
+  ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null),
+  ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia'))
 ) t(m, ok);
 ```
 
