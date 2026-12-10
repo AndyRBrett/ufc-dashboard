@@ -1849,6 +1849,7 @@ it. The migration is applied by hand.
 
 ## Other conventions
 
+- **Every field has a name.** A text box, select or checkbox needs a `<label>` (around it or `for=` it), `aria-label`, `aria-labelledby` or `title`; a placeholder alone doesn't count. `npm run check:labels` fails otherwise.
 - **Bump `SW_VERSION` in `sw.js`** whenever you change `index.html` / `data.js`
   so installed PWAs fetch the new version instead of a cached broken one.
 - **An app open downloads only what changed.** `sw.js`'s network-first files

@@ -2470,7 +2470,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button class="modal-xbtn" onclick="closeBot()" aria-label="Close">x</button></div>
     <div class="quick-qs" id="botQuickQs"></div>
     <div class="chat-history" id="botHistory"></div>
-    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
+    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
   </div>
 </div>
 <!-- The Picks tab: this week's card at a glance (one row per bout), not the
@@ -17622,7 +17622,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div id="trashPersonaPicker">
       <div class="lb-trash-picker-lbl">Recommended voices</div>
       <div class="lb-trash-picker-cards" id="trashPickerCards"></div>
-      <input class="lb-trash-input lb-trash-persona-search" id="trashPersonaSearch" placeholder="🔍 Search all voices..." oninput="filterTrashPersonas()" autocomplete="off">
+      <input class="lb-trash-input lb-trash-persona-search" id="trashPersonaSearch" aria-label="Search voices" placeholder="🔍 Search all voices..." oninput="filterTrashPersonas()" autocomplete="off">
       <div class="lb-trash-persona-list" id="trashPersonaList"></div>
     </div>
     <div class="lb-trash-persona" id="trashPersona"></div>
@@ -17640,7 +17640,7 @@ document.addEventListener("DOMContentLoaded",function(){
       </div>
     </div>
     <div class="lb-trash-hint-section" id="trashHintSection" style="display:none">
-      <input class="lb-trash-input" id="trashHintInput" placeholder="Your angle... (optional)" maxlength="120">
+      <input class="lb-trash-input" id="trashHintInput" aria-label="Your angle (optional)" placeholder="Your angle... (optional)" maxlength="120">
       <button class="lb-trash-gen" onclick="generateTrashTalk()">Generate 🔥</button>
     </div>
     <div class="lb-trash-text" id="trashText"></div>
@@ -17659,7 +17659,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="lb-trash-chips" id="chalFightChips"></div>
       <div class="lb-trash-target-lbl">Stakes</div>
       <div class="lb-trash-chips" id="chalStakeChips"></div>
-      <input class="lb-trash-input" id="chalStakeInput" placeholder="…or custom stakes" maxlength="60">
+      <input class="lb-trash-input" id="chalStakeInput" aria-label="Custom stakes" placeholder="…or custom stakes" maxlength="60">
       <button class="lb-trash-send" id="chalSendBtn" onclick="fireChallenge()">Throw down ⚔️</button>
       <div class="lb-trash-sent" id="chalSent" style="display:none">⚔️ Challenge sent!</div>
     </div>
@@ -17685,8 +17685,8 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="lb-wheel-manage-title">Challenges</div>
       <div class="lb-wheel-list" id="wheelList"></div>
       <div class="lb-wheel-add">
-        <input class="lb-wheel-emoji-input" id="wheelAddEmoji" type="text" placeholder="🎲" maxlength="4">
-        <input class="nm-input lb-wheel-label-input" id="wheelAddLabel" type="text" placeholder="Add a challenge…" maxlength="28">
+        <input class="lb-wheel-emoji-input" id="wheelAddEmoji" type="text" aria-label="Challenge emoji" placeholder="🎲" maxlength="4">
+        <input class="nm-input lb-wheel-label-input" id="wheelAddLabel" type="text" aria-label="New challenge" placeholder="Add a challenge…" maxlength="28">
         <button class="lb-wheel-add-btn" onclick="addChallenge()">Add</button>
       </div>
       <button class="lb-wheel-reset" onclick="resetChallenges()">Reset to defaults</button>
