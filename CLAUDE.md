@@ -1525,6 +1525,19 @@ or for an earlier hedge's round, has rung in any of the player's rooms).
 while the live view is up. No spend. Applied by hand; in 0014's lists and
 `privacy.html`.
 
+
+## Upset siren (no backend)
+
+When a result lands for the bout on screen while FN Mode's live view is open
+(`fnOnResult`, the same once-per-bout guard as the points badge), and the
+winner was the underdog at **+150 or longer** (`US_DOG`, the dog-bonus floor;
+`US_BIG` +250 is a BIG UPSET), `#fnl-siren` covers the live view for
+`US_SHOW_MS` (or until its Close button is tapped): the winner and their price, and who called it
+from the same room-scoped picks the fan chips use (`_fnPicksAllBouts`). Bouts
+already decided when the live view opened never sound it, and a bout with no
+line never does. TV party mode shows it full size; reduced motion drops the
+flashing. Nothing stored or fetched, picks and scoring untouched, text only
+(the `// upset-siren:start` block). `check:upset` covers it.
 ## Bold call receipts (0030)
 
 `// bold-calls:start … :end` in index.html: `bcRenderPick` on the fight
