@@ -1828,6 +1828,10 @@ body[data-theme="silver"]{
   --on-accent:#fff;--on-gold:#fff;--accent-glow:rgba(200,16,46,.22);--gold-glow:rgba(0,113,206,.28);
   --banner-edge:#8e0a20;--fn-tint:rgba(200,16,46,.07);
   background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,rgba(60,78,92,.09) 1px 3px)}
+/* Fight Night keeps its near-black stage on every theme, so inside it the
+   silver theme's text and accents switch to their dark-surface values (the
+   page's deep blue and near-black text would vanish on black). */
+body[data-theme="silver"] .fn-mode{--text:#f2f3f5;--muted:#a7acb6;--muted2:#c3c7cf;--gold:#4fa3ff;--red:#ff5a6e;--red-dim:rgba(255,90,110,.16);--green:#3fbf7f;--loss:#e0707c}
 /* Ridge + tagline are one element: the mountains sit on top of the black band.
    Keeping them separate had the ridge (hung off .hdr::after) overlapping the
    strip below it. */

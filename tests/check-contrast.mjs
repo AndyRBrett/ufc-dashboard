@@ -3,6 +3,9 @@
 // 4.5:1 against --bg, --card and --card2. Red and loss mostly mark accents,
 // badges and big numbers, so they need 3:1 (AA for large text and UI parts).
 // A theme that sets a colour as rgba() or leaves it out is skipped for it.
+// Fight Night keeps a near-black stage (#0a000a to #000) on every theme, so
+// each theme's colours there (with its `.fn-mode` overrides) are checked
+// against black too.
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -27,6 +30,23 @@ for (const [, selector, body] of html.matchAll(/([^{}\n]*)\{([^{}]*--bg:#[^{}]*)
       if (!vars[fg] || !vars[bg]) continue;
       const got = ratio(vars[fg], vars[bg]);
       if (got + 1e-9 < need) failures.push(`${name}: --${fg} ${vars[fg]} on --${bg} ${vars[bg]} is ${got.toFixed(2)}:1, needs ${need}:1`);
+    }
+  }
+}
+const FN_STAGE = ["#000000", "#0a000a"];
+const FN_NEEDS = { text: 4.5, muted2: 4.5, gold: 4.5, red: 3 };
+for (const [, selector, body] of html.matchAll(/([^{}\n]*)\{([^{}]*--bg:#[^{}]*)\}/g)) {
+  const name = selector.trim();
+  const own = Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\b/g)].map(m => [m[1], m[2]]));
+  const theme = name.match(/data-theme="([^"]+)"/)?.[1];
+  const fnBlock = theme ? html.match(new RegExp('body\\[data-theme="' + theme + '"\\] \\.fn-mode\\{([^}]*)\\}'))?.[1] ?? "" : "";
+  const fn = Object.fromEntries([...fnBlock.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\b/g)].map(m => [m[1], m[2]]));
+  const vars = { ...base, ...own, ...fn };
+  for (const [fg, need] of Object.entries(FN_NEEDS)) {
+    for (const stage of FN_STAGE) {
+      if (!vars[fg]) continue;
+      const got = ratio(vars[fg], stage);
+      if (got + 1e-9 < need) failures.push(`${name} in Fight Night: --${fg} ${vars[fg]} on ${stage} is ${got.toFixed(2)}:1, needs ${need}:1`);
     }
   }
 }
