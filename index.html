@@ -2144,6 +2144,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-score" id="fnl-score" hidden></div>
       <div class="fnl-calls" id="fnl-calls" hidden></div>
+      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
       <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <div class="fnl-panel">
         <div class="fnl-belt" id="fnl-belt" hidden></div>
@@ -7158,6 +7159,7 @@ function updateFNLive(){
   if(typeof fnRenderBelt==="function")try{fnRenderBelt();}catch(e){console.warn("[belt]",e);}
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof fcRender==="function")try{fcRender(f);}catch(e){console.warn("[calls]",e);}
+  if(typeof hgRender==="function")try{hgRender(f);}catch(e){console.warn("[hedges]",e);}
   if(typeof tqRender==="function")try{tqRender(f);}catch(e){console.warn("[trivia]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
@@ -8358,6 +8360,8 @@ var WHATS_NEW=[
    desc:"Between fights, the live view asks everyone one quick question about the next two fighters: who has more wins, the longer reach, who the betting favorite is. You get one answer, it closes when the fight starts, and in your room the fastest right answer gets 3 points, the next 2 and the rest 1."}
   ,{id:"2026-12-10-survivor-pool",emoji:"🛡️",title:"Survivor pool",
    desc:"A season-long game for your room. Your host starts a season on a card, and on every card after that you pick one fighter to win. Lose and you're out, and you can't pick the same fighter twice all season. The last one standing takes your room's title. Find it on the fight night picking screen."}
+  ,{id:"2026-12-10-v1-round-hedges",emoji:"🔀",title:"Between-round hedges",
+   desc:"Fight not going your way? Once round 1 has started, the live view lets you hedge once a fight: back the other corner before the next round. It's a side bet, so your pick stays put: +2 if your new corner wins, −1 if not. Your room races hedges for the night."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -12918,6 +12922,207 @@ function fcRender(f){
   el.appendChild(box);
 }
 // finish-calls:end
+// hedges:start
+// Between-round hedges (0034_hedges.sql). Once round 1 of the bout on screen
+// has started, each player may hedge once: back the other corner before the
+// next round starts. The open round comes from finish calls (fcLiveRound and
+// the room's bells), so a hedge locks exactly when that round's calls do.
+// Scored from the result: +2 when the corner hedged to wins, -1 when the
+// other corner does, nothing for a draw or no contest. Side game only: the
+// pick and the main standings never change. Kept on the device, and for an
+// email account also in hedges so a room can race for the night. Names go in
+// with textContent.
+var HG_KEY="ufc_hedges",HG_RIGHT=2,HG_WRONG=-1,HG_POLL_MS=15000;
+var _hg={all:null,off:false,warned:false,room:{key:"",rows:null,state:"",at:0}};
+function _hgLoad(){
+  if(_hg.all)return _hg.all;
+  var c=null;try{c=JSON.parse(localStorage.getItem(HG_KEY)||"null");}catch(e){}
+  _hg.all=c&&typeof c==="object"?c:{};
+  return _hg.all;
+}
+function _hgSave(){
+  var c=_hgLoad(),dates=Object.keys(c).sort();
+  while(dates.length>4)delete c[dates.shift()];
+  try{localStorage.setItem(HG_KEY,JSON.stringify(c));}catch(e){}
+}
+// My hedge on one bout: {round, side} or null.
+function hgMine(date,f){
+  var h=(_hgLoad()[date]||{})[_rsBoutKey(f.f1.n,f.f2.n)];
+  if(!h||!(Number(h.round)>=2&&Number(h.round)<=5)||typeof h.side!=="string")return null;
+  var s=h.side.toLowerCase();
+  if(s!==f.f1.n.toLowerCase()&&s!==f.f2.n.toLowerCase())return null;
+  return {round:Number(h.round),side:s===f.f1.n.toLowerCase()?f.f1.n:f.f2.n};
+}
+function _hgSetLocal(date,f,h){
+  var c=_hgLoad(),d=c[date]||(c[date]={}),k=_rsBoutKey(f.f1.n,f.f2.n);
+  if(h)d[k]={round:h.round,side:h.side};else delete d[k];
+  _hgSave();
+}
+// The round a hedge can be made before right now, or 0: round 1 must have
+// started (a hedge is made between rounds) and the next round not yet.
+function hgOpenRound(f,espn,bellMax){
+  var open=fcOpenRound(f,espn,bellMax);
+  return open>=2?open:0;
+}
+// Points for a hedge once the result is in; null while pending or void.
+function hgScore(f,h){
+  if(!f||!h||!boutDecided(f)||!f.winner)return null;
+  return String(f.winner).toLowerCase()===String(h.side).toLowerCase()?HG_RIGHT:HG_WRONG;
+}
+// A night's tally over the card: {pts, right, made}.
+function hgNight(fights,hedgeFor){
+  var o={pts:0,right:0,made:0};
+  (fights||[]).forEach(function(f){
+    var s=hgScore(f,hedgeFor(f));
+    if(s===null)return;
+    o.made++;o.pts+=s;if(s>0)o.right++;
+  });
+  return o;
+}
+// The room's rows by member and bout (my own rows are left to the device).
+function hgRoomIndex(rows,me){
+  var by={};
+  (rows||[]).forEach(function(x){
+    if(!x||!x.f1||!x.f2||!x.user_id||x.user_id===me||typeof x.side!=="string")return;
+    var r=Number(x.round)||0;if(r<2||r>5)return;
+    var u=by[x.user_id]||(by[x.user_id]={nick:"",bouts:{}});
+    if(x.nickname)u.nick=x.nickname;
+    u.bouts[_rsBoutKey(x.f1,x.f2)]={round:r,side:x.side};
+  });
+  return by;
+}
+function hgBoard(fights,myHedgeFor,by,myName){
+  var out=[{name:myName||"You",isMe:true,t:hgNight(fights,myHedgeFor)}];
+  Object.keys(by||{}).forEach(function(id){
+    var u=by[id];
+    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,t:hgNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||null;})});
+  });
+  return out.sort(function(a,b){return b.t.pts-a.t.pts||b.t.right-a.t.right||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
+}
+function _hgOn(){return !!_sessEmail()&&!_hg.off;}
+// A tap on a corner: hedge to it before the open round; the same corner again
+// takes the hedge back while its round hasn't started.
+function hgTap(side){
+  if(!fnEv||!fnFights.length||!picksLocked(fnEv))return;
+  var f=fnFights[fnIdx];if(!f)return;
+  var open=hgOpenRound(f,fcLiveRound(fnEv.date,f),_fcBellMax(f));
+  if(!open)return;
+  var cur=hgMine(fnEv.date,f);
+  if(cur&&cur.round!==open)return;   // made before a round that has started: locked
+  var name=side===f.f1.n?f.f1.n:side===f.f2.n?f.f2.n:null;if(!name)return;
+  var next=cur&&cur.side===name?null:{round:open,side:name};
+  _hgSetLocal(fnEv.date,f,next);
+  hgRender(f);
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  if(_hgOn())_hgPush(fnEv.date,f,open);
+}
+// One write at a time per bout, always its latest state.
+function _hgPush(date,f,round){
+  var q=_hg.q||(_hg.q={}),k=date+"|"+_rsBoutKey(f.f1.n,f.f2.n);
+  if(q[k]){q[k].again=true;return;}
+  var job=q[k]={again:false};
+  var send=function(){
+    job.again=false;
+    var h=hgMine(date,f);
+    return _roomRpc("hedge_bout",{p_date:date,p_f1:f.f1.n,p_f2:f.f2.n,p_round:h?h.round:round,p_side:h?h.side:null,p_nick:userName||""}).catch(function(err){
+      var m=(err&&err.message)||"";
+      if(/hedge_bout|does not exist|schema cache|rooms 404/i.test(m)){_hg.off=true;return;}
+      if(/round started/i.test(m)){
+        job.again=false;
+        var mine=(_hg.room.rows||[]).filter(function(x){return x&&x.user_id===USER_ID&&_rsBoutKey(x.f1,x.f2)===_rsBoutKey(f.f1.n,f.f2.n);})[0];
+        _hgSetLocal(date,f,mine?{round:Number(mine.round),side:mine.side}:null);
+        toast("That round already started, so the hedge didn't change");
+        hgLoadRoom(true);if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+        return;
+      }
+      if(!_hg.warned){_hg.warned=true;toast("Your hedges are saved on this phone, but couldn't reach your room");}
+    }).then(function(){
+      if(job.again&&!_hg.off)return send();
+      delete q[k];
+    });
+  };
+  send();
+}
+function hgLoadRoom(force){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!fnEv||!_hgOn()){_hg.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
+  var key=r.id+"|"+fnEv.date;
+  if(_hg.room.key===key&&_hg.room.state==="loading")return Promise.resolve(_hg.room.rows);
+  if(_hg.room.key===key&&_hg.room.state==="error"&&Date.now()-_hg.room.at<HG_POLL_MS)return Promise.resolve(_hg.room.rows);
+  if(!force&&_hg.room.key===key&&_hg.room.state==="ok"&&Date.now()-_hg.room.at<HG_POLL_MS)return Promise.resolve(_hg.room.rows);
+  if(_hg.room.state==="off"&&_hg.room.key===key)return Promise.resolve(null);
+  _hg.room={key:key,rows:_hg.room.key===key?_hg.room.rows:null,state:"loading",at:Date.now()};
+  return _roomRpc("room_hedges",{p_room:r.id,p_date:fnEv.date}).then(function(rows){
+    if(_hg.room.key!==key)return null;
+    _hg.room.rows=Array.isArray(rows)?rows:[];_hg.room.state="ok";_hg.room.at=Date.now();
+    if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+    return _hg.room.rows;
+  }).catch(function(err){
+    if(_hg.room.key!==key)return null;
+    _hg.room.state=/room_hedges|does not exist|schema cache|rooms 404/i.test((err&&err.message)||"")?"off":"error";
+    _hg.room.at=Date.now();
+    if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+    return null;
+  });
+}
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(r&&_hgOn())hgLoadRoom(true);
+},HG_POLL_MS);
+function hgRender(f){
+  var el=document.getElementById("fnl-hedge");if(!el)return;
+  el.textContent="";
+  if(!f||!fnEv||!picksLocked(fnEv)){el.hidden=true;return;}
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  var date=fnEv.date,room=typeof _curRoom==="function"?_curRoom():null;
+  if(room&&_hgOn())hgLoadRoom(false);
+  var by=room&&_hg.room.key===room.id+"|"+date&&_hg.room.rows?hgRoomIndex(_hg.room.rows,USER_ID):{};
+  var mine=hgMine(date,f),open=hgOpenRound(f,fcLiveRound(date,f),_fcBellMax(f));
+  var board=hgBoard(fnFights,function(b){return hgMine(date,b);},by,"You"),me=board.filter(function(x){return x.isMe;})[0];
+  var others=Object.keys(by).map(function(id){var h=by[id].bouts[_rsBoutKey(f.f1.n,f.f2.n)];return h?{nick:_fnNameShort(by[id].nick)||"Someone",h:h}:null;}).filter(Boolean);
+  // Nothing to show before the bout starts, unless the night already has hedges.
+  if(!open&&!mine&&!others.length&&!me.t.made){el.hidden=true;return;}
+  el.hidden=false;
+  var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","🔀 Hedges"));
+  hd.appendChild(mk("span","fc-total",me.t.made?(me.t.pts>0?"+":"")+me.t.pts+" tonight · "+me.t.right+" of "+me.t.made+" right":"+2 if your new corner wins, −1 if not"));
+  el.appendChild(hd);
+  var pick=preds[pk(fnEv,f)]||"";
+  if(open&&(!mine||mine.round===open)){
+    var other=pick===f.f1.n?f.f2.n:pick===f.f2.n?f.f1.n:"";
+    el.appendChild(mk("div","fc-q",pick?"Before round "+open+": still with "+_fnNameShort(pick)+"? Your pick stays; a hedge is a side bet.":"Before round "+open+": back a corner for the rest of the fight."));
+    var row=mk("div","fc-row");
+    (other?[other]:[f.f1.n,f.f2.n]).forEach(function(n){
+      var on=!!(mine&&mine.side===n);
+      var b=mk("button","fc-btn"+(on?" on":""),(on?"✓ Hedged to ":"🔀 Hedge to ")+_fnNameShort(n));
+      b.type="button";b.setAttribute("aria-pressed",on?"true":"false");
+      b.onclick=function(){hgTap(n);};
+      row.appendChild(b);
+    });
+    el.appendChild(row);
+    el.appendChild(mk("div","fc-note",mine?"Tap again to take it back before round "+open+" starts.":"One hedge a fight. It locks when round "+open+" starts."));
+  }else if(mine){
+    var s=hgScore(f,mine);
+    el.appendChild(mk("div","fc-mine","You hedged to "+_fnNameShort(mine.side)+" before R"+mine.round+(s===null?(boutDecided(f)?" · void":" · locked"):s>0?" · +"+s:" · "+s)));
+  }else if(boutDecided(f))el.appendChild(mk("div","fc-note","You rode your pick on this one."));
+  if(others.length){
+    var line=others.slice(0,4).map(function(o){var s=hgScore(f,o.h);return o.nick+" → "+_fnNameShort(o.h.side)+" (R"+o.h.round+")"+(s===null?"":s>0?" +"+s:" "+s);}).join(" · ");
+    el.appendChild(mk("div","fc-note","In your room: "+line+(others.length>4?" · +"+(others.length-4)+" more":"")));
+  }
+  if(room&&!_sessEmail()){el.appendChild(mk("div","fc-note","Rooms race hedges for email accounts."));return;}
+  if(room&&_hg.room.state==="off"){el.appendChild(mk("div","fc-note","Racing your room on hedges isn't switched on yet."));return;}
+  if(board.length<2||!board.some(function(x){return x.t.made;}))return;
+  var box=mk("div","fc-board");box.appendChild(mk("div","fc-board-hd","Tonight's hedges"));
+  board.slice(0,6).forEach(function(x,i){
+    var r=mk("div","fc-board-row"+(x.isMe?" me":""));
+    r.appendChild(mk("span","fc-board-nm",(i===0&&x.t.pts>0?"🧠 ":"")+x.name));
+    r.appendChild(mk("span","fc-board-pts",(x.t.pts>0?"+":"")+x.t.pts+" · "+x.t.right+"/"+x.t.made));
+    box.appendChild(r);
+  });
+  el.appendChild(box);
+}
+// hedges:end
 // trivia:start
 // Between-bout trivia (0032_trivia.sql). While the bout on screen hasn't
 // started, every phone gets one multiple-choice question about its fighters,
