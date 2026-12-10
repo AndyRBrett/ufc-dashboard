@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-10T16:00:58Z",
+  "generated_at": "2026-12-10T17:05:55Z",
   "events_tracked": 9,
-  "stale_events": 2,
+  "stale_events": 3,
   "parse_failure_events": 0,
   "awaiting_card_events": 2,
   "odds_unavailable_events": 0,
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-10T16:00:58Z",
+      "last_changed_at": "2026-12-10T17:05:55Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -120,7 +120,7 @@
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
       "last_changed_at": "2026-12-08T16:50:50Z",
-      "is_stale": false,
+      "is_stale": true,
       "has_data": true,
       "bout_count": 9,
       "line_movement": -1,
@@ -139,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-10T16:00:58Z",
+      "last_changed_at": "2026-12-10T17:05:55Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 7,
