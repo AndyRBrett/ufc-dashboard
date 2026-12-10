@@ -26,6 +26,7 @@
 #   check:hedges — hedges open only between rounds (from finish calls' round and bells), score +2/−1 from the result, lock with their round's bell and never change a pick
 #   check:upset  — the upset siren sounds once, only for an underdog (+150 or longer) winning while the live view is open, names who in the room called it and writes text only
 #   check:walkout — the walkout intro plays once per bout on deck in TV mode (after the upset siren), 🎬 plays it anywhere, and it writes text only
+#   check:labels — every text field, select and checkbox has a name a screen reader can say (a label, aria-label or title)
 #   check:reveal — the pick reveal card itemizes the same points the float shows (winner, method, underdog, lock), falls back to the float, and writes text only
 #   check:trivia — between-bout trivia asks the same question on every phone from the card and fighter data, closes when the bout starts, takes one answer and races the room 3/2/1
 #   check:survivor — the survivor pool puts a player out on a loss or a missed card, not on a draw, no contest or cancelled bout, crowns the last one in, never takes a fighter twice and hides picks until the card starts
@@ -279,6 +280,9 @@ jobs:
       - name: Pick reveal
         if: inputs.scope != 'data'
         run: npm run check:reveal
+      - name: Field labels
+        if: inputs.scope != 'data'
+        run: npm run check:labels
       - name: Between-bout trivia
         if: inputs.scope != 'data'
         run: npm run check:trivia
