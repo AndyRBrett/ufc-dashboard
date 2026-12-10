@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T17:05:55Z",
+  "generated_at": "2026-12-10T18:10:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27154,7 +27154,7 @@
           "f1": "Damian Pinas",
           "f2": "Christopher Ewert",
           "lbl": "Main Card",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27190,6 +27190,11 @@
               "at": "2026-12-10T16:00:58Z",
               "f1_odds": -1293,
               "f2_odds": 720
+            },
+            {
+              "at": "2026-12-10T18:10:52Z",
+              "f1_odds": -1260,
+              "f2_odds": 703
             }
           ],
           "open": {
@@ -29799,7 +29804,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Christopher Ewert",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -895,
         "close": null,
         "clv": null
@@ -35307,7 +35312,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Damian Pinas",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 557,
         "close": null,
         "clv": null
