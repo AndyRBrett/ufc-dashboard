@@ -83,7 +83,7 @@ timers[0].fn();
 check("one message for the burst", sent.length === 1);
 const msg = sent[0].payload;
 check("message is a cheer broadcast on picks-live", sent[0].topic === "realtime:picks-live" && msg.event === "cheer");
-check("counts are capped at CM_USER_MAX", msg.payload.b === run("CM_USER_MAX") && msg.payload.a === 0);
+check("a batch carries its real count, up to CM_BATCH_MAX", msg.payload.b === run("CM_BATCH_MAX") && msg.payload.a === 0 && run("CM_BATCH_MAX") >= Math.ceil(run("CM_SEND_MS") / run("CM_TAP_MS")));
 check("message names the bout key and sender", msg.payload.k === "ana ruiz|zed vale" && msg.payload.uid === "me");
 
 // Tally: my 20 taps count as 8; a friend's cheers count as theirs.
@@ -95,6 +95,12 @@ run("cmOnCheer")({ k: K, a: 999, b: -4, uid: "spam", by: "x" }, T0 + 4000);
 t = run("cmTally")(K, T0 + 4500, null);
 check("doctored counts are clamped", Math.abs(t.a - 13) < 1e-9 && Math.abs(t.b - 8) < 1e-9);
 check("three fans cheering", t.fans === 3);
+// Two batches from one phone (14 for one corner, then 8 for the other) keep
+// their proportions on every phone: 14 of 22, not 8 of 16.
+run("cmOnCheer")({ k: "p|q", a: 14, b: 0, uid: "two", by: "Two" }, T0 + 4000);
+run("cmOnCheer")({ k: "p|q", a: 0, b: 8, uid: "two", by: "Two" }, T0 + 4200);
+const two = run("cmTally")("p|q", T0 + 4500, null);
+check("batches keep a person's corner proportions", Math.abs(two.share - 14 / 22) < 1e-9 && Math.abs(two.a + two.b - 8) < 1e-9);
 check("a payload with no count is ignored", run("cmOnCheer")({ k: K, a: 0, b: 0, uid: "z" }) === false);
 check("a payload with no key is ignored", run("cmOnCheer")({ a: 2, uid: "z" }) === false);
 check("a cheer for another bout doesn't count", (run("cmOnCheer")({ k: "x|y", a: 3, uid: "q" }, T0 + 4500), run("cmTally")(K, T0 + 4500, null).fans === 3));

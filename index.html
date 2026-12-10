@@ -14395,7 +14395,10 @@ function fnRenderBelt(){
 // at most CM_USER_MAX cheers in the window, so one fast thumb can't own the
 // bar, and with a room selected only its members count. TV party mode shows
 // the bar without the buttons. It never touches picks or scoring.
-var CM_WINDOW_MS=30000,CM_SEND_MS=2000,CM_USER_MAX=8,CM_TAP_MS=150,CM_KEEP=600;
+// A batch carries its real counts, up to the most taps a phone can make in
+// one send interval (CM_BATCH_MAX), so every phone scales a person's window
+// the same way the sender does.
+var CM_WINDOW_MS=30000,CM_SEND_MS=2000,CM_USER_MAX=8,CM_TAP_MS=150,CM_KEEP=600,CM_BATCH_MAX=Math.ceil(CM_SEND_MS/CM_TAP_MS)+2;
 var _cm={log:[],pend:null,timer:null,lastTap:0,tick:null,anon:""};
 function _cmMe(){return USER_ID||_cm.anon||(_cm.anon="anon-"+Math.random().toString(36).slice(2,10));}
 // A corner as 0/1 in the bout key's alphabetical order, so every phone agrees
@@ -14414,7 +14417,7 @@ function _cmLog(e){_cm.log.push(e);if(_cm.log.length>CM_KEEP)_cm.log.splice(0,_c
 function cmOnCheer(p,now){
   if(!p||typeof p.k!=="string"||!p.k||p.k.length>120)return false;
   var a=Math.floor(Number(p.a))||0,b=Math.floor(Number(p.b))||0;
-  a=Math.max(0,Math.min(a,CM_USER_MAX));b=Math.max(0,Math.min(b,CM_USER_MAX));
+  a=Math.max(0,Math.min(a,CM_BATCH_MAX));b=Math.max(0,Math.min(b,CM_BATCH_MAX));
   if(!a&&!b)return false;
   _cmLog({k:p.k,a:a,b:b,uid:String(p.uid||"").slice(0,64),by:String(p.by||"").slice(0,40),t:now||Date.now()});
   return true;
@@ -14449,7 +14452,7 @@ function _cmFlush(){
   if(_cm.timer){clearTimeout(_cm.timer);_cm.timer=null;}
   var p=_cm.pend;_cm.pend=null;
   if(!p||(!p.a&&!p.b))return false;
-  return _cmSend({k:p.k,a:Math.min(p.a,CM_USER_MAX),b:Math.min(p.b,CM_USER_MAX),uid:_cmMe(),by:userName||"🥊"});
+  return _cmSend({k:p.k,a:Math.min(p.a,CM_BATCH_MAX),b:Math.min(p.b,CM_BATCH_MAX),uid:_cmMe(),by:userName||"🥊"});
 }
 function cmTap(name,now){
   var f=fnFights&&fnFights[fnIdx];

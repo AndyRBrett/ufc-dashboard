@@ -1602,8 +1602,11 @@ bout key's alphabetical order so every phone agrees on the corners). **A phone
 sends at most one cheer message every 2 seconds** (`CM_SEND_MS`), carrying its
 tap counts, because the channel is shared by everyone on fight night and the
 free plan caps broadcasts per second: never send one message per tap. Each
-person counts for at most `CM_USER_MAX` cheers in the window, counts are
-clamped and timed on arrival, and with a room selected on Ranks only its
+person counts for at most `CM_USER_MAX` cheers in the window, scaled the
+same way on every phone (so a batch carries its real counts, clamped to
+`CM_BATCH_MAX`, the most taps one send interval allows; never clamp a batch
+to `CM_USER_MAX`, which skews a person's corners), counts are timed on
+arrival, and with a room selected on Ranks only its
 members count. TV party mode shows the bar and hides the buttons. Nothing is
 stored, nothing is fetched, picks and scoring are never touched; text only.
 `check:crowd` covers it.
