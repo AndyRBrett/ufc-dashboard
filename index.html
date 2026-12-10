@@ -1253,6 +1253,47 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-tv .fnl-siren-called{font-size:2.6vw;max-width:80vw}
 .fn-tv .fnl-siren-tap{display:none}
 @media (prefers-reduced-motion:reduce){.fnl-siren{animation:none}}
+/* walkout:css */
+.wk{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;padding:5vh 3vw;overflow:hidden;color:#fff;font-family:var(--font-display,inherit);background:radial-gradient(ellipse at 50% 115%,rgba(255,255,255,.1),transparent 55%),linear-gradient(180deg,#040509,#0c0e16 55%,#040509)}
+.wk[hidden]{display:none}
+.wk.out{animation:wkOut .6s ease forwards}
+.wk-lights{position:absolute;inset:-20%;pointer-events:none;background:conic-gradient(from 200deg at 22% 0%,transparent 0deg,rgba(229,56,59,.22) 8deg,transparent 18deg),conic-gradient(from 140deg at 78% 0%,transparent 0deg,rgba(75,141,248,.22) 10deg,transparent 20deg);animation:wkLights 6s ease-in-out infinite alternate}
+.wk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-110%);animation:wkSweep 1.3s ease 2.15s both}
+.wk-bill{position:relative;font-size:clamp(13px,1.9vw,30px);letter-spacing:.32em;text-transform:uppercase;color:var(--gold);text-align:center;animation:wkDrop .6s ease .1s both}
+.wk-stage{position:relative;width:100%;max-width:1500px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vw}
+.wk.go .wk-stage{animation:wkShake .35s ease 1.95s both}
+.wk-side{display:flex;flex-direction:column;gap:.9vh;padding:2.6vh 2.4vw;border-radius:6px;min-width:0}
+.wk-red{align-items:flex-end;text-align:right;background:linear-gradient(270deg,rgba(229,56,59,.5),rgba(229,56,59,.04));border-right:4px solid #e5383b;animation:wkInL .7s cubic-bezier(.2,.9,.25,1.12) .35s both}
+.wk-blue{align-items:flex-start;text-align:left;background:linear-gradient(90deg,rgba(75,141,248,.5),rgba(75,141,248,.04));border-left:4px solid #4b8df8;animation:wkInR .7s cubic-bezier(.2,.9,.25,1.12) .95s both}
+.wk-tag{font-size:clamp(12px,1.5vw,24px);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.wk-name{display:flex;flex-direction:column;line-height:.92;min-width:0}
+.wk-first{font-size:clamp(16px,2.4vw,40px);font-weight:600;text-transform:uppercase;opacity:.85}
+.wk-last{font-size:clamp(34px,6.6vw,118px);font-weight:800;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.wk-rec{font-size:clamp(18px,2.6vw,44px);font-weight:700;letter-spacing:.04em}
+.wk-facts{font-family:var(--font-body,inherit);font-size:clamp(12px,1.35vw,22px);color:rgba(255,255,255,.78)}
+.wk-form{display:flex;gap:6px;align-items:center;font-family:var(--font-body,inherit);font-size:clamp(11px,1.1vw,18px);color:rgba(255,255,255,.65)}
+.wk-form i{font-style:normal;font-weight:800;width:1.8em;height:1.8em;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;background:rgba(255,255,255,.14);color:#fff}
+.wk-form i.w{background:#2e9e64}.wk-form i.l{background:#b8323d}
+.wk-odds{font-size:clamp(14px,1.8vw,30px);font-weight:700;padding:.15em .7em;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2)}
+.wk-vs{position:relative;font-size:clamp(44px,9vw,170px);font-weight:900;font-style:italic;color:var(--gold);text-shadow:0 0 40px var(--gold-glow,rgba(201,168,76,.5)),0 6px 0 rgba(0,0,0,.5);animation:wkSlam .55s cubic-bezier(.3,1.7,.5,1) 1.6s both}
+.wk-room{position:relative;width:min(900px,92vw);display:flex;flex-direction:column;gap:8px;font-family:var(--font-body,inherit);font-size:clamp(13px,1.5vw,24px);text-align:center;animation:wkDrop .6s ease 2.5s both}
+.wk-room[hidden]{display:none}
+.wk-bar{display:flex;height:clamp(10px,1.3vh,18px);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1)}
+.wk-bar b{display:block;height:100%;transition:width 1.2s cubic-bezier(.2,.8,.2,1) 2.7s}
+.wk-bar b:first-child{background:#e5383b}.wk-bar b:last-child{background:#4b8df8}
+.wk-mine{color:var(--gold);font-weight:700}
+.wk-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.8);font:600 13px var(--font-body,inherit);cursor:pointer}
+.fn-tv .wk-skip{display:none}
+@keyframes wkInL{from{opacity:0;transform:translateX(-60vw) skewX(-14deg)}to{opacity:1;transform:none}}
+@keyframes wkInR{from{opacity:0;transform:translateX(60vw) skewX(14deg)}to{opacity:1;transform:none}}
+@keyframes wkSlam{0%{opacity:0;transform:scale(4) rotate(-8deg)}70%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes wkShake{0%,100%{transform:none}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,2px)}}
+@keyframes wkSweep{to{transform:translateX(110%)}}
+@keyframes wkDrop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes wkLights{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes wkOut{to{opacity:0;transform:scale(1.04)}}
+@media (max-width:560px){.wk-stage{grid-template-columns:1fr;gap:1vh}.wk-red,.wk-blue{align-items:center;text-align:center}.wk-vs{font-size:48px}}
+@media (prefers-reduced-motion:reduce){.wk,.wk *,.wk::after{animation:none!important;transition:none!important}.wk::after{display:none}}
 /* The live view is a glance screen: a compact header, then the fight, your
    pick, the status and your scorecard, then the league and the tape as smaller
    panels below. Only the feed's newest line and the reactions are pinned. The
@@ -2141,6 +2182,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-hdr-ev" id="fnl-ev"></div>
       <span class="fnl-checked" id="fnlChecked"></span>
       <button type="button" class="fnl-tvbtn" id="fnl-anbtn" onclick="anTap()" aria-pressed="false" title="Announce this fight" aria-label="Announce this fight">🎤</button>
+      <button type="button" class="fnl-tvbtn" id="fnl-wkbtn" onclick="wkTap()" title="Walkout intro" aria-label="Play the walkout intro for this fight">🎬</button>
       <button type="button" class="fnl-tvbtn" id="fnl-tvbtn" onclick="tvToggle()" aria-pressed="false" title="TV party mode" aria-label="TV party mode">📺</button>
     </div>
     <div class="fnl-scroll">
@@ -2192,6 +2234,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fnl-siren-main" id="fnl-siren-main"></div>
     <div class="fnl-siren-called" id="fnl-siren-called"></div>
     <button type="button" class="fnl-siren-tap" onclick="usHide()">Close</button>
+  </div>
+  <div class="wk" id="wk" role="dialog" aria-label="Walkout intro" hidden>
+    <div class="wk-lights"></div>
+    <div class="wk-bill" id="wk-bill"></div>
+    <div class="wk-stage">
+      <div class="wk-side wk-red" id="wk-red"></div>
+      <div class="wk-vs" aria-hidden="true">VS</div>
+      <div class="wk-side wk-blue" id="wk-blue"></div>
+    </div>
+    <div class="wk-room" id="wk-room" hidden></div>
+    <button type="button" class="wk-skip" onclick="wkHide()">Skip</button>
   </div>
 </div>
 <div class="nm-bg" id="nmBg">
@@ -7193,6 +7246,7 @@ function updateFNLive(){
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderLive==="function")try{svRenderLive();}catch(e){console.warn("[survivor]",e);}
   if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
+  if(typeof wkAuto==="function")try{wkAuto();}catch(e){console.warn("[walkout]",e);}
   if(typeof anAuto==="function")try{anAuto();}catch(e){console.warn("[announcer]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
@@ -7248,6 +7302,120 @@ function fnOnResult(){
   updateFNLive();
   fnMaybeAdvance();
 }
+// walkout:start
+// ===== Walkout intro: a fight-poster entrance for each bout =====
+//
+// In TV party mode, each time the bout on deck changes (a result lands, or TV
+// mode opens), the screen plays a short walkout: the bout's billing and belt,
+// then each corner slides in (red, then blue) with rank or champion's crown,
+// record, height, reach, stance, last three results and the Vegas line, a VS
+// slams down, and the room's pick split fills in under it. The 🎬 button in
+// the live header plays it for the bout on screen anywhere. In TV mode it
+// plays once per bout, waits for the upset siren to clear, and ends itself
+// after WK_SHOW_MS; Skip or Escape ends it sooner. Nothing is stored or
+// fetched and picks and scoring are never touched; every name and stat is
+// set as text, and the room's split comes from the same picks the fan chips use.
+var WK_SHOW_MS=9000;
+var _wk={last:null,timer:null,wait:null,on:false};
+function wkCorner(f,side){
+  var x=f[side]||{},st=x.s||(typeof FIGHTER_STATS!=="undefined"&&FIGHTER_STATS&&FIGHTER_STATS[x.n])||{},rk=String(x.rk||"").trim();
+  var facts=[];
+  if(st.ht)facts.push(String(st.ht));
+  if(st.rch)facts.push(String(st.rch)+" reach");
+  if(st.stn)facts.push(String(st.stn));
+  var form=(Array.isArray(st.form)?st.form:[]).slice(0,3).map(function(r){return String(r&&r.r||"").toUpperCase().slice(0,1);}).filter(function(r){return /^[WLD]$/.test(r);});
+  var o=f.odds?f.odds[side]:null,odds=o!=null&&o!==""&&isFinite(Number(o))?fmtOdds(Number(o)):"";
+  return {name:String(x.n||""),rec:String(x.r||st.rec||""),tag:/^c$/i.test(rk)?"👑 Champion":/^\d{1,2}$/.test(rk)?"Ranked #"+rk:"",facts:facts,form:form,odds:odds};
+}
+function wkBilling(f){
+  return [f.lbl||"",wcShort(f.wc),f.belt?String(f.belt).toUpperCase()+" title":f.title?"Title fight":""].filter(Boolean).join(" · ");
+}
+// "Charles Oliveira" → Charles over OLIVEIRA; a single name is all surname.
+function wkNameParts(n){
+  var w=String(n||"").trim().split(/\s+/).filter(Boolean);
+  if(w.length<2)return {first:"",last:w[0]||""};
+  return {first:w.slice(0,-1).join(" "),last:w[w.length-1]};
+}
+function wkFill(box,c){
+  if(!box)return;box.innerHTML="";
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  if(c.tag)box.appendChild(mk("div","wk-tag",c.tag));
+  var p=wkNameParts(c.name),nm=mk("div","wk-name");
+  if(p.first)nm.appendChild(mk("span","wk-first",p.first));
+  nm.appendChild(mk("span","wk-last",p.last));
+  box.appendChild(nm);
+  if(c.rec)box.appendChild(mk("div","wk-rec",c.rec));
+  if(c.facts.length)box.appendChild(mk("div","wk-facts",c.facts.join(" · ")));
+  if(c.form.length){
+    var fm=mk("div","wk-form");fm.appendChild(mk("span","","Last "+c.form.length));
+    c.form.forEach(function(r){fm.appendChild(mk("i",r==="W"?"w":r==="L"?"l":"",r));});
+    box.appendChild(fm);
+  }
+  if(c.odds)box.appendChild(mk("div","wk-odds",c.odds));
+}
+// The room's split, from the picks the fan chips show, and your own pick.
+function wkRoom(f){
+  var b=(typeof _fnPicksByFight!=="undefined"&&_fnPicksByFight&&_fnPicksByFight[pk(fnEv,f)])||null;
+  var a=b&&b.f1?b.f1.length:0,z=b&&b.f2?b.f2.length:0;
+  var mine=typeof preds!=="undefined"&&fnEv?preds[pk(fnEv,f)]||"":"";
+  return {a:a,z:z,mine:mine?_psSurname(mine):""};
+}
+function wkRoomFill(el,f){
+  if(!el)return;el.innerHTML="";
+  var r=wkRoom(f),total=r.a+r.z;
+  el.hidden=!total&&!r.mine;
+  if(el.hidden)return;
+  var line=document.createElement("div");
+  if(total)line.appendChild(document.createTextNode("The room: "+r.a+" "+_psSurname(f.f1.n)+" · "+r.z+" "+_psSurname(f.f2.n)));
+  if(r.mine){var m=document.createElement("span");m.className="wk-mine";m.textContent=(total?"   ·   ":"")+"Your pick: "+r.mine;line.appendChild(m);}
+  el.appendChild(line);
+  if(!total)return;
+  var bar=document.createElement("div");bar.className="wk-bar";
+  var b1=document.createElement("b"),b2=document.createElement("b");
+  b1.style.width=b2.style.width="50%";
+  bar.appendChild(b1);bar.appendChild(b2);el.appendChild(bar);
+  var p1=Math.round(r.a/total*100);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){b1.style.width=p1+"%";b2.style.width=(100-p1)+"%";});});
+}
+function wkShow(f){
+  var el=document.getElementById("wk");
+  if(!el||!f||!f.f1||!f.f2||!fnEv)return;
+  clearTimeout(_wk.timer);clearTimeout(_wk.wait);
+  document.getElementById("wk-bill").textContent=wkBilling(f);
+  wkFill(document.getElementById("wk-red"),wkCorner(f,"f1"));
+  wkFill(document.getElementById("wk-blue"),wkCorner(f,"f2"));
+  wkRoomFill(document.getElementById("wk-room"),f);
+  // Hidden for a frame first, so a replay restarts every animation.
+  el.hidden=true;el.classList.remove("out","go");void el.offsetWidth;
+  el.hidden=false;el.classList.add("go");
+  _wk.on=true;
+  _wk.timer=setTimeout(function(){el.classList.add("out");_wk.timer=setTimeout(wkHide,600);},WK_SHOW_MS);
+}
+function wkHide(){
+  clearTimeout(_wk.timer);clearTimeout(_wk.wait);_wk.on=false;
+  var el=document.getElementById("wk");if(el){el.hidden=true;el.classList.remove("out","go");}
+}
+// 🎬: the walkout for the bout on screen, on any screen.
+function wkTap(){if(fnFights&&fnFights[fnIdx])wkShow(fnFights[fnIdx]);}
+// TV mode: once per bout on deck, after the upset siren (if one is up) clears.
+function wkQueue(f,tries){
+  clearTimeout(_wk.wait);
+  var siren=document.getElementById("fnl-siren");
+  if(siren&&!siren.hidden&&tries<15){_wk.wait=setTimeout(function(){wkQueue(f,tries+1);},1000);return;}
+  if(typeof _tv!=="undefined"&&_tv.on)wkShow(f);
+}
+function wkAuto(){
+  if(typeof _tv==="undefined"||!_tv.on||!fnLive||!fnFights||!fnFights.length||!fnModeOpen())return;
+  var i=_liveFightIdx(fnFights);
+  if(i<0)return;
+  var f=fnFights[i],key=pk(fnEv,f);
+  if(key===_wk.last)return;
+  _wk.last=key;
+  wkQueue(f,0);
+}
+// Escape skips it: handled first in the shared Escape dispatcher, so it never
+// also reaches the live view's own close.
+// walkout:end
 // upset-siren:start
 // ===== Upset siren: the live view flashes when an underdog wins =====
 //
@@ -8453,6 +8621,8 @@ var WHATS_NEW=[
    desc:"While a fight is on, tap 📣 under your fighter in the live view to cheer them on. A tug-of-war bar shows which corner your room has been louder for over the last 30 seconds, and who's loudest. It shows on the TV too."}
   ,{id:"2026-12-10-v3-upset-siren",emoji:"🚨",title:"Upset siren",
    desc:"When an underdog wins while you're in the live view, the screen flashes UPSET (BIG UPSET at +250 or longer) with the price and who in your room called it. It shows full size in TV party mode. Tap Close to dismiss it."}
+  ,{id:"2026-12-10-v4-walkout",emoji:"🎬",title:"Walkout intros",
+   desc:"In TV party mode, every fight now opens with a walkout: both fighters slide in with their record, rank, reach and last three results, a VS slams down, and you see how your room picked it. Tap 🎬 in the live view to play it on your phone."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -14850,12 +15020,15 @@ function tvToggle(force){
   if(on){
     var bg=document.getElementById("fnl-bingo");if(bg)bg.open=true;
     try{if(!document.fullscreenElement&&m&&m.requestFullscreen){var p=m.requestFullscreen();_tv.fs=true;if(p&&p.catch)p.catch(function(){_tv.fs=false;});}}catch(e){_tv.fs=false;}
+    if(typeof _wk!=="undefined")_wk.last=null;
     _tvWake();_tv.url="";tvRender();
+    if(typeof wkAuto==="function")try{wkAuto();}catch(e){console.warn("[walkout]",e);}
   }else{
     try{if(_tv.fs&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
     _tv.fs=false;
     if(_tv.lock){try{_tv.lock.release();}catch(e){}_tv.lock=null;}
     if(typeof anStop==="function"){_an.armed=false;anStop();}
+    if(typeof wkHide==="function")wkHide();
     var j=document.getElementById("fnl-tvjoin");if(j)j.hidden=true;
   }
 }
@@ -16873,6 +17046,8 @@ document.addEventListener("keydown",function(e){
   // past it to close the leaderboard sitting underneath either.
   var _rc=document.getElementById("recap-overlay");
   if(_rc&&_rc.classList.contains("open")){e.preventDefault();return;}
+  // A walkout intro over the live view: Escape skips it and stops there.
+  if(typeof _wk!=="undefined"&&_wk.on){try{wkHide();}catch(_){}e.preventDefault();return;}
   for(var i=0;i<_escClosers.length;i++){
     var el=document.getElementById(_escClosers[i][0]);
     if(el&&el.classList.contains("open")){

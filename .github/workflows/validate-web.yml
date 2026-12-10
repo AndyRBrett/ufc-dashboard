@@ -25,6 +25,7 @@
 #   check:finish-calls — finish calls open the right round from ESPN and the bell, score 3/1/0 from the result, rank the room and lock a round once its bell rings
 #   check:hedges — hedges open only between rounds (from finish calls' round and bells), score +2/−1 from the result, lock with their round's bell and never change a pick
 #   check:upset  — the upset siren sounds once, only for an underdog (+150 or longer) winning while the live view is open, names who in the room called it and writes text only
+#   check:walkout — the walkout intro plays once per bout on deck in TV mode (after the upset siren), 🎬 plays it anywhere, and it writes text only
 #   check:trivia — between-bout trivia asks the same question on every phone from the card and fighter data, closes when the bout starts, takes one answer and races the room 3/2/1
 #   check:survivor — the survivor pool puts a player out on a loss or a missed card, not on a draw, no contest or cancelled bout, crowns the last one in, never takes a fighter twice and hides picks until the card starts
 #   check:bold-calls — bold calls lock at the first bell, votes open after it (never on your own call), the verdict needs enough votes, hits badge and both land in the ticker
@@ -271,6 +272,9 @@ jobs:
       - name: Upset siren
         if: inputs.scope != 'data'
         run: npm run check:upset
+      - name: Walkout intro
+        if: inputs.scope != 'data'
+        run: npm run check:walkout
       - name: Between-bout trivia
         if: inputs.scope != 'data'
         run: npm run check:trivia
