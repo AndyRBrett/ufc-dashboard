@@ -1591,6 +1591,23 @@ browser voice. In TV mode the first 🎤 tap arms auto intros (`anAuto` from
 `updateFNLive`): the live bout is announced once as it comes up; leaving TV
 mode disarms it. Bump `STYLE_VERSION` when `INSTRUCTIONS` change.
 
+## Crowd meter (no backend)
+
+While the bout on screen is under way (`fightLocked` and not decided), FN
+Mode's live view shows `#fnl-crowd` under the result line (the
+`// crowd-meter:start` block): two 📣 buttons and a tug-of-war bar for the
+last 30 seconds of cheers. Cheers ride the existing `realtime:picks-live`
+channel as a `cheer` broadcast (`{k: bout key, a, b, uid, by}`, `a`/`b` in the
+bout key's alphabetical order so every phone agrees on the corners). **A phone
+sends at most one cheer message every 2 seconds** (`CM_SEND_MS`), carrying its
+tap counts, because the channel is shared by everyone on fight night and the
+free plan caps broadcasts per second: never send one message per tap. Each
+person counts for at most `CM_USER_MAX` cheers in the window, counts are
+clamped and timed on arrival, and with a room selected on Ranks only its
+members count. TV party mode shows the bar and hides the buttons. Nothing is
+stored, nothing is fetched, picks and scoring are never touched; text only.
+`check:crowd` covers it.
+
 ## Fight Night Bingo (no backend)
 
 FN Mode's live view has a folded `#fnl-bingo` panel under League tonight (the
