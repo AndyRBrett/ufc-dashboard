@@ -38,7 +38,7 @@ const ctx = vm.createContext({
   nmEq, fmtOdds: n => (n > 0 ? "+" + n : "" + n),
   pk: (ev, f) => ev.date + "|" + f.f1.n + "|" + f.f2.n,
   _fnNameShort: n => String(n || "").replace(/^[^\p{L}\s<]+\s/u, ""),
-  _fnAvatar: n => (String(n || "").match(/^(\S+)\s/) || [, "🥊"])[1],
+  _fnAvatar: n => (String(n || "").match(/^(\S+)\s/) || [null, "🥊"])[1],
   fnEv: { date: "2026-12-12" },
   _fnPicksAllBouts: {}, _fnPicksByFight: {},
   setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout: () => {}
