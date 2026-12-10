@@ -1506,6 +1506,25 @@ has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
 
+## Between-round hedges (0034)
+
+`// hedges:start … :end` in index.html, `hgRender` from `updateFNLive` into
+`#fnl-hedge`, right under finish calls. Once round 1 of the bout on screen has
+started, a player may hedge once: back the other corner (either corner with
+no pick) before the next round. The open round is finish calls' own
+(`fcOpenRound` over `fcLiveRound` and `_fcBellMax`, so ESPN's live round and
+the room's bells), and `hgOpenRound` is that round only from 2 up. A hedge can
+be taken back or switched until its round starts, then it's locked. Scoring:
++2 when the corner hedged to wins, −1 when the other wins, nothing for a draw
+or no contest. A side game: it never touches the pick, scoring.js or the
+standings. Kept on the device (`ufc_hedges`) and, for an email account, in
+`hedges` through `hedge_bout` (fight night only, rounds 2 to 5, a side that is
+one of the bout's fighters, 40 a card, refused once a bell for that round,
+or for an earlier hedge's round, has rung in any of the player's rooms).
+`room_hedges(room, date)` returns members' hedges, re-read every 15 seconds
+while the live view is up. No spend. Applied by hand; in 0014's lists and
+`privacy.html`.
+
 ## Bold call receipts (0030)
 
 `// bold-calls:start … :end` in index.html: `bcRenderPick` on the fight
@@ -1665,7 +1684,8 @@ select m, ok from (values
   ('0030 bold calls',              exists(select 1 from pg_proc where proname='make_bold_call')),
   ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null),
   ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia')),
-  ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick'))
+  ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick')),
+  ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout'))
 ) t(m, ok);
 ```
 
