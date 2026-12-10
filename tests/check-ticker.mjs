@@ -163,7 +163,7 @@ check("the ticker's picks keep the prelims when Ranks shows Main Card only",
 const live = fn("updateFNLive"), react = fn("fnReact");
 check("the live view syncs and draws the ticker", /tkSync\(fnEv,fnFights\)/.test(live) && /tkRender\(\)/.test(live));
 check("your own reactions and everyone else's go in", /tkOnReaction\(\{e:emoji,by:userName,uid:USER_ID\}\)/.test(react) && /_fnOnReaction\(function\(p\)\{[^}]*tkOnReaction\(p\)/.test(html));
-check("the ticker sits above the reaction bar", /id="fnl-ticker"[^>]*hidden><\/div>\s*<div class="fnl-react">/.test(html));
+check("the ticker sits above the reaction bar", /id="fnl-ticker"[^>]*hidden><\/div>\s*<div class="fnl-react"[^>]*>/.test(html));
 
 if (failures) { console.error(`\ncheck:ticker — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:ticker — results, who called them and reactions, room-scoped, capped, text only.");

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T03:05:59Z",
+  "generated_at": "2026-12-10T13:50:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26364,7 +26364,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 29,
+          "points": 30,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -26510,6 +26510,11 @@
               "at": "2026-12-09T19:11:18Z",
               "f1_odds": -191,
               "f2_odds": 153
+            },
+            {
+              "at": "2026-12-10T09:31:03Z",
+              "f1_odds": -188,
+              "f2_odds": 151
             }
           ],
           "open": {
@@ -26679,7 +26684,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 16,
+          "points": 17,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26760,6 +26765,11 @@
               "at": "2026-12-10T03:05:59Z",
               "f1_odds": 129,
               "f2_odds": -161
+            },
+            {
+              "at": "2026-12-10T09:31:03Z",
+              "f1_odds": 133,
+              "f2_odds": -166
             }
           ],
           "open": {
@@ -27568,7 +27578,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 29,
+        "points": 30,
         "open": -166,
         "close": null,
         "clv": null
@@ -28374,7 +28384,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 29,
+        "points": 30,
         "open": 140,
         "close": null,
         "clv": null
@@ -35207,7 +35217,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 16,
+        "points": 17,
         "open": 130,
         "close": null,
         "clv": null
@@ -35218,7 +35228,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 16,
+        "points": 17,
         "open": -152,
         "close": null,
         "clv": null
