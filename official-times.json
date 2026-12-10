@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-10T20:20:28Z",
+ "generated_at": "2026-12-10T21:20:33Z",
  "source": "ESPN",
  "cards": {
   "UFC 335: Oliveira vs. Lopes|2026-12-12": {
    "name": "UFC 335: Oliveira vs. Lopes",
    "date": "2026-12-12",
-   "checked_at": "2026-12-10T20:20:28Z",
+   "checked_at": "2026-12-10T21:20:33Z",
    "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261212",
    "status": 200,
    "segments": {
@@ -85,7 +85,7 @@
      ]
     ]
    },
-   "confirmed_at": "2026-12-10T20:20:28Z"
+   "confirmed_at": "2026-12-10T21:20:33Z"
   }
  }
 }
