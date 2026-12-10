@@ -144,6 +144,13 @@ check("panel hidden before the bout with nothing to show", els["fnl-hedge"].hidd
   ctx.hgTap("Fay Hart");
   for (let i = 0; i < 6; i++) await Promise.resolve();
   check("refused as started: the device follows the room", toasts.some(t => /already started/.test(t)));
+  const kept = ctx.hgMine(DATE, bout);
+  check("refused take-back keeps the hedge the server took, not a stale room read", kept && kept.side === "Fay Hart" && kept.round === 2);
+  ctx._hgHydrate(DATE, [{ user_id: "me", f1: "Eve Gale", f2: "Fay Hart", round: 3, side: "Eve Gale" }, { user_id: "pal", f1: "Gus Ide", f2: "Hal Jay", round: 2, side: "Gus Ide" }]);
+  const hy = ctx.hgMine(DATE, bout);
+  check("a room read brings back your own hedge as the server has it", hy && hy.side === "Eve Gale" && hy.round === 3);
+  check("…and never writes someone else's", ctx.hgMine(DATE, three({ f1: { n: "Gus Ide" }, f2: { n: "Hal Jay" } })) === null);
+  ctx._hgSetLocal(DATE, bout, { round: 2, side: "Fay Hart" });
   rpcNext = () => Promise.reject(new Error("function public.hedge_bout does not exist"));
   ctx.hgTap("Fay Hart");
   for (let i = 0; i < 6; i++) await Promise.resolve();
