@@ -1325,6 +1325,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-bold{margin:8px 16px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fn-bold[hidden],.fnl-boldbox[hidden]{display:none}.bc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.bc-title{font-weight:700;color:rgba(255,255,255,.8)}.bc-room{color:rgba(255,255,255,.45);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-in{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 9px}.bc-row{display:flex;gap:6px;margin-top:6px}.bc-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px}.bc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.bc-said{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0;overflow-wrap:anywhere}.bc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.bc-body{padding:4px 2px}.bc-item{border-top:1px solid rgba(255,255,255,.07);padding:7px 0}.bc-item:first-child{border-top:0}.bc-item.hit .bc-tally{color:var(--gold)}.bc-item.miss .bc-said{color:rgba(255,255,255,.5)}.bc-who{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75)}.bc-item.me .bc-nm{color:var(--gold)}.bc-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-tally{white-space:nowrap;color:rgba(255,255,255,.5);font-size:11px}.fnl-tk-row.bold.hit{color:var(--gold)}
 .fn-survivor>.bc-btn{display:block;width:100%;margin-top:6px}.sv-sum{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0 6px}.sv-sel{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 8px}.sv-list{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.sv-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.8);margin:3px 0}.sv-row.me .sv-nm{color:var(--gold)}.sv-row.out{color:rgba(255,255,255,.4)}.sv-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-st{text-align:right;color:rgba(255,255,255,.55);font-size:11px}
 .fn-tv .fnl-boldbox{display:none}
+.cm-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 3px}.cm-l{background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .6s ease}.cm-r{background:linear-gradient(90deg,#2e86de,#1b4f9c);transition:width .6s ease}.cm-lab{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}.fnl-crowd .cm-row{margin-top:6px}
+.fn-tv .cm-row{display:none}.fn-tv .cm-bar{height:22px;border-radius:11px}.fn-tv .cm-lab{font-size:14px}
 .fnl-stakes-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
 .fnl-stake-row.mine .fnl-stake-out{color:#fff}
@@ -2141,6 +2143,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-side" id="fnl-s2"><div class="fnl-side-nm" id="fnl-n2"></div><div class="fnl-side-rc" id="fnl-r2"></div><div class="fnl-fans" id="fnl-fans2"></div></div>
       </div>
       <div class="fnl-result" id="fnl-result"></div>
+      <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
       <div class="fnl-split" id="fnl-split"></div>
       <div class="fnl-score" id="fnl-score" hidden></div>
       <div class="fnl-calls" id="fnl-calls" hidden></div>
@@ -3998,6 +4001,8 @@ function _rtConnect(){
           _fnReactCbs.forEach(function(cb){try{cb(m.payload.payload);}catch(err){}});
         if(_rtOpen&&m.event==="broadcast"&&m.payload&&m.payload.event==="chal-change")
           {try{if(typeof fetchChallenges==="function")fetchChallenges();}catch(err){}}
+        if(_rtOpen&&m.event==="broadcast"&&m.payload&&m.payload.event==="cheer"&&typeof cmOnCheer==="function")
+          {try{if(cmOnCheer(m.payload.payload))cmRefresh();}catch(err){}}
       }catch(err){}
     };
     _rtWs.onclose=function(){_rtWs=null;_rtOpen=false;setTimeout(_rtConnect,5000);};
@@ -7162,6 +7167,7 @@ function updateFNLive(){
   if(typeof hgRender==="function")try{hgRender(f);}catch(e){console.warn("[hedges]",e);}
   if(typeof tqRender==="function")try{tqRender(f);}catch(e){console.warn("[trivia]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
+  if(typeof cmRender==="function")try{cmRender(f);}catch(e){console.warn("[crowd]",e);}
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderLive==="function")try{svRenderLive();}catch(e){console.warn("[survivor]",e);}
@@ -8362,6 +8368,8 @@ var WHATS_NEW=[
    desc:"A season-long game for your room. Your host starts a season on a card, and on every card after that you pick one fighter to win. Lose and you're out, and you can't pick the same fighter twice all season. The last one standing takes your room's title. Find it on the fight night picking screen."}
   ,{id:"2026-12-10-v1-round-hedges",emoji:"🔀",title:"Between-round hedges",
    desc:"Fight not going your way? Once round 1 has started, the live view lets you hedge once a fight: back the other corner before the next round. It's a side bet, so your pick stays put: +2 if your new corner wins, −1 if not. Your room races hedges for the night."}
+  ,{id:"2026-12-10-v2-crowd-meter",emoji:"📣",title:"Crowd meter",
+   desc:"While a fight is on, tap 📣 under your fighter in the live view to cheer them on. A tug-of-war bar shows which corner your room has been louder for over the last 30 seconds, and who's loudest. It shows on the TV too."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -14604,6 +14612,135 @@ function fnRenderBelt(){
   if(flip){void el.offsetWidth;el.classList.add("flip");}
 }
 // room-belt:end
+// crowd-meter:start
+// ===== Crowd meter: the room cheers a corner, live =====
+//
+// While a bout is under way, two 📣 buttons in the live view cheer a corner,
+// and a tug-of-war bar shows which corner the room has been louder for over
+// the last 30 seconds. It rides the realtime channel the reactions already
+// use, as a "cheer" broadcast: nothing is stored and nothing new is fetched.
+// A phone sends its taps at most once every 2 seconds, as counts, so a busy
+// room never floods the shared channel on fight night. Each person counts for
+// at most CM_USER_MAX cheers in the window, so one fast thumb can't own the
+// bar, and with a room selected only its members count. TV party mode shows
+// the bar without the buttons. It never touches picks or scoring.
+// A batch carries its real counts, up to the most taps a phone can make in
+// one send interval (CM_BATCH_MAX), so every phone scales a person's window
+// the same way the sender does.
+var CM_WINDOW_MS=30000,CM_SEND_MS=2000,CM_USER_MAX=8,CM_TAP_MS=150,CM_KEEP=600,CM_BATCH_MAX=Math.ceil(CM_SEND_MS/CM_TAP_MS)+2;
+var _cm={log:[],pend:null,timer:null,lastTap:0,tick:null,anon:""};
+function _cmMe(){return USER_ID||_cm.anon||(_cm.anon="anon-"+Math.random().toString(36).slice(2,10));}
+// A corner as 0/1 in the bout key's alphabetical order, so every phone agrees
+// whichever way round its card lists the two fighters.
+function cmSide(f,name){var p=_rsPair(f.f1.n,f.f2.n);return String(name||"").trim().toLowerCase()===p[0].toLowerCase()?0:1;}
+function cmOpen(f){return !!(f&&fnEv&&!f.winner&&!boutDecided(f)&&fightLocked(fnEv,f));}
+function _cmKeep(){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!r.members)return null;
+  var m=Object.create(null);r.members.forEach(function(u){m[u]=true;});
+  return function(uid){return !!(uid&&m[uid]);};
+}
+function _cmLog(e){_cm.log.push(e);if(_cm.log.length>CM_KEEP)_cm.log.splice(0,_cm.log.length-CM_KEEP);}
+// A cheer from another phone. Counts are clamped and timed on arrival, so a
+// sender's clock or a doctored payload can't stretch or stuff the window.
+function cmOnCheer(p,now){
+  if(!p||typeof p.k!=="string"||!p.k||p.k.length>120)return false;
+  var a=Math.floor(Number(p.a))||0,b=Math.floor(Number(p.b))||0;
+  a=Math.max(0,Math.min(a,CM_BATCH_MAX));b=Math.max(0,Math.min(b,CM_BATCH_MAX));
+  if(!a&&!b)return false;
+  _cmLog({k:p.k,a:a,b:b,uid:String(p.uid||"").slice(0,64),by:String(p.by||"").slice(0,40),t:now||Date.now()});
+  return true;
+}
+// The window's tally for one bout: each person's cheers scaled down to
+// CM_USER_MAX, the share for the first corner (0.5 when it's quiet), how
+// many people cheered and who was loudest.
+function cmTally(k,now,keep){
+  now=now||Date.now();
+  var me=_cmMe(),per=Object.create(null);
+  _cm.log.forEach(function(e){
+    if(e.k!==k||now-e.t>CM_WINDOW_MS||e.t-now>5000||!e.uid)return;
+    if(keep&&e.uid!==me&&!keep(e.uid))return;
+    var u=per[e.uid]||(per[e.uid]={a:0,b:0,by:""});
+    u.a+=e.a;u.b+=e.b;if(e.by)u.by=e.by;
+  });
+  var a=0,b=0,fans=0,top=null;
+  Object.keys(per).forEach(function(id){
+    var u=per[id],n=u.a+u.b,s=n>CM_USER_MAX?CM_USER_MAX/n:1;
+    a+=u.a*s;b+=u.b*s;fans++;
+    if(!top||n>top.n)top={n:n,by:u.by,uid:id};
+  });
+  return {a:a,b:b,fans:fans,share:a+b?a/(a+b):0.5,top:top};
+}
+function _cmSend(p){
+  if(typeof _rtWs==="undefined"||!_rtOpen||!_rtWs||_rtWs.readyState!==1)return false;
+  _rtWs.send(JSON.stringify({topic:"realtime:picks-live",event:"broadcast",
+    payload:{type:"broadcast",event:"cheer",payload:p},ref:String(++_rtRef),join_ref:_rtJoinRef}));
+  return true;
+}
+function _cmFlush(){
+  if(_cm.timer){clearTimeout(_cm.timer);_cm.timer=null;}
+  var p=_cm.pend;_cm.pend=null;
+  if(!p||(!p.a&&!p.b))return false;
+  return _cmSend({k:p.k,a:Math.min(p.a,CM_BATCH_MAX),b:Math.min(p.b,CM_BATCH_MAX),uid:_cmMe(),by:userName||"🥊"});
+}
+function cmTap(name,now){
+  var f=fnFights&&fnFights[fnIdx];
+  if(!cmOpen(f))return false;
+  now=now||Date.now();
+  if(now-_cm.lastTap<CM_TAP_MS)return false;
+  _cm.lastTap=now;
+  var k=_rsBoutKey(f.f1.n,f.f2.n),s=cmSide(f,name);
+  _cmLog({k:k,a:s?0:1,b:s?1:0,uid:_cmMe(),by:userName||"",t:now});
+  if(_cm.pend&&_cm.pend.k!==k)_cmFlush();
+  var p=_cm.pend||(_cm.pend={k:k,a:0,b:0});
+  if(s)p.b++;else p.a++;
+  if(!_cm.timer)_cm.timer=setTimeout(_cmFlush,CM_SEND_MS);
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  cmRender(f);
+  return true;
+}
+function _cmTick(){
+  var f=fnFights&&fnFights[fnIdx];
+  if(!fnLive||!fnModeOpen()||!cmOpen(f)){clearInterval(_cm.tick);_cm.tick=null;return;}
+  cmRender(f);
+}
+function cmRefresh(){if(fnLive&&fnModeOpen()&&fnFights&&fnFights[fnIdx])cmRender(fnFights[fnIdx]);}
+function cmRender(f){
+  var el=document.getElementById("fnl-crowd");if(!el)return;
+  el.textContent="";
+  if(!cmOpen(f)){el.hidden=true;return;}
+  el.hidden=false;
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  var t=cmTally(_rsBoutKey(f.f1.n,f.f2.n),Date.now(),_cmKeep());
+  // The bar runs left to right in the card's own corner order.
+  var flip=cmSide(f,f.f1.n)===1,left=flip?1-t.share:t.share,pl=Math.round(left*100);
+  var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","📣 Crowd meter"));
+  hd.appendChild(mk("span","fc-total",t.fans?(t.fans===1?"1 fan":t.fans+" fans")+" cheering":"Tap to cheer your corner"));
+  el.appendChild(hd);
+  var bar=mk("div","cm-bar");bar.setAttribute("role","img");
+  bar.setAttribute("aria-label",t.fans?pl+"% "+_fnNameShort(f.f1.n)+", "+(100-pl)+"% "+_fnNameShort(f.f2.n):"No cheers yet");
+  var l=mk("div","cm-l"),r=mk("div","cm-r");l.style.width=pl+"%";r.style.width=(100-pl)+"%";
+  bar.appendChild(l);bar.appendChild(r);el.appendChild(bar);
+  var lab=mk("div","cm-lab");
+  lab.appendChild(mk("span","",_fnNameShort(f.f1.n)+(t.fans?" "+pl+"%":"")));
+  lab.appendChild(mk("span","",(t.fans?(100-pl)+"% ":"")+_fnNameShort(f.f2.n)));
+  el.appendChild(lab);
+  if(t.fans){
+    var lead=Math.abs(left-0.5)<0.05?"Dead even in here.":"The room is louder for "+_fnNameShort(left>0.5?f.f1.n:f.f2.n)+".";
+    if(t.fans>1&&t.top&&t.top.by)lead+=" Loudest: "+(t.top.uid===_cmMe()?"you":_fnNameShort(t.top.by)||"someone")+".";
+    el.appendChild(mk("div","fc-note",lead));
+  }
+  var row=mk("div","fc-row cm-row");
+  [f.f1.n,f.f2.n].forEach(function(n){
+    var b=mk("button","fc-btn","📣 "+_fnNameShort(n));b.type="button";
+    b.onclick=function(){cmTap(n);};
+    row.appendChild(b);
+  });
+  el.appendChild(row);
+  if(t.fans&&!_cm.tick)_cm.tick=setInterval(_cmTick,3000);
+  else if(!t.fans&&_cm.tick){clearInterval(_cm.tick);_cm.tick=null;}
+}
+// crowd-meter:end
 // tv-mode:start
 // TV party mode: the live view laid out for a TV in landscape (the current
 // fight and pick split on the left, the room's standings and bingo on the
