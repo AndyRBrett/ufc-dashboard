@@ -45,7 +45,7 @@ const ctx = vm.createContext({
   document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t), activeElement: null },
   Date, Math, Number, String, Object, JSON, Promise, Array,
   boutDecided: f => !!(f && (f.winner || f.state === "post")),
-  picksLocked: ev => !!(ev && ev.started), _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
+  picksLocked: ev => !!(ev && ev.started), _eventFinished: d => d < "2026-10-22", _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => "a@b.c", toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _curRoom: () => ({ id: "room1", name: "Fight Club", owner_id: "me" }), fnLive: false, fnModeOpen: () => false,
   confirm: () => true,
@@ -60,7 +60,7 @@ ctx.RESULTS_ARCHIVE = {
   "2026-09-01": { name: "Before the season", fights: [] }
 };
 ctx.EVENTS = [
-  { date: "2026-10-15", name: "UFC 331: Past", started: true, fights: [b("Kai Moe", "Lu Ng", { winner: "Kai Moe", method: "KO/TKO" }), b("Max Ode", "Ned Pax", { method: "No contest", state: "post" })] },
+  { date: "2026-10-15", name: "UFC 331: Past", started: true, fights: [b("Kai Moe", "Lu Ng", { winner: "Kai Moe", method: "KO/TKO" }), b("Max Ode", "Ned Pax", { method: "No contest", state: "post" }), b("Ty Vu", "Uma Wex")] },
   { date: "2026-10-22", name: "UFC 332: Tonight", started: false, fights: [b("Oz Quin", "Pat Ray"), b("Ana Ruiz", "Sky Tor")] }
 ];
 vm.runInContext(sv, ctx);
@@ -70,6 +70,7 @@ check("cards from the season's start on, archive then EVENTS, in order", cards.m
 check("archived cards count as started", cards[0].started && cards[1].started && cards[2].started && !cards[3].started);
 check("win, loss, draw, no contest", ctx.svOutcome(cards[0], "ana ruiz") === "win" && ctx.svOutcome(cards[0], "Cara Dunn") === "loss" && ctx.svOutcome(cards[1], "Gil Ivy") === "push" && ctx.svOutcome(cards[2], "Ned Pax") === "push");
 check("a fighter not on a started card: the bout fell through", ctx.svOutcome(cards[2], "Nobody Here") === "push");
+check("a bout left undecided on a finished card was cancelled: a push", ctx.svOutcome(cards[2], "Ty Vu") === "push" && cards[2].finished && !cards[3].finished);
 check("an undecided bout is pending", ctx.svOutcome(cards[3], "Oz Quin") === "pending");
 
 const row = (user_id, event_date, fighter, nickname = "") => ({ kind: "pick", user_id, nickname, event_date, fighter });
@@ -197,6 +198,7 @@ await db.exec(`
   create table public.push_subs (user_id text primary key);
   create table public.challenges (id bigserial primary key, challenger_id text, target_id text);
   -- The card's first bell, set per card by the test; far off otherwise.
+  create table public.pick_locks (event_date text, a text, b text, lock_at timestamptz, primary key (event_date, a, b));
   create table public.test_bells (event_date text primary key, at timestamptz);
   create function public.card_first_bell(p_date text) returns timestamptz language sql stable as
     $$ select coalesce((select at from public.test_bells where event_date = p_date), 'infinity'::timestamptz) $$;
@@ -230,13 +232,16 @@ check("db: a card before the season isn't in it", /not in this season/.test(awai
 check("db: changing tonight's pick is fine", !(await err(pick(A, NEXT, "Alex Pereira"))));
 check("db: the same fighter twice a season is refused, any case", /already used/.test(await err(pick(A, LATER, "alex pereira"))));
 check("db: a fresh fighter on the next card is fine", !(await err(pick(A, LATER, "Jon Jones"))));
+await db.exec(`insert into pick_locks values ('${LATER}', 'jon jones', 'tom aspinall', now() + interval '14 days'), ('${LATER}', 'ciryl gane', 'sergei pavlovich', now() + interval '14 days')`);
+check("db: once the card's bouts are known, a fighter not on it is refused", /not on this card/.test(await err(pick(B, LATER, "Made Up Guy"))));
+check("db: a fighter on it is fine, any case", !(await err(pick(B, LATER, "CIRYL GANE "))));
 await db.exec(`insert into test_bells values ('${NEXT}', now() - interval '1 minute')`);
 check("db: locked at the first bell", /card started/.test(await err(pick(B, NEXT, "Jon Jones"))));
 const seen = (await as(B, `select * from public.room_survivor($1) where kind = 'pick' order by event_date, user_id`, [R1])).rows;
 const aLater = seen.find(r => r.user_id === A && r.event_date === LATER), aNext = seen.find(r => r.user_id === A && r.event_date === NEXT);
 check("db: another player's pick is hidden until its card starts", aLater && aLater.fighter === null && aNext && aNext.fighter === "Alex Pereira");
 check("db: your own pick always shows", (await as(A, `select fighter from public.room_survivor($1) where kind = 'pick' and event_date = $2`, [R1, LATER])).rows[0].fighter === "Jon Jones");
-check("db: the season row comes back", seen.length === 3 && (await as(B, `select * from public.room_survivor($1) where kind = 'season'`, [R1])).rows[0].event_date === NEXT);
+check("db: the season row comes back", seen.length === 4 && (await as(B, `select * from public.room_survivor($1) where kind = 'season'`, [R1])).rows[0].event_date === NEXT);
 check("db: an outsider reads nothing", (await as(C, `select * from public.room_survivor($1)`, [R1])).rows.length === 0);
 check("db: no direct writes", /permission denied/.test(await err(as(A, `insert into survivor_picks (room_id, start_date, user_id, event_date, fighter) values ('${R1}', '${NEXT}', '${A}', '${LATER}', 'x y')`))));
 check("db: a new season clears the old picks", !(await err(start(A, LATER))) && (await db.query(`select count(*)::int n from survivor_picks`)).rows[0].n === 0);

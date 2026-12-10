@@ -98,6 +98,12 @@ begin
     return true;
   end if;
   if char_length(f) < 2 or char_length(f) > 60 then raise exception 'no such fighter'; end if;
+  -- Once send-reminders has written the card's bouts to pick_locks, the pick
+  -- has to be one of them, so a made-up name can't ride a fallen-through push.
+  if exists (select 1 from pick_locks where event_date = p_date)
+     and not exists (select 1 from pick_locks where event_date = p_date and lower(f) in (a, b)) then
+    raise exception 'not on this card';
+  end if;
   perform pg_advisory_xact_lock(hashtext('survivor:' || p_room::text || ':' || me));
   if exists (select 1 from survivor_picks where room_id = p_room and start_date = s and user_id = me
               and lower(fighter) = lower(f) and event_date <> p_date) then

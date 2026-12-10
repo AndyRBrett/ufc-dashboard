@@ -13417,13 +13417,13 @@ function svCards(start){
   Object.keys(ar).forEach(function(d){
     if(d<start)return;
     var a=ar[d]||{};
-    out[d]={date:d,started:true,name:a.name||"",fights:(a.fights||[]).map(function(x){
+    out[d]={date:d,started:true,finished:true,name:a.name||"",fights:(a.fights||[]).map(function(x){
       return {a:x.f1,b:x.f2,winner:x.winner||"",decided:!!(x.winner||x.method)};
     })};
   });
   (typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[]).forEach(function(ev){
     if(!ev||!ev.date||ev.date<start)return;
-    out[ev.date]={date:ev.date,started:!!picksLocked(ev),name:ev.name||"",fights:(ev.fights||[]).map(function(f){
+    out[ev.date]={date:ev.date,started:!!picksLocked(ev),finished:!!_eventFinished(ev.date),name:ev.name||"",fights:(ev.fights||[]).map(function(f){
       return {a:f.f1&&f.f1.n,b:f.f2&&f.f2.n,winner:f.winner||"",decided:!!boutDecided(f)};
     })};
   });
@@ -13435,7 +13435,7 @@ function svOutcome(card,fighter){
   var me=_svLow(fighter),f=null;
   for(var i=0;i<card.fights.length;i++){var x=card.fights[i];if(_svLow(x.a)===me||_svLow(x.b)===me){f=x;break;}}
   if(!f)return card.started?"push":"pending";   // not on the card: the bout fell through
-  if(!f.decided)return "pending";
+  if(!f.decided)return card.finished?"push":"pending";   // a finished card's undecided bout was cancelled
   if(!f.winner)return "push";
   return _svLow(f.winner)===me?"win":"loss";
 }
@@ -13526,7 +13526,7 @@ function svPick(fighter){
   }).catch(function(err){
     _sv.busy=false;
     var m=(err&&err.message)||"";
-    toast(/already used/i.test(m)?"You've already used "+fighter+" this season":/card started/i.test(m)?"The card has started: survivor picks are locked":/no season/i.test(m)?"Your room hasn't started a season":/does not exist|schema cache/i.test(m)?"The survivor pool isn't on yet":"Couldn't save your survivor pick");
+    toast(/already used/i.test(m)?"You've already used "+fighter+" this season":/card started/i.test(m)?"The card has started: survivor picks are locked":/no season/i.test(m)?"Your room hasn't started a season":/not on this card/i.test(m)?fighter+" isn't on this card any more":/does not exist|schema cache/i.test(m)?"The survivor pool isn't on yet":"Couldn't save your survivor pick");
     svRenderAll();return false;
   });
 }

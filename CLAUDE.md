@@ -1553,12 +1553,14 @@ The owner starts a season on an upcoming card (`survivor_start`, which clears
 the last season's picks); everyone who picks on that first card is in. On
 each card after it, a player still in picks one fighter to win through
 `survivor_pick`, refused after `card_first_bell` and for a fighter already
-used this season. `room_survivor(room)` returns the season and its picks,
+used this season, or, once `send-reminders` has written the card's bouts to
+`pick_locks`, for a fighter not on it. `room_survivor(room)` returns the season and its picks,
 members only, with someone else's pick hidden (null) until its card starts.
 `svStandings` works the rest out from `EVENTS` and `RESULTS_ARCHIVE` (so a
 season outlives the EVENTS window): a loss, or a started card with no pick,
-puts a player out; a draw, a no contest or a bout not on the card doesn't; an
-undecided bout stops the count there. With two or more in, the last one left
+puts a player out; a draw, a no contest, a bout not on the card or a bout
+left undecided on a finished card (`_eventFinished`: cancelled) doesn't; an
+undecided bout on a card still going stops the count there. With two or more in, the last one left
 is champion, and if everyone left goes out on the same card they share it.
 `survivor_picks` is in 0014's lists and `privacy.html` (re-apply 0014 with
 0033). No spend.
