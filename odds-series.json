@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:20:57Z",
+  "generated_at": "2026-12-10T22:25:54Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27224,7 +27224,7 @@
           "f1": "Malcolm Wellmaker",
           "f2": "John Yannis",
           "lbl": "Early Prelim",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27260,6 +27260,11 @@
               "at": "2026-12-10T16:00:58Z",
               "f1_odds": -165,
               "f2_odds": 133
+            },
+            {
+              "at": "2026-12-10T22:25:54Z",
+              "f1_odds": -162,
+              "f2_odds": 131
             }
           ],
           "open": {
@@ -27274,7 +27279,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27290,6 +27295,11 @@
               "at": "2026-12-09T19:11:18Z",
               "f1_odds": 212,
               "f2_odds": -272
+            },
+            {
+              "at": "2026-12-10T22:25:54Z",
+              "f1_odds": 210,
+              "f2_odds": -265
             }
           ],
           "open": {
@@ -27855,7 +27865,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": 202,
         "close": null,
         "clv": null
@@ -28168,7 +28178,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Malcolm Wellmaker",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 149,
         "close": null,
         "clv": null
@@ -31324,7 +31334,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": -258,
         "close": null,
         "clv": null
@@ -33100,7 +33110,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "John Yannis",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -183,
         "close": null,
         "clv": null
