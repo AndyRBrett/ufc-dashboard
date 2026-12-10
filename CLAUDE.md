@@ -1538,6 +1538,18 @@ already decided when the live view opened never sound it, and a bout with no
 line never does. TV party mode shows it full size; reduced motion drops the
 flashing. Nothing stored or fetched, picks and scoring untouched, text only
 (the `// upset-siren:start` block). `check:upset` covers it.
+## Walkout intro (no backend)
+
+`#wk` (the `// walkout:start` block) is a fight-poster entrance for a bout:
+billing and belt, each corner sliding in (red `f1`, then blue `f2`) with the
+champion's crown or rank, record, height, reach, stance and last three from
+`FIGHTER_STATS`, the Vegas line, a VS slam, and the room's split from the same
+picks the fan chips use (`_fnPicksByFight`) with your own pick. In TV party
+mode `wkAuto` (from `updateFNLive` and from turning TV mode on) plays it once
+per bout on deck, after the upset siren clears; it ends itself after
+`WK_SHOW_MS`, or with Skip or Escape. 🎬 in the live header (`wkTap`) plays the
+bout on screen anywhere. Reduced motion drops the motion. Nothing stored or
+fetched, picks and scoring untouched, text only. `check:walkout` covers it.
 ## Pick reveal (no backend)
 
 When `fnRevealResult` scores your pick on the bout on screen, `#rv` rises
