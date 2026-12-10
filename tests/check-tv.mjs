@@ -53,7 +53,7 @@ const tctx = vm.createContext({
   history: { replaceState() {} }, URL, setTimeout, String, Math,
   qrDraw: (canvas, url) => { drawn = url; return true; },
   roomInviteUrl: r => "https://example.test/ufc/?join=" + r.code,
-  _curRoom: () => tctx.__room, __room: null, toast() {}, openFN() {}, fnLive: true
+  _curRoom: () => tctx.__room, __room: null, toast() {}, openFN() {}, fnLive: true, fnFights: [], fnIdx: 0, fnRenderRoomLead() {}
 });
 vm.runInContext(tv, tctx);
 tctx.tvToggle(true);

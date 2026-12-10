@@ -72,6 +72,13 @@ check("a browser that dismissed Watch Plan does not see it again",
   !call('unseenWhatsNew(WHATS_NEW, "2026-12-02-watch-plan")')
     .some((e) => e.id === "2026-12-02-watch-plan"));
 
+check("a browser that dismissed Pick Reveals sees Room Lead Watch in TV Party Mode",
+  call('unseenWhatsNew(WHATS_NEW.filter(e => e.id <= "2026-12-10-v6-room-lead-watch"), "2026-12-10-v5-pick-reveal")')
+    .some((e) => e.id === "2026-12-10-v6-room-lead-watch" && /TV Party Mode/.test(e.desc)));
+check("a browser that dismissed Room Lead Watch does not see it again",
+  !call('unseenWhatsNew(WHATS_NEW, "2026-12-10-v6-room-lead-watch")')
+    .some((e) => e.id === "2026-12-10-v6-room-lead-watch"));
+
 // --- unseenWhatsNew(list, seen) --------------------------------------------
 
 const FIX = [
