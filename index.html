@@ -1294,6 +1294,34 @@ button.ps-row:hover{background:var(--btn-bg)}
 @keyframes wkOut{to{opacity:0;transform:scale(1.04)}}
 @media (max-width:560px){.wk-stage{grid-template-columns:1fr;gap:1vh}.wk-red,.wk-blue{align-items:center;text-align:center}.wk-vs{font-size:48px}}
 @media (prefers-reduced-motion:reduce){.wk,.wk *,.wk::after{animation:none!important;transition:none!important}.wk::after{display:none}}
+/* pick-reveal:css */
+.rv{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(16vh + env(safe-area-inset-bottom,0px));pointer-events:none}
+.rv[hidden]{display:none}
+.rv.out{animation:rvOut .45s ease forwards}
+.rv-card{position:relative;min-width:min(300px,88vw);max-width:420px;padding:16px 20px 14px;border-radius:16px;background:rgba(14,15,18,.95);color:#fff;border:2px solid var(--green);box-shadow:0 0 0 6px var(--green-dim),0 20px 60px rgba(0,0,0,.6);font-family:var(--font-body,inherit);animation:rvPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.rv.miss .rv-card{border-color:var(--loss);box-shadow:0 0 0 6px var(--loss-dim),0 20px 60px rgba(0,0,0,.6);animation:rvPop .45s cubic-bezier(.2,1.5,.4,1) both,rvShake .45s ease .5s}
+.rv-stamp{display:inline-block;padding:2px 12px;border:3px solid currentColor;border-radius:6px;font:800 32px/1.05 var(--font-display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--green);transform:rotate(-4deg);animation:rvStamp .5s cubic-bezier(.2,1.6,.4,1) .15s both}
+.rv.miss .rv-stamp{color:var(--loss)}
+.rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
+.rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
+.rv-line b{color:var(--gold);font-weight:800}
+.rv-total{margin-top:10px;padding-top:8px;border-top:1px solid var(--border2);display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em}
+.rv-total b{font:800 42px/1 var(--font-display,inherit);color:var(--green);letter-spacing:0}
+.rv.miss .rv-total b{color:var(--loss)}
+.rv-burst{position:absolute;left:50%;bottom:calc(16vh + 150px);width:0;height:0}
+.rv-burst i{position:absolute;left:0;top:0;width:9px;height:14px;border-radius:2px;background:var(--gold);opacity:0;animation:rvConf 1.6s cubic-bezier(.12,.75,.3,1) forwards}
+.rv-burst i:nth-child(5n+1){background:var(--green)}.rv-burst i:nth-child(5n+2){background:var(--red)}.rv-burst i:nth-child(5n+3){background:#4b8df8}.rv-burst i:nth-child(5n+4){background:#fff}
+.fn-tv .rv{padding-bottom:12vh}
+.fn-tv .rv-card{max-width:680px;padding:28px 40px 24px}
+.fn-tv .rv-stamp{font-size:64px}.fn-tv .rv-pick{font-size:26px}.fn-tv .rv-line{font-size:28px}.fn-tv .rv-total{font-size:22px}.fn-tv .rv-total b{font-size:84px}
+@keyframes rvPop{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes rvStamp{from{opacity:0;transform:rotate(-4deg) scale(2.6)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes rvLine{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes rvShake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes rvConf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg))}}
+@keyframes rvOut{to{opacity:0;transform:translateY(20px)}}
+@media (prefers-reduced-motion:reduce){.rv,.rv *{animation:none!important}.rv-burst{display:none}}
 /* The live view is a glance screen: a compact header, then the fight, your
    pick, the status and your scorecard, then the league and the tape as smaller
    panels below. Only the feed's newest line and the reactions are pinned. The
@@ -2245,6 +2273,15 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
     <div class="wk-room" id="wk-room" hidden></div>
     <button type="button" class="wk-skip" onclick="wkHide()">Skip</button>
+  </div>
+  <div class="rv" id="rv" role="status" aria-live="polite" hidden>
+    <div class="rv-burst" id="rv-burst" aria-hidden="true"></div>
+    <div class="rv-card">
+      <div class="rv-stamp" id="rv-stamp"></div>
+      <div class="rv-pick" id="rv-pick"></div>
+      <div class="rv-lines" id="rv-lines"></div>
+      <div class="rv-total"><span>This fight</span><b id="rv-num"></b></div>
+    </div>
   </div>
 </div>
 <div class="nm-bg" id="nmBg">
@@ -7281,10 +7318,15 @@ function fnRevealResult(f){
   if(myPick===f.winner){
     var bonus=scoreMethod(preds_method[pk(fnEv,f)]||"",f.method||"");
     var myLock=locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
-    var won=1+(bonus?0.5:0)+dogPtsForPick(f.odds,f.f1.n,f.f2.n,myPick)+(myLock?LOCK_HIT:0);
+    var dog=dogPtsForPick(f.odds,f.f1.n,f.f2.n,myPick);
+    var won=1+(bonus?0.5:0)+dog+(myLock?LOCK_HIT:0);
+    // The reveal card itemizes the same sum; the float stays as the fallback.
+    if(typeof rvShow==="function")try{if(rvShow(f,myPick,{hit:true,method:bonus?0.5:0,dog:dog,lock:myLock?LOCK_HIT:0,total:won}))return;}catch(e){console.warn("[reveal]",e);}
     fnPtBadge((myLock?"🔒 ":"")+"+"+won,false);
   }else{
-    fnPtBadge(locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0?"🔒 "+LOCK_MISS:"MISS",true);
+    var missLock=locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
+    if(typeof rvShow==="function")try{if(rvShow(f,myPick,{hit:false,method:0,dog:0,lock:missLock?LOCK_MISS:0,total:missLock?LOCK_MISS:0}))return;}catch(e){console.warn("[reveal]",e);}
+    fnPtBadge(missLock?"🔒 "+LOCK_MISS:"MISS",true);
   }
 }
 // Called from the live poller when results land while the live view is open.
@@ -7416,6 +7458,84 @@ function wkAuto(){
 // Escape skips it: handled first in the shared Escape dispatcher, so it never
 // also reaches the live view's own close.
 // walkout:end
+// pick-reveal:start
+// ===== Pick reveal: your result, itemized, with confetti =====
+//
+// When a result lands for the bout on screen and you had a pick (from
+// fnRevealResult, once per bout), a card rises over the live view: NAILED IT
+// or MISSED IT stamped across it, your pick, then each line of what it was
+// worth (winner, method, underdog, lock) dropping in one by one, and the
+// fight's total counting up. A hit bursts confetti; a miss shakes. It reads the
+// same numbers fnRevealResult already summed for the points float (that float
+// is the fallback if this can't draw) and adds nothing to them; nothing is
+// stored or fetched; text only. It sits above the upset siren, lets taps
+// through, and clears itself after RV_SHOW_MS. TV party mode draws it large.
+var RV_SHOW_MS=5600,RV_CONFETTI=28;
+var _rv={timer:null,raf:0};
+function rvPts(n){var v=Math.abs(n)%1===0?String(Math.abs(n)):Math.abs(n).toFixed(1);return (n<0?"−":"+")+v;}
+// The card's lines, in the order the points are earned.
+function rvLines(p){
+  var out=[];
+  if(p.hit){
+    out.push(["Winner",1]);
+    if(p.method)out.push(["Method",p.method]);
+    if(p.dog)out.push(["Underdog",p.dog]);
+  }
+  if(p.lock)out.push(["🔒 Lock",p.lock]);
+  return out;
+}
+function rvReduced(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(e){return false;}}
+function rvCount(el,to,ms){
+  if(typeof cancelAnimationFrame==="function"&&_rv.raf)cancelAnimationFrame(_rv.raf);
+  if(rvReduced()||typeof requestAnimationFrame!=="function"||!to){el.textContent=to?rvPts(to):"0";return;}
+  var t0=null;
+  var step=function(t){
+    if(t0===null)t0=t;
+    var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3),v=Math.round(to*e*2)/2;
+    el.textContent=k<1&&v===0?"0":rvPts(k<1?v:to);
+    if(k<1)_rv.raf=requestAnimationFrame(step);
+  };
+  _rv.raf=requestAnimationFrame(step);
+}
+function rvBurst(box){
+  if(!box)return;box.textContent="";
+  if(rvReduced())return;
+  for(var i=0;i<RV_CONFETTI;i++){
+    var c=document.createElement("i"),a=Math.PI*(0.1+0.8*Math.random()),d=120+Math.random()*260;
+    c.style.setProperty("--x",Math.round(Math.cos(a)*d*(Math.random()<.5?-1:1))+"px");
+    c.style.setProperty("--y",Math.round(-Math.sin(a)*d+140)+"px");
+    c.style.setProperty("--r",Math.round(Math.random()*720-360)+"deg");
+    c.style.animationDelay=Math.round(Math.random()*120)+"ms";
+    box.appendChild(c);
+  }
+}
+// Returns true when the card is up (fnRevealResult then skips its float).
+function rvShow(f,myPick,p){
+  var el=document.getElementById("rv");
+  if(!el||!f||!myPick||!p)return false;
+  clearTimeout(_rv.timer);
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  document.getElementById("rv-stamp").textContent=p.hit?(p.lock?"🔒 Nailed it":"Nailed it"):"Missed it";
+  document.getElementById("rv-pick").textContent="You picked "+_psSurname(myPick)+(p.hit?"":" · "+_psSurname(f.winner)+" won")+(f.method?" · "+f.method:"");
+  var lines=document.getElementById("rv-lines");lines.textContent="";
+  rvLines(p).forEach(function(l,i){
+    var row=mk("div","rv-line");row.appendChild(mk("span","",l[0]));row.appendChild(mk("b","",rvPts(l[1])));
+    row.style.animationDelay=(450+i*320)+"ms";
+    lines.appendChild(row);
+  });
+  // Hidden for a frame first, so a second reveal replays its animation.
+  el.hidden=true;el.classList.remove("out");void el.offsetWidth;
+  el.className="rv"+(p.hit?"":" miss");el.hidden=false;
+  if(p.hit)rvBurst(document.getElementById("rv-burst"));else document.getElementById("rv-burst").textContent="";
+  var num=document.getElementById("rv-num");num.textContent="0";
+  var start=450+rvLines(p).length*320;
+  setTimeout(function(){rvCount(num,p.total||0,800);},start);
+  _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS);
+  try{if(navigator.vibrate)navigator.vibrate(p.hit?[40,40,90]:[160]);}catch(e){}
+  return true;
+}
+function rvHide(){clearTimeout(_rv.timer);var el=document.getElementById("rv");if(el){el.hidden=true;el.classList.remove("out");}}
+// pick-reveal:end
 // upset-siren:start
 // ===== Upset siren: the live view flashes when an underdog wins =====
 //
@@ -8623,6 +8743,8 @@ var WHATS_NEW=[
    desc:"When an underdog wins while you're in the live view, the screen flashes UPSET (BIG UPSET at +250 or longer) with the price and who in your room called it. It shows full size in TV party mode. Tap Close to dismiss it."}
   ,{id:"2026-12-10-v4-walkout",emoji:"🎬",title:"Walkout intros",
    desc:"In TV party mode, every fight now opens with a walkout: both fighters slide in with their record, rank, reach and last three results, a VS slams down, and you see how your room picked it. Tap 🎬 in the live view to play it on your phone."}
+  ,{id:"2026-12-10-v5-pick-reveal",emoji:"🎉",title:"Pick reveals",
+   desc:"When a fight ends, your result now lands as a card: NAILED IT or MISSED IT, every point you earned (winner, method, underdog, lock) dropping in one by one, and the total counting up. Hits get confetti."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;

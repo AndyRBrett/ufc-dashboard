@@ -1550,6 +1550,18 @@ per bout on deck, after the upset siren clears; it ends itself after
 `WK_SHOW_MS`, or with Skip or Escape. 🎬 in the live header (`wkTap`) plays the
 bout on screen anywhere. Reduced motion drops the motion. Nothing stored or
 fetched, picks and scoring untouched, text only. `check:walkout` covers it.
+## Pick reveal (no backend)
+
+When `fnRevealResult` scores your pick on the bout on screen, `#rv` rises
+over the live view (z-index 10, above the siren, taps pass through) instead of
+the points float: NAILED IT or MISSED IT, your pick and the method, then one
+line per point earned (winner, method, underdog, lock; a locked miss shows the
+lock penalty) and the total counting up. A hit bursts confetti, a miss shakes.
+It is handed the exact sum the float would show and adds nothing; if it can't
+draw, the float (`fnPtBadge`) shows as before. Clears after `RV_SHOW_MS`; TV
+party mode draws it large; reduced motion drops the animation and confetti.
+Nothing stored or fetched, text only (the `// pick-reveal:start` block).
+`check:reveal` covers it.
 ## Bold call receipts (0030)
 
 `// bold-calls:start … :end` in index.html: `bcRenderPick` on the fight
