@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T19:16:04Z",
+  "generated_at": "2026-12-10T20:20:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26649,7 +26649,7 @@
           "f1": "Kyler Phillips",
           "f2": "Ethyn Ewing",
           "lbl": "Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26680,6 +26680,11 @@
               "at": "2026-12-08T16:50:50Z",
               "f1_odds": 218,
               "f2_odds": -282
+            },
+            {
+              "at": "2026-12-10T20:20:51Z",
+              "f1_odds": 220,
+              "f2_odds": -284
             }
           ],
           "open": {
@@ -27034,7 +27039,7 @@
           "f1": "Roque Conceicao Jr.",
           "f2": "Nilson Rojas",
           "lbl": "Early Prelim",
-          "points": 14,
+          "points": 15,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27105,6 +27110,11 @@
               "at": "2026-12-10T16:00:58Z",
               "f1_odds": -223,
               "f2_odds": 177
+            },
+            {
+              "at": "2026-12-10T20:20:51Z",
+              "f1_odds": -221,
+              "f2_odds": 175
             }
           ],
           "open": {
@@ -27119,7 +27129,7 @@
           "f1": "King Green",
           "f2": "Jared Gordon",
           "lbl": "Main Card",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-12-06T12:11:05Z",
@@ -27140,6 +27150,11 @@
               "at": "2026-12-08T23:25:58Z",
               "f1_odds": -248,
               "f2_odds": 194
+            },
+            {
+              "at": "2026-12-10T20:20:51Z",
+              "f1_odds": -245,
+              "f2_odds": 193
             }
           ],
           "open": {
@@ -29595,7 +29610,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jared Gordon",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -260,
         "close": null,
         "clv": null
@@ -31422,7 +31437,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Roque Conceicao Jr.",
         "side": "f2",
-        "points": 14,
+        "points": 15,
         "open": 161,
         "close": null,
         "clv": null
@@ -34527,7 +34542,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "King Green",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 216,
         "close": null,
         "clv": null
@@ -35235,7 +35250,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Ethyn Ewing",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": 228,
         "close": null,
         "clv": null
@@ -35246,7 +35261,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Kyler Phillips",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -275,
         "close": null,
         "clv": null
@@ -35301,7 +35316,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Nilson Rojas",
         "side": "f1",
-        "points": 14,
+        "points": 15,
         "open": -190,
         "close": null,
         "clv": null
