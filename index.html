@@ -7413,7 +7413,8 @@ function wkAuto(){
   _wk.last=key;
   wkQueue(f,0);
 }
-document.addEventListener("keydown",function(e){if(_wk.on&&e.key==="Escape")wkHide();});
+// Escape skips it: handled first in the shared Escape dispatcher, so it never
+// also reaches the live view's own close.
 // walkout:end
 // upset-siren:start
 // ===== Upset siren: the live view flashes when an underdog wins =====
@@ -17045,6 +17046,8 @@ document.addEventListener("keydown",function(e){
   // past it to close the leaderboard sitting underneath either.
   var _rc=document.getElementById("recap-overlay");
   if(_rc&&_rc.classList.contains("open")){e.preventDefault();return;}
+  // A walkout intro over the live view: Escape skips it and stops there.
+  if(typeof _wk!=="undefined"&&_wk.on){try{wkHide();}catch(_){}e.preventDefault();return;}
   for(var i=0;i<_escClosers.length;i++){
     var el=document.getElementById(_escClosers[i][0]);
     if(el&&el.classList.contains("open")){

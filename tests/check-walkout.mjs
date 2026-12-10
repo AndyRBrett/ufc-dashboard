@@ -25,6 +25,7 @@ check("TV mode resets it on, closes it off", /_wk\.last=null;/.test(html) && /if
 check("markup: a dialog with a real Skip button, and a 🎬 header button", /id="wk" role="dialog"[^>]*hidden/.test(html) && /<button type="button" class="wk-skip" onclick="wkHide\(\)">Skip<\/button>/.test(html) && /id="fnl-wkbtn" onclick="wkTap\(\)"/.test(html));
 check("reduced motion stops it moving", /prefers-reduced-motion:reduce\)\{\.wk,\.wk \*,\.wk::after\{animation:none!important/.test(html));
 check("it sits above the upset siren", /\.wk\{position:fixed;inset:0;z-index:9;/.test(html));
+check("Escape skips it in the shared dispatcher, before the live view can close", /if\(typeof _wk!=="undefined"&&_wk\.on\)\{try\{wkHide\(\);\}catch\(_\)\{\}e\.preventDefault\(\);return;\}\s*for\(var i=0;i<_escClosers\.length/.test(html) && !/addEventListener\("keydown",function\(e\)\{if\(_wk\.on/.test(html));
 check("What's New entry", /id:"2026-12-10-v4-walkout"/.test(html));
 
 const els = {};
