@@ -265,6 +265,50 @@ async function main() {
     });
     assert("On the line splits your fighter's win by your method (+1.5, 1st) and other way (+1, 2nd)" + (stakes.length ? " (" + stakes.join(" / ") + ")" : ""),
       stakes.length === 3 && /by Dec\|\+1\.5\|1st/.test(stakes[0]) && /other way\|\+1\|2nd/.test(stakes[1]) && /wins\|—\|2nd/.test(stakes[2]));
+    // TV button with synthetic rows: both actual corner outcomes, no leak before
+    // the existing reveal gate, room-only math, and no stale panel after the result.
+    const leadWatch = await page.evaluate(() => {
+      const w = window, f = { lbl: "Main Event", f1: { n: "Ann One" }, f2: { n: "Bea Two" }, odds: { f1: -125, f2: 104 }, winner: "", state: "pre" };
+      const ev = { date: "2099-01-02", name: "Test card", fights: [f] };
+      const keep = { room: w._curRoom, reveal: w._picksRevealed, rows: w._lbRows, ev: w.fnEv, fights: w.fnFights, idx: w.fnIdx };
+      const panel = document.getElementById("fnl-lead"), button = document.getElementById("fnl-tvbtn"), mode = document.getElementById("fnMode");
+      // Test the TV control without leaving the browser fullscreen for later viewport checks.
+      const full = mode.requestFullscreen; mode.requestFullscreen = () => Promise.resolve();
+      const row = (id, nickname, pick, confidence, method = "") => ({ user_id: id, nickname, event_date: ev.date, f1: f.f1.n, f2: f.f2.n, pick, confidence, method });
+      const a = row("a", "<b>Red Guest</b>", "Ann One", 1);
+      const b = row("b", "Gold Guest", "Bea Two", 0);
+      const c = row("c", "Third Guest", "Ann One", 1, "Dec");
+      const outsider = row("x", "Outside Guest", "Ann One", 1);
+      const otherDate = { ...c, event_date: "2099-01-01" };
+      let revealed = false;
+      try {
+        w.fnEv = ev; w.fnFights = [f]; w.fnIdx = 0;
+        w._curRoom = () => ({ id: "test", members: ["a", "b", "c"] });
+        w._picksRevealed = () => revealed;
+        w._lbRows = [a, b, outsider, otherDate];
+        button.click();
+        const before = panel.hidden && !panel.textContent;
+        revealed = true; w.fnRenderRoomLead(f);
+        const cells = [...panel.querySelectorAll(".fnl-lead-name")].map(n => n.textContent);
+        const after = !panel.hidden && cells.join("|") === "<b>Red Guest</b> leads|Gold Guest leads" &&
+          !panel.querySelector("b") && !panel.textContent.includes("Outside Guest");
+        w._lbRows = [a, b, { ...c, method: "" }]; w.fnRenderRoomLead(f);
+        const tied = panel.querySelector(".fnl-lead-name").textContent.endsWith(" tied");
+        w._lbRows = [a, b, c]; w.fnRenderRoomLead(f);
+        const method = panel.querySelector(".fnl-lead-name").textContent === "Method could change the lead";
+        f.winner = "Ann One"; f.state = "post"; w.fnRenderRoomLead(f);
+        const resolved = panel.hidden && !panel.textContent;
+        f.winner = ""; f.state = "pre"; w.fnRenderRoomLead(f);
+        button.click();
+        const off = panel.hidden && !panel.textContent;
+        return { before, after, tied, method, resolved, off };
+      } finally {
+        w.tvToggle(false); mode.requestFullscreen = full; w._curRoom = keep.room; w._picksRevealed = keep.reveal;
+        w._lbRows = keep.rows; w.fnEv = keep.ev; w.fnFights = keep.fights; w.fnIdx = keep.idx;
+      }
+    });
+    assert("TV Room Lead Watch honors reveal, room scope, ties, methods, and removal after results or exit (" + JSON.stringify(leadWatch) + ")",
+      Object.values(leadWatch).every(Boolean));
     // The header title sits between the avatar and the search button: in every
     // theme, at a 375px phone, it must fit between them. Silver's script title
     // must stay mixed case (the shared .logo-text is uppercase for Bebas/Barlow).

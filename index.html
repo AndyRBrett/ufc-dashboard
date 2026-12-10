@@ -1397,6 +1397,15 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-tv .fnl-belt-def{font-size:15px}
 .fn-tv .fnl-belt-champ{font-size:17px}
 .fn-tv .fnl-belt-line{font-size:13px}
+.fnl-lead[hidden],.fn-tv .fnl-lead:not([hidden])+.fnl-stakes{display:none}
+.fnl-lead{margin:8px 12px;padding:9px 10px;border:1px solid rgba(212,175,55,.32);border-radius:10px;background:rgba(212,175,55,.06)}
+.fnl-lead-hd{font:700 10px var(--font-body);color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.fnl-lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fnl-lead-side{border-inline-start:3px solid var(--red);padding-inline-start:7px;min-width:0}
+.fnl-lead-side+ .fnl-lead-side{border-color:var(--gold)}
+.fnl-lead-fighter,.fnl-lead-note{font:600 10px var(--font-body);color:#c5c1b8}
+.fnl-lead-name{font:700 14px var(--font-body);color:#fff;overflow-wrap:anywhere;margin:3px 0}
+.fnl-lead-note{margin-top:6px}
 .fnl-more{margin:0 16px 14px}
 .fnl-more>summary{list-style:none;cursor:pointer;font:600 10px var(--font-body);color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-more>summary::-webkit-details-marker{display:none}
@@ -2238,6 +2247,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-belt" id="fnl-belt" hidden></div>
         <div class="fnl-panel-hd">League tonight</div>
         <div class="fnl-stand" id="fnl-stand"></div>
+        <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
         <div class="fnl-stakes" id="fnl-stakes"></div>
       </div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
@@ -7285,6 +7295,7 @@ function updateFNLive(){
   if(typeof tvRender==="function")try{tvRender();}catch(e){console.warn("[tv]",e);}
   if(typeof wkAuto==="function")try{wkAuto();}catch(e){console.warn("[walkout]",e);}
   if(typeof anAuto==="function")try{anAuto();}catch(e){console.warn("[announcer]",e);}
+  try{fnRenderRoomLead(f);}catch(e){console.warn("[room lead]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -8745,6 +8756,8 @@ var WHATS_NEW=[
    desc:"In TV party mode, every fight now opens with a walkout: both fighters slide in with their record, rank, reach and last three results, a VS slams down, and you see how your room picked it. Tap 🎬 in the live view to play it on your phone."}
   ,{id:"2026-12-10-v5-pick-reveal",emoji:"🎉",title:"Pick reveals",
    desc:"When a fight ends, your result now lands as a card: NAILED IT or MISSED IT, every point you earned (winner, method, underdog, lock) dropping in one by one, and the total counting up. Hits get confetti."}
+  ,{id:"2026-12-10-v6-room-lead-watch",emoji:"🏁",title:"Room Lead Watch",
+   desc:"Open TV Party Mode with your room selected. Once picks are revealed on a split bout, League tonight shows who would lead if either fighter wins, or when the method of victory could change the lead."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -15116,6 +15129,59 @@ function cmRender(f){
   else if(!t.fans&&_cm.tick){clearInterval(_cm.tick);_cm.tick=null;}
 }
 // crowd-meter:end
+// room-lead-watch:start
+// TV-only, unresolved bout, current room and card, and only once the shared
+// pick reveal gate has opened. Match the standings' score (not Belt tiebreaks).
+function fnRoomLeadCases(users,ev,f){
+  var picks=users.map(function(u){
+    return u.picks.find(function(p){return p.evDate===ev.date&&nmBout(f,p.f1,p.f2);});
+  });
+  var sides=[f.f1.n,f.f2.n];
+  if(!sides.every(function(side){return picks.some(function(p){return p&&nmEq(p.pick,side);});}))return [];
+  var methods=["KO/TKO","Submission","Decision",""];
+  return sides.map(function(side){
+    var groups=methods.map(function(method){
+      var res={winner:side,method:method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n};
+      var pts=users.map(function(u,i){
+        var p=picks[i];
+        return userPts(u)+(p?pickPts({pick:p.pick,method:p.method,event_date:ev.date,confidence:p.locked?1:0},res):0);
+      });
+      var best=Math.max.apply(null,pts);
+      return pts.map(function(n,i){return n===best?i:-1;}).filter(function(i){return i>=0;});
+    });
+    var first=groups[0];
+    if(groups.some(function(g){return g.join(",")!==first.join(",");}))return {side:side,lead:"Method could change the lead"};
+    if(first.length===1)return {side:side,lead:(_fnNameShort(users[first[0]].nickname||"")||"A room player")+" leads"};
+    if(first.length===2){
+      var tied=first.map(function(i){return _fnNameShort(users[i].nickname||"")||"Room player";});
+      return {side:side,lead:tied.join(" & ")+" tied"};
+    }
+    return {side:side,lead:first.length+" players tied"};
+  });
+}
+function fnRenderRoomLead(f){
+  var el=document.getElementById("fnl-lead");
+  if(!el)return;
+  el.hidden=true;el.textContent="";
+  var r=_curRoom();
+  if(!_tv.on||!r||!fnEv||!f||boutDecided(f)||!_picksRevealed(fnEv,f)||!Array.isArray(_lbRows))return;
+  if(typeof curSport==="function"&&curSport()!=="ufc")return;
+  var cases=fnRoomLeadCases(boardStandings(_lbRows,{date:fnEv.date,users:r.members}),fnEv,f);
+  if(!cases.length)return;
+  function put(parent,cls,txt){
+    var n=document.createElement("div");n.className=cls;n.textContent=txt;parent.appendChild(n);return n;
+  }
+  put(el,"fnl-lead-hd","Room Lead Watch");
+  var grid=put(el,"fnl-lead-grid","");
+  cases.forEach(function(c){
+    var cell=put(grid,"fnl-lead-side","");
+    put(cell,"fnl-lead-fighter","If "+c.side+" wins");
+    put(cell,"fnl-lead-name",c.lead);
+  });
+  put(el,"fnl-lead-note","Tonight’s pick points after this bout · not a final result");
+  el.hidden=false;
+}
+// room-lead-watch:end
 // tv-mode:start
 // TV party mode: the live view laid out for a TV in landscape (the current
 // fight and pick split on the left, the room's standings and bingo on the
@@ -15153,6 +15219,7 @@ function tvToggle(force){
     if(typeof wkHide==="function")wkHide();
     var j=document.getElementById("fnl-tvjoin");if(j)j.hidden=true;
   }
+  fnRenderRoomLead(fnFights[fnIdx]);
 }
 function tvRender(){
   var j=document.getElementById("fnl-tvjoin");if(!j)return;
