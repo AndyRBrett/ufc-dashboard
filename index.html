@@ -1238,6 +1238,20 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnl-float{position:absolute;bottom:88px;font-size:34px;animation:fnFloat 2.6s ease-out forwards;will-change:transform,opacity}
 .fnl-float small{display:block;font-size:10px;color:rgba(255,255,255,.6);text-align:center;margin-top:-2px;font-family:var(--font-body)}
 @keyframes fnFloat{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-10px) scale(1.1);opacity:1}100%{transform:translateY(-260px) scale(1);opacity:0}}
+/* Upset siren: a full-screen flash over the live view when an underdog wins. */
+.fnl-siren{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:rgba(10,0,0,.82);animation:usFlash 1.2s steps(2,jump-none) 4}
+.fnl-siren[hidden]{display:none}
+.fnl-siren-hd{font-family:var(--font-display,inherit);font-size:34px;font-weight:800;letter-spacing:.04em;color:#ff4d4d;text-shadow:0 0 24px rgba(255,60,60,.7)}
+.fnl-siren.big .fnl-siren-hd{font-size:42px}
+.fnl-siren-main{font-size:20px;font-weight:700;color:#fff}
+.fnl-siren-called{font-size:15px;color:rgba(255,255,255,.8);max-width:520px}
+.fnl-siren-tap{margin-top:10px;padding:8px 18px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.75);font-size:13px}
+@keyframes usFlash{0%{box-shadow:inset 0 0 0 9999px rgba(200,20,20,.28)}100%{box-shadow:inset 0 0 0 9999px rgba(20,60,200,.28)}}
+.fn-tv .fnl-siren-hd{font-size:8vw}
+.fn-tv .fnl-siren-main{font-size:4vw}
+.fn-tv .fnl-siren-called{font-size:2.6vw;max-width:80vw}
+.fn-tv .fnl-siren-tap{display:none}
+@media (prefers-reduced-motion:reduce){.fnl-siren{animation:none}}
 /* The live view is a glance screen: a compact header, then the fight, your
    pick, the status and your scorecard, then the league and the tape as smaller
    panels below. Only the feed's newest line and the reactions are pinned. The
@@ -2169,6 +2183,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fnl-tvjoin" id="fnl-tvjoin" hidden><canvas id="fnl-tvqr" width="1" height="1" role="img" aria-label="QR code to join"></canvas><div class="fnl-tvjoin-tx"><b id="fnl-tvjoin-hd"></b><span id="fnl-tvjoin-sub"></span></div></div>
   </div>
   <div class="fnl-floats" id="fnl-floats"></div>
+  <div class="fnl-siren" id="fnl-siren" role="alert" hidden>
+    <div class="fnl-siren-hd" id="fnl-siren-hd"></div>
+    <div class="fnl-siren-main" id="fnl-siren-main"></div>
+    <div class="fnl-siren-called" id="fnl-siren-called"></div>
+    <button type="button" class="fnl-siren-tap" onclick="usHide()">Close</button>
+  </div>
 </div>
 <div class="nm-bg" id="nmBg">
   <div class="nm-box">
@@ -7214,10 +7234,70 @@ function fnOnResult(){
   loadLeaderboard(true);  // refreshes _lbSorted + _fnPicksByFight
   if(typeof rsLoadRoom==="function")rsLoadRoom(true);  // the room's round cards, for the bout that just ended
   var f=fnFights[fnIdx];
-  if(f&&f.winner&&!_fnRevealed[pk(fnEv,f)]){_fnRevealed[pk(fnEv,f)]=true;fnRevealResult(f);}
+  if(f&&f.winner&&!_fnRevealed[pk(fnEv,f)]){
+    _fnRevealed[pk(fnEv,f)]=true;fnRevealResult(f);
+    if(typeof usCheck==="function")try{usCheck(f);}catch(e){console.warn("[upset]",e);}
+  }
   updateFNLive();
   fnMaybeAdvance();
 }
+// upset-siren:start
+// ===== Upset siren: the live view flashes when an underdog wins =====
+//
+// When a result lands for the bout on screen while the live view is open, and
+// the winner was the underdog at +150 or longer on the Vegas line (US_DOG, the
+// app's own dog floor; +250 or longer, US_BIG, is a BIG UPSET), a siren
+// covers the live view: who won and at what price, and who in the room called
+// it, from the same room-scoped picks the fan chips use. Once per bout; bouts
+// already decided when the live view opened never sound it. It clears itself
+// after US_SHOW_MS or with its Close button, and TV party mode shows it full size. Nothing
+// is stored or fetched, picks and scoring are never touched; text only.
+var US_DOG=150,US_BIG=250,US_SHOW_MS=7000;
+var _us={seen:{},timer:null};
+// The winner's line when the winner was the underdog, else null.
+function usLine(f){
+  if(!f||!f.winner||!f.odds||!f.f1||!f.f2)return null;
+  var w=nmEq(f.winner,f.f1.n)?"f1":nmEq(f.winner,f.f2.n)?"f2":null;
+  if(!w||f.odds[w]==null||f.odds[w]==="")return null;
+  var line=Number(f.odds[w]);
+  return isFinite(line)&&line>=US_DOG?line:null;
+}
+// Who in the room (or everyone, with no room picked) backed the winner.
+function usCallers(f){
+  var key=pk(fnEv,f);
+  var b=(_fnPicksAllBouts&&_fnPicksAllBouts[key])||(_fnPicksByFight&&_fnPicksByFight[key])||{f1:[],f2:[]};
+  return (nmEq(f.winner,f.f1.n)?b.f1:b.f2)||[];
+}
+function usText(f,line,callers){
+  var w1=nmEq(f.winner,f.f1.n),winner=w1?f.f1.n:f.f2.n,loser=w1?f.f2.n:f.f1.n,big=line>=US_BIG;
+  var names=(callers||[]).map(function(u){return u.isMe?"you":(_fnAvatar(u.nickname)+" "+_fnNameShort(u.nickname)).trim();});
+  var called=!names.length?"Nobody in here saw it coming."
+    :"Called it: "+names.slice(0,5).join(", ")+(names.length>5?" and "+(names.length-5)+" more":"")+".";
+  return {hd:big?"🚨 BIG UPSET 🚨":"🚨 UPSET 🚨",main:_fnNameShort(winner)+" ("+fmtOdds(line)+") def. "+_fnNameShort(loser),called:called,big:big};
+}
+function usCheck(f){
+  var line=usLine(f);if(line==null)return false;
+  var key=pk(fnEv,f);if(_us.seen[key])return false;
+  _us.seen[key]=true;
+  usShow(usText(f,line,usCallers(f)));
+  return true;
+}
+function usShow(t){
+  var el=document.getElementById("fnl-siren");if(!el)return;
+  document.getElementById("fnl-siren-hd").textContent=t.hd;
+  document.getElementById("fnl-siren-main").textContent=t.main;
+  document.getElementById("fnl-siren-called").textContent=t.called;
+  el.className="fnl-siren"+(t.big?" big":"");
+  el.hidden=false;
+  if(_us.timer)clearTimeout(_us.timer);
+  _us.timer=setTimeout(usHide,US_SHOW_MS);
+  if(navigator.vibrate)try{navigator.vibrate([120,80,120,80,200]);}catch(e){}
+}
+function usHide(){
+  if(_us.timer){clearTimeout(_us.timer);_us.timer=null;}
+  var el=document.getElementById("fnl-siren");if(el)el.hidden=true;
+}
+// upset-siren:end
 function spawnReactionFloat(emoji,by){
   var host=document.getElementById("fnl-floats");if(!host)return;
   var el=document.createElement("div");el.className="fnl-float";
@@ -8362,6 +8442,8 @@ var WHATS_NEW=[
    desc:"A season-long game for your room. Your host starts a season on a card, and on every card after that you pick one fighter to win. Lose and you're out, and you can't pick the same fighter twice all season. The last one standing takes your room's title. Find it on the fight night picking screen."}
   ,{id:"2026-12-10-v1-round-hedges",emoji:"🔀",title:"Between-round hedges",
    desc:"Fight not going your way? Once round 1 has started, the live view lets you hedge once a fight: back the other corner before the next round. It's a side bet, so your pick stays put: +2 if your new corner wins, −1 if not. Your room races hedges for the night."}
+  ,{id:"2026-12-10-v3-upset-siren",emoji:"🚨",title:"Upset siren",
+   desc:"When an underdog wins while you're in the live view, the screen flashes UPSET (BIG UPSET at +250 or longer) with the price and who in your room called it. It shows full size in TV party mode. Tap Close to dismiss it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
