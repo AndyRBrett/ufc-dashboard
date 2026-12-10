@@ -59,6 +59,7 @@ other.
 | `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, the pro voice used without the host's switch, or a symbolic belt (`belt:"BMF"`) read as the division's championship |
 | `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
 | `npm run check:trivia` | Between-bout trivia asking a tied or unknown fact, different questions on different phones, a wins-count question without exactly one right option, staying open after the bout starts (ESPN's round 1, a round-1 bell, the result), a second answer counting, the race not going 3/2/1 by the server's clock, showing the right option while the question is open, an answer after a bell or twice reaching the database, a non-member reading a room's answers, answers surviving account deletion, or a name written as HTML |
+| `npm run check:survivor` | The survivor pool putting a player out on a draw, a no contest or a bout that fell through, keeping a player in after a loss or a card with no pick, losing a season's older cards when they leave EVENTS (RESULTS_ARCHIVE), crowning a champion while two are still in, a reused fighter offered or reaching the database, a pick after the first bell, another player's pick showing before the card starts, a non-owner starting a season, a non-member reading a room's pool, picks surviving account deletion, or a name written as HTML |
 | `npm run check:bold-calls` | Bold calls taken after the card starts, votes before it or on your own call, a verdict settled on too few votes or a tie, a non-member reading or voting, calls or votes surviving account deletion, a ticker line or badge for an open call, or a call written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
@@ -1543,6 +1544,27 @@ server's order; alone a right answer is 3. Who got it right shows only once
 the question closes. `trivia_answers` is in 0014's lists and `privacy.html`
 (re-apply 0014 with 0032). No spend.
 
+## Survivor pool (0033)
+
+`// survivor:start … :end` in index.html: `svRenderPick` on the fight night
+picking screen (`#fn-survivor`, from `updateFNPre`) and `svRenderLive` in the
+live view (`#fnl-survivor`, from `updateFNLive`). A room's season-long game.
+The owner starts a season on an upcoming card (`survivor_start`, which clears
+the last season's picks); everyone who picks on that first card is in. On
+each card after it, a player still in picks one fighter to win through
+`survivor_pick`, refused after `card_first_bell` and for a fighter already
+used this season, or, once `send-reminders` has written the card's bouts to
+`pick_locks`, for a fighter not on it. `room_survivor(room)` returns the season and its picks,
+members only, with someone else's pick hidden (null) until its card starts.
+`svStandings` works the rest out from `EVENTS` and `RESULTS_ARCHIVE` (so a
+season outlives the EVENTS window): a loss, or a started card with no pick,
+puts a player out; a draw, a no contest, a bout not on the card or a bout
+left undecided on a finished card (`_eventFinished`: cancelled) doesn't; an
+undecided bout on a card still going stops the count there. With two or more in, the last one left
+is champion, and if everyone left goes out on the same card they share it.
+`survivor_picks` is in 0014's lists and `privacy.html` (re-apply 0014 with
+0033). No spend.
+
 ## Ring-announcer intros (0031)
 
 `// announcer:start … :end` in index.html; 🎤 (`#fnl-anbtn`) in the live
@@ -1642,7 +1664,8 @@ select m, ok from (values
   ('0029 finish calls',            exists(select 1 from pg_proc where proname='call_finish')),
   ('0030 bold calls',              exists(select 1 from pg_proc where proname='make_bold_call')),
   ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null),
-  ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia'))
+  ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia')),
+  ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick'))
 ) t(m, ok);
 ```
 

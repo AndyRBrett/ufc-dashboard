@@ -48,7 +48,7 @@ begin
                            'invites:invitee_id', 'invites:inviter_id',
                            'apns_devices:user_id', 'fantasy_picks:user_id', 'fantasy_queue:user_id',
                            'round_scores:user_id', 'finish_calls:user_id',
-                           'bold_votes:voter', 'bold_calls:user_id', 'trivia_answers:user_id'] loop
+                           'bold_votes:voter', 'bold_calls:user_id', 'trivia_answers:user_id', 'survivor_picks:user_id'] loop
     if to_regclass('public.' || split_part(t, ':', 1)) is not null then
       execute format('delete from public.%I where %I = $1', split_part(t, ':', 1), split_part(t, ':', 2)) using me;
       get diagnostics n = row_count;
@@ -102,7 +102,7 @@ begin
   foreach t in array array['picks', 'user_prefs', 'challenges', 'rooms', 'room_members',
                            'user_blocks', 'content_reports', 'push_subs', 'room_join_misses',
                            'roast_inbox', 'invite_codes', 'invites', 'fantasy_picks', 'fantasy_queue', 'round_scores', 'finish_calls',
-                           'bold_calls', 'bold_votes', 'trivia_answers'] loop
+                           'bold_calls', 'bold_votes', 'trivia_answers', 'survivor_picks'] loop
     if to_regclass('public.' || t) is not null then
       execute format('drop trigger if exists refuse_deleted_account on public.%I', t);
       execute format('create trigger refuse_deleted_account before insert or update on public.%I
