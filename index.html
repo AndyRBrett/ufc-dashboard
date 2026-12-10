@@ -2179,7 +2179,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="noche-flor" aria-hidden="true"></div>
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
-    <div class="modal-top"><div class="modal-name" id="mName"></div><button class="modal-xbtn" onclick="closeModal()">x</button></div>
+    <div class="modal-top"><div class="modal-name" id="mName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">x</button></div>
     <div class="modal-photo-row" id="mPhotoRow" style="display:none"><img id="mPhoto" src="" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border2);flex-shrink:0"></div>
     <div class="modal-sub" id="mSub"></div>
     <div class="modal-grid" id="mGrid"></div>
@@ -2188,7 +2188,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="cmp-bg" id="cmpBg" onclick="if(event.target===this)closeCmp()">
   <div class="cmp-box">
-    <div class="cmp-top"><div class="cmp-title">Fighter Comparison</div><button class="cmp-xbtn" onclick="closeCmp()">x</button></div>
+    <div class="cmp-top"><div class="cmp-title">Fighter Comparison</div><button type="button" aria-label="Close" class="cmp-xbtn" onclick="closeCmp()">x</button></div>
     <div id="cmpContent"></div>
   </div>
 </div>
@@ -2253,12 +2253,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
     <button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle()" aria-expanded="false" aria-controls="fnl-ticker" hidden></button>
     <div class="fnl-ticker" id="fnl-ticker" aria-live="polite" aria-label="What just happened" hidden></div>
-    <div class="fnl-react">
-      <button onclick="fnReact('🔥')">🔥</button>
-      <button onclick="fnReact('😱')">😱</button>
-      <button onclick="fnReact('👏')">👏</button>
-      <button onclick="fnReact('💀')">💀</button>
-      <button onclick="fnReact('🤣')">🤣</button>
+    <div class="fnl-react" role="group" aria-label="React to this fight">
+      <button type="button" aria-label="React with fire" onclick="fnReact('🔥')">🔥</button>
+      <button type="button" aria-label="React with shock" onclick="fnReact('😱')">😱</button>
+      <button type="button" aria-label="React with applause" onclick="fnReact('👏')">👏</button>
+      <button type="button" aria-label="React with brutal" onclick="fnReact('💀')">💀</button>
+      <button type="button" aria-label="React with laughing" onclick="fnReact('🤣')">🤣</button>
     </div>
     <div class="fnl-tvjoin" id="fnl-tvjoin" hidden><canvas id="fnl-tvqr" width="1" height="1" role="img" aria-label="QR code to join"></canvas><div class="fnl-tvjoin-tx"><b id="fnl-tvjoin-hd"></b><span id="fnl-tvjoin-sub"></span></div></div>
   </div>
@@ -2292,54 +2292,54 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="nmBg">
   <div class="nm-box">
-    <div class="nm-top"><h3>Join the Predictor</h3><button class="nm-xbtn" onclick="closeNameModal()">x</button></div>
+    <div class="nm-top"><h3>Join the Predictor</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeNameModal()">x</button></div>
     <p>Pick your avatar and enter your name.</p>
-    <div class="nm-emoji-row" id="nmEmojiRow">
-      <button class="nm-emoji-btn selected" data-e="🥊" onclick="selectEmoji(this)">🥊</button>
-      <button class="nm-emoji-btn" data-e="🥋" onclick="selectEmoji(this)">🥋</button>
-      <button class="nm-emoji-btn" data-e="🏋️" onclick="selectEmoji(this)">🏋️</button>
-      <button class="nm-emoji-btn" data-e="🤼" onclick="selectEmoji(this)">🤼</button>
-      <button class="nm-emoji-btn" data-e="🤺" onclick="selectEmoji(this)">🤺</button>
-      <button class="nm-emoji-btn" data-e="🥇" onclick="selectEmoji(this)">🥇</button>
-      <button class="nm-emoji-btn" data-e="🏅" onclick="selectEmoji(this)">🏅</button>
-      <button class="nm-emoji-btn" data-e="🎽" onclick="selectEmoji(this)">🎽</button>
-      <button class="nm-emoji-btn" data-e="💪" onclick="selectEmoji(this)">💪</button>
-      <button class="nm-emoji-btn" data-e="🔥" onclick="selectEmoji(this)">🔥</button>
-      <button class="nm-emoji-btn" data-e="⚡" onclick="selectEmoji(this)">⚡</button>
-      <button class="nm-emoji-btn" data-e="💥" onclick="selectEmoji(this)">💥</button>
-      <button class="nm-emoji-btn" data-e="🎯" onclick="selectEmoji(this)">🎯</button>
-      <button class="nm-emoji-btn" data-e="🌪️" onclick="selectEmoji(this)">🌪️</button>
-      <button class="nm-emoji-btn" data-e="🚀" onclick="selectEmoji(this)">🚀</button>
-      <button class="nm-emoji-btn" data-e="💨" onclick="selectEmoji(this)">💨</button>
-      <button class="nm-emoji-btn" data-e="🦁" onclick="selectEmoji(this)">🦁</button>
-      <button class="nm-emoji-btn" data-e="🐯" onclick="selectEmoji(this)">🐯</button>
-      <button class="nm-emoji-btn" data-e="🐺" onclick="selectEmoji(this)">🐺</button>
-      <button class="nm-emoji-btn" data-e="🦅" onclick="selectEmoji(this)">🦅</button>
-      <button class="nm-emoji-btn" data-e="🐻" onclick="selectEmoji(this)">🐻</button>
-      <button class="nm-emoji-btn" data-e="🦊" onclick="selectEmoji(this)">🦊</button>
-      <button class="nm-emoji-btn" data-e="🐉" onclick="selectEmoji(this)">🐉</button>
-      <button class="nm-emoji-btn" data-e="🦈" onclick="selectEmoji(this)">🦈</button>
-      <button class="nm-emoji-btn" data-e="🦂" onclick="selectEmoji(this)">🦂</button>
-      <button class="nm-emoji-btn" data-e="🐗" onclick="selectEmoji(this)">🐗</button>
-      <button class="nm-emoji-btn" data-e="🦍" onclick="selectEmoji(this)">🦍</button>
-      <button class="nm-emoji-btn" data-e="🐊" onclick="selectEmoji(this)">🐊</button>
-      <button class="nm-emoji-btn" data-e="😤" onclick="selectEmoji(this)">😤</button>
-      <button class="nm-emoji-btn" data-e="😈" onclick="selectEmoji(this)">😈</button>
-      <button class="nm-emoji-btn" data-e="🤬" onclick="selectEmoji(this)">🤬</button>
-      <button class="nm-emoji-btn" data-e="💀" onclick="selectEmoji(this)">💀</button>
-      <button class="nm-emoji-btn" data-e="😎" onclick="selectEmoji(this)">😎</button>
-      <button class="nm-emoji-btn" data-e="🥶" onclick="selectEmoji(this)">🥶</button>
-      <button class="nm-emoji-btn" data-e="🤙" onclick="selectEmoji(this)">🤙</button>
-      <button class="nm-emoji-btn" data-e="👊" onclick="selectEmoji(this)">👊</button>
-      <button class="nm-emoji-btn" data-e="🤘" onclick="selectEmoji(this)">🤘</button>
-      <button class="nm-emoji-btn" data-e="👑" onclick="selectEmoji(this)">👑</button>
-      <button class="nm-emoji-btn" data-e="💎" onclick="selectEmoji(this)">💎</button>
-      <button class="nm-emoji-btn" data-e="⚔️" onclick="selectEmoji(this)">⚔️</button>
-      <button class="nm-emoji-btn" data-e="🔱" onclick="selectEmoji(this)">🔱</button>
-      <button class="nm-emoji-btn" data-e="🏆" onclick="selectEmoji(this)">🏆</button>
-      <button class="nm-emoji-btn" data-e="🌟" onclick="selectEmoji(this)">🌟</button>
-      <button class="nm-emoji-btn" data-e="💯" onclick="selectEmoji(this)">💯</button>
-      <button class="nm-emoji-btn" data-e="🛡️" onclick="selectEmoji(this)">🛡️</button>
+    <div class="nm-emoji-row" id="nmEmojiRow" role="group" aria-label="Pick your emoji">
+      <button type="button" class="nm-emoji-btn selected" data-e="🥊" aria-label="boxing glove" aria-pressed="true" onclick="selectEmoji(this)">🥊</button>
+      <button type="button" class="nm-emoji-btn" data-e="🥋" aria-label="martial arts uniform" aria-pressed="false" onclick="selectEmoji(this)">🥋</button>
+      <button type="button" class="nm-emoji-btn" data-e="🏋️" aria-label="weightlifter" aria-pressed="false" onclick="selectEmoji(this)">🏋️</button>
+      <button type="button" class="nm-emoji-btn" data-e="🤼" aria-label="wrestlers" aria-pressed="false" onclick="selectEmoji(this)">🤼</button>
+      <button type="button" class="nm-emoji-btn" data-e="🤺" aria-label="fencer" aria-pressed="false" onclick="selectEmoji(this)">🤺</button>
+      <button type="button" class="nm-emoji-btn" data-e="🥇" aria-label="gold medal" aria-pressed="false" onclick="selectEmoji(this)">🥇</button>
+      <button type="button" class="nm-emoji-btn" data-e="🏅" aria-label="medal" aria-pressed="false" onclick="selectEmoji(this)">🏅</button>
+      <button type="button" class="nm-emoji-btn" data-e="🎽" aria-label="running shirt" aria-pressed="false" onclick="selectEmoji(this)">🎽</button>
+      <button type="button" class="nm-emoji-btn" data-e="💪" aria-label="flexed biceps" aria-pressed="false" onclick="selectEmoji(this)">💪</button>
+      <button type="button" class="nm-emoji-btn" data-e="🔥" aria-label="fire" aria-pressed="false" onclick="selectEmoji(this)">🔥</button>
+      <button type="button" class="nm-emoji-btn" data-e="⚡" aria-label="lightning" aria-pressed="false" onclick="selectEmoji(this)">⚡</button>
+      <button type="button" class="nm-emoji-btn" data-e="💥" aria-label="collision" aria-pressed="false" onclick="selectEmoji(this)">💥</button>
+      <button type="button" class="nm-emoji-btn" data-e="🎯" aria-label="bullseye" aria-pressed="false" onclick="selectEmoji(this)">🎯</button>
+      <button type="button" class="nm-emoji-btn" data-e="🌪️" aria-label="tornado" aria-pressed="false" onclick="selectEmoji(this)">🌪️</button>
+      <button type="button" class="nm-emoji-btn" data-e="🚀" aria-label="rocket" aria-pressed="false" onclick="selectEmoji(this)">🚀</button>
+      <button type="button" class="nm-emoji-btn" data-e="💨" aria-label="dash" aria-pressed="false" onclick="selectEmoji(this)">💨</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦁" aria-label="lion" aria-pressed="false" onclick="selectEmoji(this)">🦁</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐯" aria-label="tiger" aria-pressed="false" onclick="selectEmoji(this)">🐯</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐺" aria-label="wolf" aria-pressed="false" onclick="selectEmoji(this)">🐺</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦅" aria-label="eagle" aria-pressed="false" onclick="selectEmoji(this)">🦅</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐻" aria-label="bear" aria-pressed="false" onclick="selectEmoji(this)">🐻</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦊" aria-label="fox" aria-pressed="false" onclick="selectEmoji(this)">🦊</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐉" aria-label="dragon" aria-pressed="false" onclick="selectEmoji(this)">🐉</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦈" aria-label="shark" aria-pressed="false" onclick="selectEmoji(this)">🦈</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦂" aria-label="scorpion" aria-pressed="false" onclick="selectEmoji(this)">🦂</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐗" aria-label="boar" aria-pressed="false" onclick="selectEmoji(this)">🐗</button>
+      <button type="button" class="nm-emoji-btn" data-e="🦍" aria-label="gorilla" aria-pressed="false" onclick="selectEmoji(this)">🦍</button>
+      <button type="button" class="nm-emoji-btn" data-e="🐊" aria-label="crocodile" aria-pressed="false" onclick="selectEmoji(this)">🐊</button>
+      <button type="button" class="nm-emoji-btn" data-e="😤" aria-label="huffing face" aria-pressed="false" onclick="selectEmoji(this)">😤</button>
+      <button type="button" class="nm-emoji-btn" data-e="😈" aria-label="smiling devil" aria-pressed="false" onclick="selectEmoji(this)">😈</button>
+      <button type="button" class="nm-emoji-btn" data-e="🤬" aria-label="cursing face" aria-pressed="false" onclick="selectEmoji(this)">🤬</button>
+      <button type="button" class="nm-emoji-btn" data-e="💀" aria-label="skull" aria-pressed="false" onclick="selectEmoji(this)">💀</button>
+      <button type="button" class="nm-emoji-btn" data-e="😎" aria-label="sunglasses face" aria-pressed="false" onclick="selectEmoji(this)">😎</button>
+      <button type="button" class="nm-emoji-btn" data-e="🥶" aria-label="cold face" aria-pressed="false" onclick="selectEmoji(this)">🥶</button>
+      <button type="button" class="nm-emoji-btn" data-e="🤙" aria-label="call me hand" aria-pressed="false" onclick="selectEmoji(this)">🤙</button>
+      <button type="button" class="nm-emoji-btn" data-e="👊" aria-label="fist bump" aria-pressed="false" onclick="selectEmoji(this)">👊</button>
+      <button type="button" class="nm-emoji-btn" data-e="🤘" aria-label="rock on" aria-pressed="false" onclick="selectEmoji(this)">🤘</button>
+      <button type="button" class="nm-emoji-btn" data-e="👑" aria-label="crown" aria-pressed="false" onclick="selectEmoji(this)">👑</button>
+      <button type="button" class="nm-emoji-btn" data-e="💎" aria-label="diamond" aria-pressed="false" onclick="selectEmoji(this)">💎</button>
+      <button type="button" class="nm-emoji-btn" data-e="⚔️" aria-label="crossed swords" aria-pressed="false" onclick="selectEmoji(this)">⚔️</button>
+      <button type="button" class="nm-emoji-btn" data-e="🔱" aria-label="trident" aria-pressed="false" onclick="selectEmoji(this)">🔱</button>
+      <button type="button" class="nm-emoji-btn" data-e="🏆" aria-label="trophy" aria-pressed="false" onclick="selectEmoji(this)">🏆</button>
+      <button type="button" class="nm-emoji-btn" data-e="🌟" aria-label="glowing star" aria-pressed="false" onclick="selectEmoji(this)">🌟</button>
+      <button type="button" class="nm-emoji-btn" data-e="💯" aria-label="hundred points" aria-pressed="false" onclick="selectEmoji(this)">💯</button>
+      <button type="button" class="nm-emoji-btn" data-e="🛡️" aria-label="shield" aria-pressed="false" onclick="selectEmoji(this)">🛡️</button>
     </div>
     <input class="nm-input" id="nmInput" type="text" placeholder="Your name" maxlength="20" aria-label="Your display name" autocomplete="nickname" oninput="document.getElementById('nmErr').style.display='none'">
     <div class="nm-err" id="nmErr"></div>
@@ -2350,7 +2350,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="acctBg" onclick="if(event.target===this)closeAcct()">
   <div class="nm-box">
-    <div class="nm-top"><h3 id="acctTitle">Protect Your Picks</h3><button class="nm-xbtn" onclick="closeAcct()">x</button></div>
+    <div class="nm-top"><h3 id="acctTitle">Protect Your Picks</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeAcct()">x</button></div>
     <p id="acctDesc">Link an email so your picks and stats survive a new phone or a cleared browser.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b></div>
     <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none'">
@@ -2366,13 +2366,13 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="notifBg" onclick="if(event.target===this)closeNotifSheet()">
   <div class="nm-box notif-box" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
-    <div class="nm-top"><h3 id="notifTitle">🔔 Notifications</h3><button class="nm-xbtn" onclick="closeNotifSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="notifTitle">🔔 Notifications</h3><button type="button" class="nm-xbtn" onclick="closeNotifSheet()" aria-label="Close">x</button></div>
     <div id="notifList"></div>
   </div>
 </div>
 <div class="nm-bg" id="termsBg" onclick="if(event.target===this)closeTermsSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
-    <div class="nm-top"><h3 id="termsTitle">Before your next pick</h3><button class="nm-xbtn" onclick="closeTermsSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="termsTitle">Before your next pick</h3><button type="button" class="nm-xbtn" onclick="closeTermsSheet()" aria-label="Close">x</button></div>
     <p>Picked Fight now asks every account to confirm this once.</p>
     <label class="acct-agree"><input type="checkbox" id="termsAgree" onchange="document.getElementById('termsErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
     <div class="nm-err" id="termsErr"></div>
@@ -2381,7 +2381,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="inviteBg" onclick="if(event.target===this)closeInvite()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
-    <div class="nm-top"><h3 id="inviteTitle">🎟️ Invite friends</h3><button class="nm-xbtn" onclick="closeInvite()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="inviteTitle">🎟️ Invite friends</h3><button type="button" class="nm-xbtn" onclick="closeInvite()" aria-label="Close">x</button></div>
     <p>Picked Fight is better with your group. Send your link: anyone new who joins through it counts as yours.</p>
     <input class="nm-input" id="inviteLink" type="text" readonly aria-label="Your invite link" onclick="this.select()">
     <button class="nm-btn" id="inviteShareBtn" onclick="shareInvite()" disabled>Share my link</button>
@@ -2391,7 +2391,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="roomBg" onclick="if(event.target===this)closeRoomSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
-    <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button type="button" class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">x</button></div>
     <p>A private board for your group: same picks, same scoring, just the people in the room — with its own 🏆 belt.</p>
     <div id="roomList" class="room-list"></div>
     <div id="roomNoAcct" style="display:none">
@@ -2406,7 +2406,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="fantasyBg" onclick="if(event.target===this)closeFantasy()">
   <div class="nm-box fz-box" role="dialog" aria-modal="true" aria-labelledby="fantasyTitle">
-    <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button type="button" class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
     <div class="fz-sub" id="fantasySub"></div>
     <div id="fantasyBody"></div>
   </div>
@@ -2439,7 +2439,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="safetyBg" style="z-index:600" onclick="if(event.target===this)closeSafety()" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">
   <div class="nm-box" style="max-width:340px">
-    <div class="nm-top"><h3 id="safetyTitle">Privacy &amp; Safety</h3><button class="share-modal-xbtn" onclick="closeSafety()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="safetyTitle">Privacy &amp; Safety</h3><button type="button" class="share-modal-xbtn" onclick="closeSafety()" aria-label="Close">x</button></div>
     <p>Anything another player sends you (a roast, a challenge, their name on Ranks) has a 🚩 Report button. Reports go to the app's admin, and content that breaks the rules comes down.</p>
     <p>🚫 Block someone and you stop getting their roasts, challenges and nudges, they can't challenge you, and they aren't told.</p>
     <button class="nm-btn nm-btn-ghost safety-ai" id="safetyAiBtn" onclick="_aiConsentToggle()"></button>
@@ -2464,7 +2464,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="share-modal-bg" id="shareBg" onclick="if(event.target===this)closeShare()">
   <div class="share-modal-box">
-    <div class="share-modal-top"><div class="share-modal-title">Share My Picks</div><button class="share-modal-xbtn" onclick="closeShare()">x</button></div>
+    <div class="share-modal-top"><div class="share-modal-title">Share My Picks</div><button type="button" aria-label="Close" class="share-modal-xbtn" onclick="closeShare()">x</button></div>
     <div class="share-card" id="shareCard"></div>
     <div class="share-btns"><button class="share-copy-btn" onclick="copyPicks()">Copy</button><button class="share-done-btn" onclick="closeShare()">Done</button></div>
   </div>
@@ -2473,7 +2473,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
      Ranks → ℹ opens it too. -->
 <div class="modal-bg" id="botModal" style="z-index:500" onclick="if(event.target===this)closeBot()">
   <div class="modal" style="padding:18px 16px 20px;display:flex;flex-direction:column;gap:0" role="dialog" aria-label="Ask FightBot">
-    <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button class="modal-xbtn" onclick="closeBot()" aria-label="Close">x</button></div>
+    <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button type="button" class="modal-xbtn" onclick="closeBot()" aria-label="Close">x</button></div>
     <div class="quick-qs" id="botQuickQs"></div>
     <div class="chat-history" id="botHistory"></div>
     <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
@@ -2483,7 +2483,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
      whole history. "See all past picks" opens the full My Picks panel. -->
 <div class="modal-bg" id="picksSheet" onclick="if(event.target===this)closePicksSheet()">
   <div class="modal ps-box" role="dialog" aria-modal="true" aria-labelledby="psTitle">
-    <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">x</button></div>
+    <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button type="button" class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">x</button></div>
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
     <div class="ps-list" id="psList"></div>
@@ -2492,7 +2492,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="modal-bg" id="parlayModal" onclick="if(event.target===this)closeParlay()">
   <div class="modal" style="padding:18px 16px 20px">
-    <div class="chat-modal-header"><div class="chat-ev-name" id="parlayEvName"></div><button class="modal-xbtn" onclick="closeParlay()">x</button></div>
+    <div class="chat-modal-header"><div class="chat-ev-name" id="parlayEvName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeParlay()">x</button></div>
     <div id="parlayBuilder"></div>
     <div id="parlayContent"></div>
   </div>
@@ -5777,11 +5777,11 @@ function _pickNeedsAccount(cb){
 function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;}
   document.getElementById("nmDelBtn").style.display="none";
   // Pre-select current emoji if set
-  document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.toggle("selected",b.dataset.e===userEmoji);});
+  document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
 function openEditName(){
   var namePart=userName?splitNick(userName).name:"";
-  document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.toggle("selected",b.dataset.e===userEmoji);});
+  document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmInput").value=namePart;
   document.getElementById("nmErr").style.display="none";
   document.querySelector(".nm-box h3").textContent="Edit Your Profile";
@@ -5819,7 +5819,7 @@ function deleteAccount(){
     toast("Couldn't delete — check your connection and try again");
   });
 }
-function selectEmoji(btn){document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.remove("selected");});btn.classList.add("selected");}
+function selectEmoji(btn){document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.remove("selected");b.setAttribute("aria-pressed","false");});btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
 function saveName(){
   var v=document.getElementById("nmInput").value.trim().replace(/[<>]/g,"");if(!v)return;
   var selBtn=document.querySelector(".nm-emoji-btn.selected");
@@ -17624,7 +17624,7 @@ document.addEventListener("DOMContentLoaded",function(){
   </div>
   <div class="lb-body" id="lbBody"><div class="lb-loading">Loading picks...</div></div>
   <div class="lb-trash-sheet" id="trashSheet">
-    <button class="lb-trash-close" onclick="closeTrashSheet()">✕</button>
+    <button type="button" aria-label="Close" class="lb-trash-close" onclick="closeTrashSheet()">✕</button>
     <div id="trashPersonaPicker">
       <div class="lb-trash-picker-lbl">Recommended voices</div>
       <div class="lb-trash-picker-cards" id="trashPickerCards"></div>
@@ -17657,7 +17657,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div id="trashSafety" style="display:none"></div>
   </div>
   <div class="lb-trash-sheet" id="chalSheet">
-    <button class="lb-trash-close" onclick="closeChalSheet()">✕</button>
+    <button type="button" aria-label="Close" class="lb-trash-close" onclick="closeChalSheet()">✕</button>
     <div id="chalComposeView" style="display:none">
       <div class="lb-trash-persona" id="chalComposeTitle">⚔️ Challenge</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="chalComposeEv"></div>
@@ -17677,7 +17677,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="lb-wheel-sheet" id="wheelSheet">
     <button class="lb-wheel-edit" id="wheelEditBtn" onclick="showWheelView('manage')">⚙ Edit</button>
     <button class="lb-wheel-back" id="wheelBackBtn" onclick="showWheelView('spin')">← Done</button>
-    <button class="lb-wheel-close" onclick="closeWheelSheet()">✕</button>
+    <button type="button" aria-label="Close" class="lb-wheel-close" onclick="closeWheelSheet()">✕</button>
     <div class="lb-wheel-spin-view">
       <div class="lb-wheel-canvas-wrap">
         <div class="lb-wheel-pointer"></div>
@@ -17703,7 +17703,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div id="install-panel">
     <div class="install-hdr">
       <div class="install-title">Add to Home Screen</div>
-      <button class="install-close" onclick="closeInstall()">&#x2715;</button>
+      <button type="button" aria-label="Close" class="install-close" onclick="closeInstall()">&#x2715;</button>
     </div>
     <div class="install-steps" id="install-steps-ios">
       <div class="install-step">
@@ -17740,7 +17740,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div id="wn-panel" onkeydown="_wnTrapFocus(event)">
     <div class="wn-hdr">
       <div class="wn-title">What&#8217;s New</div>
-      <button class="wn-close" id="wn-close-btn" onclick="closeWhatsNew()">&#x2715;</button>
+      <button type="button" aria-label="Close" class="wn-close" id="wn-close-btn" onclick="closeWhatsNew()">&#x2715;</button>
     </div>
     <div class="wn-list" id="wn-list"></div>
     <button class="wn-btn" id="wn-gotit-btn" onclick="closeWhatsNew()">Got it</button>
@@ -17753,7 +17753,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div id="recap-panel" role="dialog" aria-modal="true" aria-labelledby="rc-heading" onkeydown="_rcTrapFocus(event)">
     <div class="wn-hdr">
       <div class="wn-title" id="rc-heading">Card Recap</div>
-      <button class="wn-close" id="rc-close-btn" onclick="closeCardRecap()" aria-label="Close">&#x2715;</button>
+      <button type="button" class="wn-close" id="rc-close-btn" onclick="closeCardRecap()" aria-label="Close">&#x2715;</button>
     </div>
     <div class="rc-ev" id="rc-ev"></div>
     <div class="rc-body" id="rc-body"></div>
