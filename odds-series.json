@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T02:01:05Z",
+  "generated_at": "2026-12-10T03:05:59Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26679,7 +26679,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 15,
+          "points": 16,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26755,6 +26755,11 @@
               "at": "2026-12-10T01:01:03Z",
               "f1_odds": 131,
               "f2_odds": -163
+            },
+            {
+              "at": "2026-12-10T03:05:59Z",
+              "f1_odds": 129,
+              "f2_odds": -161
             }
           ],
           "open": {
@@ -26834,7 +26839,7 @@
           "f1": "Chase Hooper",
           "f2": "Chris Padilla",
           "lbl": "Prelim",
-          "points": 14,
+          "points": 15,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -26905,6 +26910,11 @@
               "at": "2026-12-08T23:25:58Z",
               "f1_odds": 153,
               "f2_odds": -190
+            },
+            {
+              "at": "2026-12-10T03:05:59Z",
+              "f1_odds": 151,
+              "f2_odds": -188
             }
           ],
           "open": {
@@ -26994,7 +27004,7 @@
           "f1": "Roque Conceicao Jr.",
           "f2": "Nilson Rojas",
           "lbl": "Early Prelim",
-          "points": 12,
+          "points": 13,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27055,6 +27065,11 @@
               "at": "2026-12-09T12:40:54Z",
               "f1_odds": -223,
               "f2_odds": 175
+            },
+            {
+              "at": "2026-12-10T03:05:59Z",
+              "f1_odds": -225,
+              "f2_odds": 177
             }
           ],
           "open": {
@@ -29994,7 +30009,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Padilla",
         "side": "f1",
-        "points": 14,
+        "points": 15,
         "open": 169,
         "close": null,
         "clv": null
@@ -31169,7 +31184,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chase Hooper",
         "side": "f2",
-        "points": 14,
+        "points": 15,
         "open": -200,
         "close": null,
         "clv": null
@@ -31357,7 +31372,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Roque Conceicao Jr.",
         "side": "f2",
-        "points": 12,
+        "points": 13,
         "open": 161,
         "close": null,
         "clv": null
@@ -35192,7 +35207,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 15,
+        "points": 16,
         "open": 130,
         "close": null,
         "clv": null
@@ -35203,7 +35218,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 15,
+        "points": 16,
         "open": -152,
         "close": null,
         "clv": null
@@ -35236,7 +35251,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Nilson Rojas",
         "side": "f1",
-        "points": 12,
+        "points": 13,
         "open": -190,
         "close": null,
         "clv": null
