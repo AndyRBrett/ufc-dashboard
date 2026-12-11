@@ -1,10 +1,12 @@
-// Guard: the weak-signal pick resync re-sends only picks that can still
-// count, only through the app's own syncPick, only when the connection comes
-// back, and ships switched off through UFC 335.
+// Guard: the weak-signal pick resync re-sends only changes made on this phone
+// that never reached the server, only on bouts that can still count, never
+// over a newer pick another device saved, only through the app's own
+// syncPick, and only when the connection comes back.
 //
 // It sits on the pick path, so its failure modes are the quiet ones: re-sending
 // a pick on a bout that already locked (the database refuses it, but a phone
-// that had changed the pick offline would look as if it counted), hammering
+// that had changed the pick offline would look as if it counted), putting an
+// old pick over a newer one from another phone (Dot, Dec 11), hammering
 // the API on every flicker of the radio, uploading someone else's picks, or
 // switching itself on during a card. This runs the real wifiResyncList and
 // checks the wiring.
@@ -44,15 +46,55 @@ const ctx = vm.createContext({
 });
 vm.runInContext(fn("boutDecided") + fn("pk"), ctx);
 vm.runInContext(block("weak-wifi"), ctx);
+const T0 = "2026-12-11T20:00:00.000Z", T1 = "2026-12-11T20:05:00.000Z", TOLD = "2026-12-11T19:00:00.000Z";
 
 const bout = (a, b, winner) => ({ f1: { n: a }, f2: { n: b }, winner: winner || "", state: winner ? "post" : "pre" });
 const ev = { date: "2026-12-12", fights: [bout("A", "B"), bout("C", "D"), bout("E", "F", "E"), bout("G", "H")] };
 const mine = { "2026-12-12|A|B": "A", "2026-12-12|C|D": "D", "2026-12-12|E|F": "E" };
-const list = ctx.wifiResyncList([ev], mine, (e, f) => f.f1.n !== "C");
+const allUnsent = { "2026-12-12|A|B": { at: T0 }, "2026-12-12|C|D": { at: T0 }, "2026-12-12|E|F": { at: T0 }, "2026-12-12|G|H": { at: T0 } };
+const list = ctx.wifiResyncList([ev], mine, (e, f) => f.f1.n !== "C", allUnsent);
 check("only my picks on bouts still open: not a locked bout, not a finished one, not one I didn't pick",
   list.length === 1 && list[0].f.f1.n === "A");
-check("nothing to send is an empty list", ctx.wifiResyncList([ev], {}, () => true).length === 0);
-check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x", fights: [{ f1: { n: "Solo" } }] }], { "x|Solo|undefined": "Solo" }, () => true).length === 0);
+check("a pick the server already took is never re-sent, even on an open bout (Dot's old-pick-over-new-pick bug)",
+  ctx.wifiResyncList([ev], mine, () => true, {}).length === 0 &&
+  ctx.wifiResyncList([ev], mine, () => true, { "2026-12-12|C|D": { at: T0 } }).map((x) => x.f.f1.n).join() === "C");
+check("nothing to send is an empty list", ctx.wifiResyncList([ev], {}, () => true, allUnsent).length === 0);
+check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x", fights: [{ f1: { n: "Solo" } }] }], { "x|Solo|undefined": "Solo" }, () => true, { "x|Solo|undefined": { at: T0 } }).length === 0);
+
+// --- the plan against what the account has stored --------------------------
+{
+  vm.runInContext("var nmEq=function(a,b){return !!a&&a===b;};" + fn("nmBout"), ctx);
+  const one = [{ ev, f: ev.fights[0] }], K = "2026-12-12|A|B";
+  const row = (pick, at) => ({ event_date: "2026-12-12", f1: "A", f2: "B", pick, updated_at: at });
+  const plan = (rows, u) => { const p = ctx.wifiResyncPlan(one, rows, { [K]: u }); return p.send.length ? "send" : p.keep.length ? "keep" : p.done.length ? "done" : "none"; };
+  check("no stored row and none known: send", plan([], { at: T0, base: null }) === "send");
+  check("the stored row is still the one this phone knew when it changed the pick: send", plan([row("B", TOLD)], { at: T0, base: TOLD }) === "send");
+  check("another device saved the bout since this phone's change: keep theirs", plan([row("B", T1)], { at: T0, base: TOLD }) === "keep");
+  check("another device saved it, even with an older clock: keep theirs (the row changed)", plan([row("B", "2026-12-11T18:00:00.000Z")], { at: T0, base: TOLD }) === "keep");
+  check("nothing known: a stored row newer than the change wins, an older one is overwritten",
+    plan([row("B", T1)], { at: T0, base: null }) === "keep" && plan([row("B", TOLD)], { at: T0, base: null }) === "send");
+  check("the stored row carries this change's own stamp: it already landed, nothing to send",
+    plan([row("A", "2026-12-11T20:00:00+00:00")], { at: T0, base: TOLD }) === "done");
+  check("a pick this phone knew was stored is gone (removed on another device): don't put it back", plan([], { at: T0, base: TOLD }) === "keep");
+  check("a row for another bout or card doesn't count",
+    plan([{ event_date: "2026-12-12", f1: "C", f2: "D", pick: "C", updated_at: T1 }, { event_date: "2026-12-05", f1: "A", f2: "B", pick: "B", updated_at: T1 }], { at: T0, base: null }) === "send");
+  {
+    vm.runInContext("var _pickUnsentM=null;", ctx);
+    ctx.localStorage = { getItem: () => null, setItem() {} };
+    ctx._pickBase[K] = TOLD;
+    const first = ctx.pickEdited(K), second = (ctx._unsentMap()[K] = { at: T1, base: TOLD }).at;
+    ctx.pickStored(K, first, { updated_at: T0 });
+    check("an earlier upload landing while a later change is pending: the pending change is now based on it, not taken for another device's",
+      second === T1 && ctx._unsentMap()[K].base === T0 && plan([row("A", T0)], ctx._unsentMap()[K]) === "send");
+    ctx.pickStored(K, T1, { updated_at: T1 });
+    check("the latest change landing clears it", !(K in ctx._unsentMap()) && ctx._pickBase[K] === T1);
+    ctx.pickForget(K);
+    const again = ctx.pickEdited(K);
+    check("after this phone removes a pick, a new selection isn't taken for a removal on another device",
+      ctx._unsentMap()[K].base === null && plan([], ctx._unsentMap()[K]) === "send" && typeof again === "string");
+  }
+  check("a corner flip in the stored row is the same bout", plan([{ event_date: "2026-12-12", f1: "B", f2: "A", pick: "B", updated_at: T1 }], { at: T0, base: TOLD }) === "keep");
+}
 
 // --- the switch --------------------------------------------------------------
 // Switched ON Fri Dec 11, 2026 at Andy's word. Flip this check with the switch.
@@ -67,18 +109,22 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   const timers = [], toasts = [], sent = [], locksAsked = [];
   let lastCtx = null; const c0Locks = () => lastCtx && lastCtx._serverLocksAt;
   let answer = () => ({ ok: true, status: 201 });
-  const run = (onLine, preview = true) => {
+  let stored = () => [], reads = 0;
+  const run = (onLine, preview = true, unsent = { "2026-12-12|A|B": { at: T0, base: null } }, store = {}) => {
+    store.ufc_pick_unsent = JSON.stringify(unsent);
     const c = vm.createContext({
-      String, Object, Array, Promise, Date, Math,
-      localStorage: { getItem: (k) => (preview && k === "ufc_wifi_preview" ? "1" : null) },
+      String, Object, Array, Promise, Date, Math, JSON, isNaN,
+      localStorage: { getItem: (k) => (preview && k === "ufc_wifi_preview" ? "1" : store[k] || null), setItem: (k, v) => { store[k] = v; } },
       navigator: { onLine }, window: { addEventListener() {} }, document: { visibilityState: "visible", addEventListener() {} },
       setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
-      toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: mine,
+      toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: { ...mine }, preds_method: {}, preds_conf: {},
       fightLocked: (e, f) => f.f1.n === "C",
-      _serverLocksAt: 5, render() {}, _loadServerLocks: () => { locksAsked.push(c0Locks()); return Promise.resolve(); },
-      syncPick: (e, f, notify) => { sent.push(f.f1.n + (notify ? "!" : "")); return Promise.resolve(answer()); },
+      _serverLocksAt: 5, render() {}, save() {}, saveMethod() {}, saveConf() {},
+      _loadServerLocks: () => { locksAsked.push(c0Locks()); return Promise.resolve(); },
+      fetchMyPickRows: (dates) => { reads++; return Promise.resolve(stored(dates)); },
+      syncPick: (e, f, notify, opts) => { sent.push(f.f1.n + (notify ? "!" : "") + (opts && opts.resend === true ? "~" : "")); return Promise.resolve(answer()); },
     });
-    vm.runInContext(fn("boutDecided") + fn("pk"), c);
+    vm.runInContext(fn("boutDecided") + fn("pk") + "var nmEq=function(a,b){return !!a&&a===b;};" + fn("nmBout"), c);
     vm.runInContext(block("weak-wifi"), c);
     c.WEAK_WIFI_RESYNC = false;   // the preview flag decides, so off can be tested
     lastCtx = c;
@@ -91,7 +137,7 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   const c = run(true);
   c._wifiWasOffline = true;
   await c.wifiResync(1e12);
-  check("on reconnect: only the open pick is sent, with no push", JSON.stringify(sent) === '["A"]');
+  check("on reconnect: only the unsent change on an open bout is sent, as a re-send, with no push", JSON.stringify(sent) === '["A~"]' && reads === 1);
   check("on reconnect the lock is checked again first: the server's lock times are re-read, past the minute throttle",
     locksAsked.length === 1 && locksAsked[0] === 0);
   check("all ok: the pending flag clears and it says so", c._wifiWasOffline === false && /up to date/.test(toasts.at(-1)));
@@ -112,9 +158,57 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   const off = run(true, false);
   off._wifiWasOffline = true;
   check("off means nothing is sent, even after a reconnect", off.wifiResync(1e12) === null);
+
+  // Dot's case: phone A's pick went up long ago; phone B changed it since.
+  answer = () => ({ ok: true, status: 201 }); sent.length = 0; toasts.length = 0; reads = 0;
+  stored = () => [{ event_date: "2026-12-12", f1: "A", f2: "B", pick: "B", updated_at: T1 }];
+  const a = run(true, true, {});
+  a._wifiWasOffline = true;
+  await a.wifiResync(1e12);
+  check("Dot's case: a phone coming back with only an old, already-sent pick sends nothing and keeps the newer one",
+    sent.length === 0 && a.preds["2026-12-12|A|B"] === "A" && a._wifiWasOffline === false);
+
+  sent.length = 0; toasts.length = 0;
+  const b = run(true, true, { "2026-12-12|A|B": { at: T0, base: TOLD } });
+  b._wifiWasOffline = true;
+  await b.wifiResync(1e12);
+  check("changed offline here, but another device saved the bout since: theirs is kept, copied here, and said so",
+    sent.length === 0 && b.preds["2026-12-12|A|B"] === "B" && !("2026-12-12|A|B" in b._unsentMap()) && /Kept a newer pick from your other device/.test(toasts.at(-1)));
+
+  sent.length = 0; toasts.length = 0;
+  stored = () => [{ event_date: "2026-12-12", f1: "A", f2: "B", pick: "A", updated_at: T0 }];
+  const d = run(true, true, { "2026-12-12|A|B": { at: T0, base: TOLD } });
+  d._wifiWasOffline = true;
+  await d.wifiResync(1e12);
+  check("its own change already landed (only the answer was lost): nothing re-sent, no longer unsent",
+    sent.length === 0 && !("2026-12-12|A|B" in d._unsentMap()) && /up to date/.test(toasts.at(-1)));
+
+  sent.length = 0; toasts.length = 0; timers.length = 0;
+  stored = () => null;
+  const e = run(true, true, { "2026-12-12|A|B": { at: T0, base: TOLD } });
+  e._wifiWasOffline = true;
+  await e.wifiResync(1e12);
+  check("can't read what's stored: nothing is sent blind, it stays pending and tries again in a minute",
+    sent.length === 0 && e._wifiWasOffline === true && timers.length === 1 && /hasn't reached your account/.test(toasts.at(-1)));
+
+  sent.length = 0; toasts.length = 0;
+  stored = () => [];
+  const store = { ufc_pick_sent: JSON.stringify({ "2026-12-12|G|H": { s: "draft", v: "G" } }) };
+  const g = run(true, true, { "2026-12-12|C|D": { at: T0, base: null }, "2026-12-05|X|Y": { at: T0, base: null } }, store);
+  g.preds["2026-12-12|G|H"] = "G";
+  g._wifiWasOffline = true;
+  await g.wifiResync(1e12);
+  check("a draft from before unsent changes were kept still goes up; entries on a locked bout or an old card are dropped",
+    JSON.stringify(sent) === '["G~"]' && Object.keys(JSON.parse(store.ufc_pick_unsent)).join() === "2026-12-12|G|H");
 }
-check("the upload is the app's own syncPick, without the 'is picking' pushes",
-  /syncPick\(x\.ev,x\.f,false\)/.test(fn("wifiResync")) && !/fetch\(|rest\/v1/.test(block("weak-wifi")));
+check("the upload is the app's own syncPick, as a re-send, without the 'is picking' pushes",
+  /syncPick\(x\.ev,x\.f,false,\{resend:true\}\)/.test(fn("wifiResync")) && !/fetch\(|rest\/v1/.test(block("weak-wifi")));
+check("syncPick notes each upload as an unsent change stamped with when it was made; a re-send keeps that stamp; only the stored row clears it",
+  /var stamp=_wifiOn\(\)\?\(\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\)\):null;/.test(fn("syncPick")) &&
+  /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /if\(stamp\)pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
+check("removing a pick here forgets its stored stamp", /function deleteSbPick\(ev,fight\)\{\n {2}if\(typeof pickForget==="function"\)pickForget\(pk\(ev,fight\)\);/.test(html));
+check("the stored-picks read is this account's own rows, with their stamps", /user_id=eq\."\+encodeURIComponent\(USER_ID\)/.test(fn("fetchMyPickRows")) && /updated_at/.test(fn("fetchMyPickRows")));
+check("the account restore records the stored stamps (newest first wins)", /select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at/.test(fn("_restoreMyPicks")) && (fn("_restoreMyPicks").match(/pickBaseSeen\([a-z]+,p\.updated_at,true\)/g) || []).length === 2);
 check("the online and screen-return handlers keep the pending flag until a clean run",
   /addEventListener\('online',function\(\)\{if\(_wifiWasOffline\)wifiResync\(Date\.now\(\)\);\}\)/.test(block("weak-wifi")) &&
   (listeners.online || []).length === 1 && (listeners.offline || []).length === 1 && (listeners["doc:visibilitychange"] || []).length === 1);
@@ -179,7 +273,7 @@ check("the picks database connection is opened early (preconnect, in the CSP)",
 }
 check("syncPick reports each upload: a tap's pick as fresh, confirmed only by the stored row, and a removed pick clears",
   /pickSentNote\(key,null,myPick,notifyFriends===true\)/.test(fn("syncPick")) && /var wantRow=wantLock\|\|_wifiOn\(\);/.test(fn("syncPick")) &&
-  /rows\.length\?true:"refused"/.test(fn("syncPick")) && /pickSentNote\(key,false,myPick\)/.test(fn("syncPick")) &&
+  /got\?true:"refused"/.test(fn("syncPick")) && /pickSentNote\(key,false,myPick\)/.test(fn("syncPick")) &&
   /pickSentNote\(key,"clear"\)/.test(fn("syncPick")) && /pickSentNote\(pk\(ev,fight\),"clear"\)/.test(fn("undoPick")));
 check("with the switch off the upload asks for exactly what it did before", /return="\+\(wantRow\?"representation":"minimal"\)/.test(fn("syncPick")));
 check("only confirmed picks count: the countdown counts only stored picks with drafts beside, and the pick list says a missed one didn't count",
