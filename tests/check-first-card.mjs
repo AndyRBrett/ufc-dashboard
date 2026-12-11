@@ -7,7 +7,7 @@
 // new player's first tap is a "Picks are locked" toast; saying "locks at 9"
 // for a fight that locks when the one before it ends; letting a pick through
 // after the bout locked while the sign-in sheet was up; or switching itself
-// on during a card. This runs the real fcNextOpen and fcLockText over the
+// on during a card. This runs the real fcgNextOpen and fcgLockText over the
 // real segment helpers, then checks the wiring.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -54,63 +54,73 @@ const next = { name: "UFC Fight Night: Next", date: "2026-12-19", time: "19:00",
 const lockedSet = (...names) => (ev, f) => names.includes(f.f1.n);
 
 // --- which bout ------------------------------------------------------------
-check("before the card: the main event", JSON.stringify(ctx.fcNextOpen([ppv, next], () => false)) === '{"ei":0,"fi":0}');
+check("before the card: the main event", JSON.stringify(ctx.fcgNextOpen([ppv, next], () => false)) === '{"ei":0,"fi":0}');
 check("a locked bout is skipped for the next open one, top of the card down",
-  JSON.stringify(ctx.fcNextOpen([ppv, next], lockedSet("Charles Oliveira", "Co A"))) === '{"ei":0,"fi":2}');
+  JSON.stringify(ctx.fcgNextOpen([ppv, next], lockedSet("Charles Oliveira", "Co A"))) === '{"ei":0,"fi":2}');
 check("a finished bout is skipped even if the lock rule says open",
-  JSON.stringify(ctx.fcNextOpen([{ ...ppv, fights: [bout("X", "Y", "Main Event", "X"), ppv.fights[1]] }], () => false)) === '{"ei":0,"fi":1}');
+  JSON.stringify(ctx.fcgNextOpen([{ ...ppv, fights: [bout("X", "Y", "Main Event", "X"), ppv.fights[1]] }], () => false)) === '{"ei":0,"fi":1}');
 check("a card that is all locked moves on to the next card",
-  JSON.stringify(ctx.fcNextOpen([ppv, next], (ev) => ev === ppv)) === '{"ei":1,"fi":0}');
-check("nothing open anywhere is null, not a locked bout", ctx.fcNextOpen([ppv, next], () => true) === null);
+  JSON.stringify(ctx.fcgNextOpen([ppv, next], (ev) => ev === ppv)) === '{"ei":1,"fi":0}');
+check("nothing open anywhere is null, not a locked bout", ctx.fcgNextOpen([ppv, next], () => true) === null);
 check("a bout with a fighter missing is never offered",
-  ctx.fcNextOpen([{ ...ppv, fights: [{ f1: { n: "Solo" }, lbl: "Main Event" }] }], () => false) === null);
+  ctx.fcgNextOpen([{ ...ppv, fights: [{ f1: { n: "Solo" }, lbl: "Main Event" }] }], () => false) === null);
 
 // --- when it locks -----------------------------------------------------------
 const fmt = (ms) => "T" + ms;
 const segAt = { "17:00": 1700, "19:00": 1900, "21:00": 2100 };
 const deps = (server) => ({ serverMs: () => server, segMs: (ev, t) => (t in segAt ? segAt[t] : null), fmt });
-check("the server's lock time wins when it has one", ctx.fcLockText(ppv, ppv.fights[0], deps(4242)) === "Locks at T4242.");
+check("the server's lock time wins when it has one", ctx.fcgLockText(ppv, ppv.fights[0], deps(4242)) === "Locks at T4242.");
 check("a segment opener locks at its bell (the main card's opener)",
-  ctx.fcLockText(ppv, ppv.fights[2], deps(null)) === "Locks at T2100, when the main card starts.");
+  ctx.fcgLockText(ppv, ppv.fights[2], deps(null)) === "Locks at T2100, when the main card starts.");
 check("the early prelims' opener locks at the early bell",
-  ctx.fcLockText(ppv, ppv.fights[5], deps(null)) === "Locks at T1700, when the early prelims start.");
+  ctx.fcgLockText(ppv, ppv.fights[5], deps(null)) === "Locks at T1700, when the early prelims start.");
 check("the main event locks when the fight before it ends, not at the main card's bell",
-  ctx.fcLockText(ppv, ppv.fights[0], deps(null)) === "Locks when the fight before it ends. The main card starts at T2100.");
+  ctx.fcgLockText(ppv, ppv.fights[0], deps(null)) === "Locks when the fight before it ends. The main card starts at T2100.");
 check("a later prelim says the same, with the prelims' bell",
-  ctx.fcLockText(ppv, ppv.fights[3], deps(null)) === "Locks when the fight before it ends. The prelims start at T1900.");
+  ctx.fcgLockText(ppv, ppv.fights[3], deps(null)) === "Locks when the fight before it ends. The prelims start at T1900.");
 check("no clock on the card: no made-up time",
-  ctx.fcLockText({ ...ppv, time: "TBD" }, ppv.fights[2], { ...deps(null), segMs: () => null }) === "Locks when the main card starts.");
+  ctx.fcgLockText({ ...ppv, time: "TBD" }, ppv.fights[2], { ...deps(null), segMs: () => null }) === "Locks when the main card starts.");
 
 // --- the switch --------------------------------------------------------------
 // OFF through UFC 335 (Sat Dec 12, 2026). Flip this check with the switch.
 check("FIRST_CARD_GUIDE ships off", /\nvar FIRST_CARD_GUIDE=false;\n/.test(block("first-card")) && ctx.FIRST_CARD_GUIDE === false);
-check("off means off: no preview flag, no guide", ctx._fcOn() === false);
+check("off means off: no preview flag, no guide", ctx._fcgOn() === false);
 ctx.localStorage = { getItem: (k) => (k === "ufc_fc_preview" ? "1" : null) };
-check("the localStorage preview turns it on for one phone", ctx._fcOn() === true);
-check("the switch can't be turned on by a date or a remote value", !/Date\.now|new Date|fetch\(/.test(fn("_fcOn")));
+check("the localStorage preview turns it on for one phone", ctx._fcgOn() === true);
+check("the switch can't be turned on by a date or a remote value", !/Date\.now|new Date|fetch\(/.test(fn("_fcgOn")));
 
 // --- wiring ----------------------------------------------------------------
 const ui = block("first-card-ui");
 const after = fn("firstCardGuideAfterJoin");
 check("joining asks the guide, and the guide returns at once when off",
-  /toast\("Joined "\+r\.name\+" 👥"\);firstCardGuideAfterJoin\(r\);/.test(fn("joinRoom")) && /^function firstCardGuideAfterJoin\(r\)\{\s*if\(!_fcOn\(\)\)return;/.test(after));
+  /toast\("Joined "\+r\.name\+" 👥"\);firstCardGuideAfterJoin\(r\);/.test(fn("joinRoom")) && /^function firstCardGuideAfterJoin\(r\)\{\s*if\(!_fcgOn\(\)\)return;/.test(after));
 check("it only opens for someone with no pick on that card, and never over another sheet",
-  /_fcHasPicks\(EVENTS\[at\.ei\]\)\)return/.test(after) && /_anyOverlayOpen\(\)/.test(after));
+  /_fcgHasPicks\(EVENTS\[at\.ei\]\)\)return/.test(after) && /_anyOverlayOpen\(\)/.test(after));
 {
-  const tap = fn("_fcTap");
+  const tap = fn("_fcgTap");
   const cb = tap.slice(tap.indexOf("checkName(function(){"));
-  check("the tap checks the lock before sign-in", /fightLocked\(b\.ev,b\.f\)\)\{_fcReroute\(\);return;\}/.test(tap.slice(0, tap.indexOf("checkName("))));
-  check("and again inside the sign-in callback, routing to the next open bout", /fightLocked\(b\.ev,b\.f\)\)\{_fcReroute\(\);return;\}/.test(cb));
+  check("the tap checks the lock before sign-in", /fightLocked\(b\.ev,b\.f\)\)\{_fcgReroute\(\);return;\}/.test(tap.slice(0, tap.indexOf("checkName("))));
+  check("and again inside the sign-in callback, routing to the next open bout", /fightLocked\(b\.ev,b\.f\)\)\{_fcgReroute\(\);return;\}/.test(cb));
   check("the pick goes through the app's own pick(), never a second write", /pick\(ri,side\)/.test(cb) && !/syncPick|rest\/v1\/picks\?on_conflict/.test(ui));
 }
 check("'saved' is read back from the account, with retries for a weak signal",
-  /FC_CONFIRM_MS=\[/.test(ui) && /select=pick/.test(fn("_fcConfirm")) && /_fc\.saved="pending"/.test(fn("_fcConfirm")));
+  /FCG_CONFIRM_MS=\[/.test(ui) && /select=pick/.test(fn("_fcgConfirm")) && /_fcg\.saved="pending"/.test(fn("_fcgConfirm")));
 check("the sheet writes text only, never markup", !/innerHTML|insertAdjacentHTML|outerHTML/.test(ui + block("first-card")));
 check("the sheet exists with an X and a dialog role",
-  /id="fc-panel" role="dialog" aria-modal="true" aria-labelledby="fc-heading"/.test(html) &&
-  /id="fc-close-btn" onclick="closeFirstCardGuide\(\)" aria-label="Close"/.test(html));
-check("Tab stays inside the sheet", /id="fc-panel"[^>]*onkeydown="_fcTrapFocus\(event\)"/.test(html) && /last\.focus\(\)[\s\S]*first\.focus\(\)/.test(fn("_fcTrapFocus")));
-check("Escape closes it", /\["fc-overlay",function\(\)\{closeFirstCardGuide\(\);\}\]/.test(html));
+  /id="fcg-panel" role="dialog" aria-modal="true" aria-labelledby="fcg-heading"/.test(html) &&
+  /id="fcg-close-btn" onclick="closeFirstCardGuide\(\)" aria-label="Close"/.test(html));
+check("Tab stays inside the sheet", /id="fcg-panel"[^>]*onkeydown="_fcgTrapFocus\(event\)"/.test(html) && /last\.focus\(\)[\s\S]*first\.focus\(\)/.test(fn("_fcgTrapFocus")));
+check("Escape closes it", /\["fcg-overlay",function\(\)\{closeFirstCardGuide\(\);\}\]/.test(html));
 
+{
+  // The finish calls feature owns the _fc / fc- names (fcRender, _fcOn, .fc-note …):
+  // a guide that reused them redeclared its globals and restyled its sheet.
+  const mine = block("first-card") + block("first-card-ui");
+  const decl = [...mine.matchAll(/\n(?:var|function) ([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);   // top-level names
+  check("every name the guide declares is its own (fcg prefix, no finish-calls names)", decl.length > 5 && decl.every((n) => /^(_?fcg|_?FCG_|FIRST_CARD_GUIDE$|firstCardGuideAfterJoin$|openFirstCardGuide$|closeFirstCardGuide$|_fcg)/i.test(n)));
+  const outside = html.replace(block("first-card"), "").replace(block("first-card-ui"), "");
+  check("none of them is declared anywhere else", decl.every((n) => !new RegExp("(?:var|function)\\s+" + n.replace(/\$/g, "\\$") + "\\b").test(outside)));
+  check("its classes and ids are its own (fcg-)", !/["'.#]fc-/.test(mine) && /class="fcg-|"fcg-/.test(mine + html.slice(html.indexOf("<!-- 🥊 First card guide."), html.indexOf("<!-- 🥊 First card guide.") + 800)));
+}
 if (failures) { console.error(`\ncheck:firstcard — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:firstcard — all good");

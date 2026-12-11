@@ -299,27 +299,27 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 #recap-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #recap-overlay.open{display:flex}
 /* 🥊 First card guide (behind FIRST_CARD_GUIDE): one pick, saved, and when it locks. */
-#fc-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-#fc-overlay.open{display:flex}
-#fc-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;overflow-y:auto}
-.fc-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:fc}
-.fc-step{counter-increment:fc;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.fc-step::before{content:counter(fc);width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
-.fc-step.now{color:var(--text);font-weight:600}
-.fc-step.now::before{border-color:var(--gold);color:var(--gold)}
-.fc-step.done{color:var(--text)}
-.fc-step.done::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff}
-.fc-bout{background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:14px}
-.fc-ev{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.fc-q{font:700 16px var(--font-body);color:var(--text);margin-bottom:10px}
-.fc-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fc-side{min-height:64px;border-radius:12px;border:1px solid var(--border2);background:var(--btn-bg);color:var(--text);font:600 14px var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:8px}
-.fc-side-o{font-size:11px;color:var(--muted2);font-weight:500}
-.fc-picked{font:700 16px var(--font-body);color:var(--green)}
-.fc-save{font-size:13px;color:var(--muted2);margin-top:6px}
-.fc-save.ok{color:var(--text)}
-.fc-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
-.fc-acts{margin-top:14px;display:flex;flex-direction:column}
+#fcg-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#fcg-overlay.open{display:flex}
+#fcg-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;overflow-y:auto}
+.fcg-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:fc}
+.fcg-step{counter-increment:fc;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.fcg-step::before{content:counter(fc);width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.fcg-step.now{color:var(--text);font-weight:600}
+.fcg-step.now::before{border-color:var(--gold);color:var(--gold)}
+.fcg-step.done{color:var(--text)}
+.fcg-step.done::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff}
+.fcg-bout{background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:14px}
+.fcg-ev{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.fcg-q{font:700 16px var(--font-body);color:var(--text);margin-bottom:10px}
+.fcg-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcg-side{min-height:64px;border-radius:12px;border:1px solid var(--border2);background:var(--btn-bg);color:var(--text);font:600 14px var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:8px}
+.fcg-side-o{font-size:11px;color:var(--muted2);font-weight:500}
+.fcg-picked{font:700 16px var(--font-body);color:var(--green)}
+.fcg-save{font-size:13px;color:var(--muted2);margin-top:6px}
+.fcg-save.ok{color:var(--text)}
+.fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
+.fcg-acts{margin-top:14px;display:flex;flex-direction:column}
 #recap-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
 .rc-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
 .rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 2px}
@@ -11566,7 +11566,7 @@ function joinRoom(code){
 // 12, 2026): it changes nothing on fight night until it is switched on after
 // the card. A localStorage preview (ufc_fc_preview=1) lets it be tried first.
 var FIRST_CARD_GUIDE=false;
-function _fcOn(){
+function _fcgOn(){
   if(FIRST_CARD_GUIDE===true)return true;
   try{return localStorage.getItem("ufc_fc_preview")==="1";}catch(e){return false;}
 }
@@ -11575,7 +11575,7 @@ function _fcOn(){
 // event first while it is still open, and once the night is under way the
 // main event is the last to lock, so a late joiner still gets the big one.
 // `locked(ev,f)` is fightLocked in the app; a stub in check:firstcard.
-function fcNextOpen(events,locked){
+function fcgNextOpen(events,locked){
   for(var i=0;i<(events||[]).length;i++){
     var fs=(events[i]&&events[i].fights)||[];
     for(var j=0;j<fs.length;j++){
@@ -11589,28 +11589,28 @@ function fcNextOpen(events,locked){
 // server's lock time once it has one, else a segment opener at its bell,
 // else when the fight before it ends (with the segment's bell for scale).
 // d = {serverMs(ev,f), segMs(ev,t), fmt(ms)}: injected so this stays pure.
-var _FC_SEG={main:["main card","starts"],prelim:["prelims","start"],early:["early prelims","start"]};
-function fcLockText(ev,f,d){
+var _FCG_SEG={main:["main card","starts"],prelim:["prelims","start"],early:["early prelims","start"]};
+function fcgLockText(ev,f,d){
   var s=d.serverMs(ev,f);
   if(s!=null)return "Locks at "+d.fmt(s)+".";
-  var seg=_FC_SEG[boutSegmentKey(ev,f)],t=d.segMs(ev,boutSegmentTime(ev,f));
+  var seg=_FCG_SEG[boutSegmentKey(ev,f)],t=d.segMs(ev,boutSegmentTime(ev,f));
   var first=segmentRunOrder(ev,f).indexOf(f)<=0;
   if(first)return t==null?"Locks when the "+seg[0]+" "+seg[1]+".":"Locks at "+d.fmt(t)+", when the "+seg[0]+" "+seg[1]+".";
   return "Locks when the fight before it ends."+(t==null?"":" The "+seg[0]+" "+seg[1]+" at "+d.fmt(t)+".");
 }
 // first-card:end
 // first-card-ui:start
-var _fc={room:"",ei:-1,fi:-1,picked:"",saved:"",n:0,done:false};
-function _fcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-function _fcFmt(ms){return new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
-function _fcBout(){var ev=EVENTS[_fc.ei];return ev&&ev.fights[_fc.fi]?{ev:ev,f:ev.fights[_fc.fi]}:null;}
-function _fcHasPicks(ev){return ev.fights.some(function(f){return !!preds[pk(ev,f)];});}
+var _fcg={room:"",ei:-1,fi:-1,picked:"",saved:"",n:0,done:false};
+function _fcgEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _fcgFmt(ms){return new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function _fcgBout(){var ev=EVENTS[_fcg.ei];return ev&&ev.fights[_fcg.fi]?{ev:ev,f:ev.fights[_fcg.fi]}:null;}
+function _fcgHasPicks(ev){return ev.fights.some(function(f){return !!preds[pk(ev,f)];});}
 // After a successful join (joinRoom). Off with the switch; only for someone
 // with no pick yet on the card it would offer; never over another sheet.
 function firstCardGuideAfterJoin(r){
-  if(!_fcOn())return;
-  var at=fcNextOpen(EVENTS,fightLocked);
-  if(!at||_fcHasPicks(EVENTS[at.ei]))return;
+  if(!_fcgOn())return;
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  if(!at||_fcgHasPicks(EVENTS[at.ei]))return;
   var tries=0;
   (function attempt(){
     if(_anyOverlayOpen()&&tries++<40){setTimeout(attempt,1500);return;}
@@ -11619,16 +11619,16 @@ function firstCardGuideAfterJoin(r){
   })();
 }
 function openFirstCardGuide(room){
-  var at=fcNextOpen(EVENTS,fightLocked);
-  _fc={room:room||"",ei:at?at.ei:-1,fi:at?at.fi:-1,picked:"",saved:"",n:_fc.n+1,done:!at};
-  _fcRender();
-  document.getElementById("fc-overlay").classList.add("open");
-  try{var b=document.querySelector("#fc-body .fc-side");(b||document.getElementById("fc-close-btn")).focus();}catch(e){}
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  _fcg={room:room||"",ei:at?at.ei:-1,fi:at?at.fi:-1,picked:"",saved:"",n:_fcg.n+1,done:!at};
+  _fcgRender();
+  document.getElementById("fcg-overlay").classList.add("open");
+  try{var b=document.querySelector("#fcg-body .fcg-side");(b||document.getElementById("fcg-close-btn")).focus();}catch(e){}
 }
 // Keyboard focus stays in the sheet while it's open, both directions.
-function _fcTrapFocus(e){
+function _fcgTrapFocus(e){
   if(e.key!=="Tab")return;
-  var p=document.getElementById("fc-panel");if(!p)return;
+  var p=document.getElementById("fcg-panel");if(!p)return;
   var f=p.querySelectorAll("button:not([disabled])");
   if(!f.length)return;
   var first=f[0],last=f[f.length-1],a=document.activeElement;
@@ -11636,101 +11636,101 @@ function _fcTrapFocus(e){
   else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
 }
 function closeFirstCardGuide(){
-  var ov=document.getElementById("fc-overlay");
+  var ov=document.getElementById("fcg-overlay");
   if(ov)ov.classList.remove("open");
-  _fc.n++;   // stops a save check still in flight from writing to a closed sheet
+  _fcg.n++;   // stops a save check still in flight from writing to a closed sheet
 }
 // The bout on screen locked (or ended): move to the next open one and say so.
-function _fcReroute(){
-  var at=fcNextOpen(EVENTS,fightLocked);
-  if(at){_fc.ei=at.ei;_fc.fi=at.fi;toast("That fight just locked, so here's the next open one");}
-  else _fc.done=true;
-  _fcRender();
+function _fcgReroute(){
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  if(at){_fcg.ei=at.ei;_fcg.fi=at.fi;toast("That fight just locked, so here's the next open one");}
+  else _fcg.done=true;
+  _fcgRender();
 }
-function _fcTap(side){
-  var b=_fcBout();
-  if(!b||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcReroute();return;}
-  var ei=_fc.ei,fi=_fc.fi,n=_fc.n,ov=document.getElementById("fc-overlay");
+function _fcgTap(side){
+  var b=_fcgBout();
+  if(!b||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcgReroute();return;}
+  var ei=_fcg.ei,fi=_fcg.fi,n=_fcg.n,ov=document.getElementById("fcg-overlay");
   var name=side===0?b.f.f1.n:b.f.f2.n;
   // Sign-in and the name prompt open their own sheets: step aside for them.
   var away=!_sessEmail()||!userName||_termsNeeded;
   if(away)ov.classList.remove("open");
   checkName(function(){
-    if(n!==_fc.n)return;
+    if(n!==_fcg.n)return;
     if(away)ov.classList.add("open");
     // Sign-in can take minutes, and the bout can lock while it's up. Check
     // again here, where the pick is actually made, not only at the tap.
-    if(ei!==_fc.ei||fi!==_fc.fi||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcReroute();return;}
+    if(ei!==_fcg.ei||fi!==_fcg.fi||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcgReroute();return;}
     var ri=_regIdxMap&&_regIdxMap[ei+"|"+fi];
-    if(ri==null){_fcReroute();return;}
+    if(ri==null){_fcgReroute();return;}
     if(preds[pk(b.ev,b.f)]!==name)pick(ri,side);
     if(preds[pk(b.ev,b.f)]!==name)return;   // pick() said no (and toasted why)
-    _fc.picked=name;_fc.saved="phone";_fcRender();
-    _fcConfirm(b.ev,b.f,name,n,0);
+    _fcg.picked=name;_fcg.saved="phone";_fcgRender();
+    _fcgConfirm(b.ev,b.f,name,n,0);
   });
 }
 // "Saved" means the account has it: read the row back, with a few slow
 // retries for a weak signal. Until then (or if it never answers) it says
 // what's true: the pick is on this phone and goes up when it can.
-var FC_CONFIRM_MS=[1500,3000,6000];
-function _fcConfirm(ev,f,name,n,i){
-  if(i>=FC_CONFIRM_MS.length){if(n===_fc.n){_fc.saved="pending";_fcRender();}return;}
+var FCG_CONFIRM_MS=[1500,3000,6000];
+function _fcgConfirm(ev,f,name,n,i){
+  if(i>=FCG_CONFIRM_MS.length){if(n===_fcg.n){_fcg.saved="pending";_fcgRender();}return;}
   setTimeout(function(){
-    if(n!==_fc.n)return;
+    if(n!==_fcg.n)return;
     var q="?user_id=eq."+encodeURIComponent(USER_ID)+"&event_date=eq."+encodeURIComponent(ev.date)+
       "&f1=eq."+encodeURIComponent(f.f1.n)+"&f2=eq."+encodeURIComponent(f.f2.n)+"&select=pick"+PICKS_UFC;
     _authReady.then(function(){return fetch(SUPABASE_URL+"/rest/v1/picks"+q,{headers:_sbHeaders()});})
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){
-        if(n!==_fc.n)return;
-        if(rows&&rows[0]&&nmEq(rows[0].pick,name)){_fc.saved="account";_fcRender();}
-        else _fcConfirm(ev,f,name,n,i+1);
+        if(n!==_fcg.n)return;
+        if(rows&&rows[0]&&nmEq(rows[0].pick,name)){_fcg.saved="account";_fcgRender();}
+        else _fcgConfirm(ev,f,name,n,i+1);
       })
-      .catch(function(){_fcConfirm(ev,f,name,n,i+1);});
-  },FC_CONFIRM_MS[i]);
+      .catch(function(){_fcgConfirm(ev,f,name,n,i+1);});
+  },FCG_CONFIRM_MS[i]);
 }
-function _fcRender(){
-  var body=document.getElementById("fc-body"),head=document.getElementById("fc-heading");
+function _fcgRender(){
+  var body=document.getElementById("fcg-body"),head=document.getElementById("fcg-heading");
   if(!body)return;
   body.textContent="";
-  head.textContent=_fc.room?"You're in "+_fc.room+" 👥":"Your first pick 🥊";
-  var b=_fc.done?null:_fcBout(),picked=!!_fc.picked;
-  var steps=_fcEl("ol","fc-steps");
-  [[_fc.room?"Joined "+_fc.room:"Signed in",true],["Pick a winner",picked],["See it saved and when it locks",_fc.saved==="account"]]
-    .forEach(function(s,i){var li=_fcEl("li","fc-step"+(s[1]?" done":(i===(picked?2:1)?" now":"")),s[0]);steps.appendChild(li);});
+  head.textContent=_fcg.room?"You're in "+_fcg.room+" 👥":"Your first pick 🥊";
+  var b=_fcg.done?null:_fcgBout(),picked=!!_fcg.picked;
+  var steps=_fcgEl("ol","fcg-steps");
+  [[_fcg.room?"Joined "+_fcg.room:"Signed in",true],["Pick a winner",picked],["See it saved and when it locks",_fcg.saved==="account"]]
+    .forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":(i===(picked?2:1)?" now":"")),s[0]);steps.appendChild(li);});
   body.appendChild(steps);
   if(!b){
-    body.appendChild(_fcEl("div","fc-note","Every fight on the card is locked or over, so you're set for the next one. Your room's board is on Ranks."));
+    body.appendChild(_fcgEl("div","fcg-note","Every fight on the card is locked or over, so you're set for the next one. Your room's board is on Ranks."));
     return;
   }
-  var card=_fcEl("div","fc-bout");
-  card.appendChild(_fcEl("div","fc-ev",String(b.ev.name||"").replace("UFC Fight Night: ","")+(b.f.lbl?" · "+b.f.lbl:"")));
-  var lock=fcLockText(b.ev,b.f,{serverMs:_serverLockMs,segMs:_segMs,fmt:_fcFmt});
+  var card=_fcgEl("div","fcg-bout");
+  card.appendChild(_fcgEl("div","fcg-ev",String(b.ev.name||"").replace("UFC Fight Night: ","")+(b.f.lbl?" · "+b.f.lbl:"")));
+  var lock=fcgLockText(b.ev,b.f,{serverMs:_serverLockMs,segMs:_segMs,fmt:_fcgFmt});
   if(!picked){
-    card.appendChild(_fcEl("div","fc-q","Who wins?"));
-    var row=_fcEl("div","fc-sides");
+    card.appendChild(_fcgEl("div","fcg-q","Who wins?"));
+    var row=_fcgEl("div","fcg-sides");
     [b.f.f1,b.f.f2].forEach(function(x,side){
-      var btn=_fcEl("button","fc-side");btn.type="button";
-      btn.appendChild(_fcEl("span","fc-side-n",x.n));
+      var btn=_fcgEl("button","fcg-side");btn.type="button";
+      btn.appendChild(_fcgEl("span","fcg-side-n",x.n));
       var o=b.f.odds&&(side===0?b.f.odds.f1:b.f.odds.f2);
-      if(typeof o==="number")btn.appendChild(_fcEl("span","fc-side-o",fmtOdds(o)));
-      btn.onclick=function(){_fcTap(side);};
+      if(typeof o==="number")btn.appendChild(_fcgEl("span","fcg-side-o",fmtOdds(o)));
+      btn.onclick=function(){_fcgTap(side);};
       row.appendChild(btn);
     });
     card.appendChild(row);
-    card.appendChild(_fcEl("div","fc-note",lock+" You can change it until then."));
+    card.appendChild(_fcgEl("div","fcg-note",lock+" You can change it until then."));
   }else{
-    card.appendChild(_fcEl("div","fc-picked","✓ "+_fc.picked+" to win"));
-    var sv=_fc.saved==="account"?"Saved to your account, so it's on every phone you sign in on.":
-           _fc.saved==="pending"?"Saved on this phone. It goes up to your account as soon as you have signal.":
+    card.appendChild(_fcgEl("div","fcg-picked","✓ "+_fcg.picked+" to win"));
+    var sv=_fcg.saved==="account"?"Saved to your account, so it's on every phone you sign in on.":
+           _fcg.saved==="pending"?"Saved on this phone. It goes up to your account as soon as you have signal.":
            "Saved on this phone, checking your account…";
-    card.appendChild(_fcEl("div","fc-save"+(_fc.saved==="account"?" ok":""),sv));
-    card.appendChild(_fcEl("div","fc-note",lock));
+    card.appendChild(_fcgEl("div","fcg-save"+(_fcg.saved==="account"?" ok":""),sv));
+    card.appendChild(_fcgEl("div","fcg-note",lock));
   }
   body.appendChild(card);
   if(picked){
-    var acts=_fcEl("div","fc-acts");
-    var more=_fcEl("button","wn-btn","Pick the rest of the card");more.type="button";more.onclick=function(){closeFirstCardGuide();};
+    var acts=_fcgEl("div","fcg-acts");
+    var more=_fcgEl("button","wn-btn","Pick the rest of the card");more.type="button";more.onclick=function(){closeFirstCardGuide();};
     acts.appendChild(more);body.appendChild(acts);
   }
 }
@@ -17406,7 +17406,7 @@ function closeInstall(){document.getElementById("install-overlay").classList.rem
 var _escClosers=[
   ["aiConsentBg",function(){_aiConsentAnswer(false);}],
   // First: FightBot opens on top of Ranks, so Escape closes it before the board.
-  ["fc-overlay",function(){closeFirstCardGuide();}],
+  ["fcg-overlay",function(){closeFirstCardGuide();}],
   ["botModal",function(){closeBot();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
@@ -18014,13 +18014,13 @@ document.addEventListener("DOMContentLoaded",function(){
 </div>
 <!-- 🥊 First card guide. Off until FIRST_CARD_GUIDE is switched on (after
      UFC 335). User-dismissable: the X, Escape, and "Pick the rest". -->
-<div id="fc-overlay">
-  <div id="fc-panel" role="dialog" aria-modal="true" aria-labelledby="fc-heading" onkeydown="_fcTrapFocus(event)">
+<div id="fcg-overlay">
+  <div id="fcg-panel" role="dialog" aria-modal="true" aria-labelledby="fcg-heading" onkeydown="_fcgTrapFocus(event)">
     <div class="wn-hdr">
-      <div class="wn-title" id="fc-heading">Your first pick 🥊</div>
-      <button type="button" class="wn-close" id="fc-close-btn" onclick="closeFirstCardGuide()" aria-label="Close">&#x2715;</button>
+      <div class="wn-title" id="fcg-heading">Your first pick 🥊</div>
+      <button type="button" class="wn-close" id="fcg-close-btn" onclick="closeFirstCardGuide()" aria-label="Close">&#x2715;</button>
     </div>
-    <div id="fc-body"></div>
+    <div id="fcg-body"></div>
   </div>
 </div>
 <!-- Locked like What's New: no backdrop-click, no Escape. The only ways out
