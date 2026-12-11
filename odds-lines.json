@@ -2,22 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Dwight Joseph",
-   "b": "Raphael Uchegbu",
-   "a_odds": -114,
-   "b_odds": -105,
-   "commence_time": "2026-12-12T05:00:00Z",
-   "seen_at": "2026-12-10T20:20:28Z"
-  },
-  {
-   "a": "Juliet Ukah",
-   "b": "Benita van Rooij",
-   "a_odds": -125,
-   "b_odds": 105,
-   "commence_time": "2026-12-12T05:00:00Z",
-   "seen_at": "2026-12-10T09:30:36Z"
-  },
-  {
    "a": "Bahram Rajabzadeh",
    "b": "Sina Karimian",
    "a_odds": -1000,
@@ -58,6 +42,22 @@
    "seen_at": "2026-12-10T22:25:30Z"
   },
   {
+   "a": "Juliet Ukah",
+   "b": "Benita van Rooij",
+   "a_odds": -125,
+   "b_odds": 105,
+   "commence_time": "2026-12-12T19:55:00Z",
+   "seen_at": "2026-12-11T02:29:40Z"
+  },
+  {
+   "a": "Dwight Joseph",
+   "b": "Raphael Uchegbu",
+   "a_odds": -114,
+   "b_odds": -105,
+   "commence_time": "2026-12-12T20:20:00Z",
+   "seen_at": "2026-12-11T02:29:40Z"
+  },
+  {
    "a": "Roque Conceicao",
    "b": "Nilson Rojas",
    "a_odds": -218,
@@ -92,18 +92,18 @@
   {
    "a": "Chris Gutierrez",
    "b": "Cody Haddon",
-   "a_odds": 263,
-   "b_odds": -347,
+   "a_odds": 265,
+   "b_odds": -343,
    "commence_time": "2026-12-13T00:00:00Z",
-   "seen_at": "2026-12-10T01:00:38Z"
+   "seen_at": "2026-12-11T02:29:40Z"
   },
   {
    "a": "Chris Padilla",
    "b": "Chase Hooper",
-   "a_odds": -188,
-   "b_odds": 151,
+   "a_odds": -186,
+   "b_odds": 152,
    "commence_time": "2026-12-13T00:00:00Z",
-   "seen_at": "2026-12-10T03:05:28Z"
+   "seen_at": "2026-12-11T02:29:40Z"
   },
   {
    "a": "Quentin Pasley",
@@ -116,10 +116,10 @@
   {
    "a": "Kyler Phillips",
    "b": "Ethyn Ewing",
-   "a_odds": 220,
-   "b_odds": -284,
+   "a_odds": 222,
+   "b_odds": -281,
    "commence_time": "2026-12-13T01:45:00Z",
-   "seen_at": "2026-12-10T20:20:28Z"
+   "seen_at": "2026-12-11T02:29:40Z"
   },
   {
    "a": "Joseph Pyfer",
@@ -132,10 +132,10 @@
   {
    "a": "Damian Pinas",
    "b": "Christopher Ewert",
-   "a_odds": -1260,
-   "b_odds": 703,
+   "a_odds": -1243,
+   "b_odds": 713,
    "commence_time": "2026-12-13T02:15:00Z",
-   "seen_at": "2026-12-10T18:10:28Z"
+   "seen_at": "2026-12-11T02:29:40Z"
   },
   {
    "a": "King Green",
