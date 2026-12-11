@@ -18574,8 +18574,10 @@ function wifiResyncPlan(list,rows,unsent){
 // change goes through wifiResyncPlan; otherwise a pick the account has no row
 // for is sent (unless this phone knew a stored row, `base`, that's now gone:
 // removed on another device), a row under an old spelling or corner order
-// holding the same pick is re-sent so it moves to the card's spelling, and any
-// other stored row is left alone (it's the same pick, or a newer one).
+// holding the same pick is re-sent so it moves to the card's spelling, a row
+// holding a different pick is the newer one and is copied to this phone
+// ("keep"), so a later method or lock change here can't send the old pick
+// back, and a row with the same pick is left alone.
 function startupSyncPlan(items,rows,unsent,mine,base){
   var out={send:[],keep:[],done:[]};
   (items||[]).forEach(function(x){
@@ -18587,7 +18589,8 @@ function startupSyncPlan(items,rows,unsent,mine,base){
     }
     (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
     if(!r){if(!(base||{})[k])out.send.push(x);return;}
-    if((r.f1!==x.f.f1.n||r.f2!==x.f.f2.n)&&nmEq(r.pick,mine[k]))out.send.push(x);
+    if(!nmEq(r.pick,mine[k]))out.keep.push({x:x,row:r});
+    else if(r.f1!==x.f.f1.n||r.f2!==x.f.f2.n)out.send.push(x);
   });
   return out;
 }

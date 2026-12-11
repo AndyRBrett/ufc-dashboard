@@ -98,12 +98,13 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
     const mineS = { [K]: "A", "2026-12-12|C|D": "C", "2026-12-12|G|H": "G" };
     const names = (xs) => xs.map((x) => (x.x || x).f.f1.n).join();
     let p = ctx.startupSyncPlan(two, [row("B", T1), { event_date: "2026-12-12", f1: "C", f2: "D", pick: "C", updated_at: TOLD }], {}, mineS, {});
-    check("app start, Dot's case: a stored pick that differs, with no change pending here, is left alone; the same pick isn't re-sent; one with no row goes up",
-      names(p.send) === "G" && p.keep.length === 0 && p.done.length === 0);
+    check("app start, Dot's case: a stored pick that differs, with no change pending here, isn't sent but copied here; the same pick isn't re-sent; one with no row goes up",
+      names(p.send) === "G" && names(p.keep) === "A" && p.keep[0].row.pick === "B" && p.done.length === 0);
     p = ctx.startupSyncPlan(two, [], {}, mineS, { [K]: TOLD });
     check("app start: a pick this phone knew was stored and is now gone isn't put back", names(p.send) === "C,G");
     p = ctx.startupSyncPlan(two, [{ event_date: "2026-12-12", f1: "D", f2: "C", pick: "C", updated_at: TOLD }, { event_date: "2026-12-12", f1: "H", f2: "G", pick: "H", updated_at: TOLD }], {}, mineS, { [K]: TOLD });
-    check("app start: a row in the old corner order with the same pick is re-sent (moves to the card's order); with a different pick it's left", names(p.send) === "C");
+    check("app start: a row in the old corner order with the same pick is re-sent (moves to the card's order); with a different pick it's copied here",
+      names(p.send) === "C" && names(p.keep) === "G" && p.keep[0].row.pick === "H");
     p = ctx.startupSyncPlan(two, [row("B", TOLD)], { [K]: { at: T0, base: TOLD } }, mineS, {});
     check("app start: a change pending here goes through the resync plan (sent when the row is the one it was based on)", names(p.send).startsWith("A"));
     p = ctx.startupSyncPlan(two, [row("B", T1)], { [K]: { at: T0, base: TOLD } }, mineS, {});
