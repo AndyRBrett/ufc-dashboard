@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T18:40:50Z",
+  "generated_at": "2026-12-11T18:45:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27359,7 +27359,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27390,6 +27390,11 @@
               "at": "2026-12-11T14:40:55Z",
               "f1_odds": 213,
               "f2_odds": -269
+            },
+            {
+              "at": "2026-12-11T18:45:52Z",
+              "f1_odds": 212,
+              "f2_odds": -267
             }
           ],
           "open": {
@@ -27955,7 +27960,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": 202,
         "close": null,
         "clv": null
@@ -31424,7 +31429,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -258,
         "close": null,
         "clv": null
