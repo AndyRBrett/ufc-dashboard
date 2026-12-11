@@ -46,6 +46,10 @@
 <link rel="icon" type="image/png" href="icon-192-v3.png">
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Open the connection to the picks database while the page is still
+     parsing: on a phone that's a DNS lookup plus a TLS handshake (often
+     several hundred ms on cell) off the first pick load. -->
+<link rel="preconnect" href="https://gkccophrdqtqcowmblre.supabase.co" crossorigin>
 <style id="fonts">
 @font-face{font-family:'Great Vibes';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/great-vibes-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2212,U+FEFF,U+FFFD}
 @font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/bebas-neue-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -17916,6 +17920,51 @@ if('serviceWorker'in navigator){
   window.addEventListener('online',hide);
   if(navigator.onLine===false)show();
 })();
+// weak-wifi:start
+// 📶 Weak-signal pick resync. A pick made with no signal is saved on the phone
+// (save()) but its upload fails and nothing tries again until the next launch
+// or sign-in, so on a patchy venue connection it can sit there until the bout
+// locks and never score. When the connection comes back (the online event, or
+// the app coming back to the screen after it was offline), this re-sends
+// every pick on a bout that is still open. The upload is the app's own
+// syncPick, an idempotent upsert, so re-sending a pick the server already has
+// changes nothing. Behind WEAK_WIFI_RESYNC, OFF through UFC 335 (Sat Dec 12,
+// 2026) because it sits on the pick path; switch it on after the card.
+var WEAK_WIFI_RESYNC=false,WIFI_RESYNC_GAP_MS=60000;
+var _wifiWasOffline=false,_wifiLastResync=0;
+function _wifiOn(){
+  if(WEAK_WIFI_RESYNC===true)return true;
+  try{return localStorage.getItem("ufc_wifi_preview")==="1";}catch(e){return false;}
+}
+// The picks worth re-sending: this phone's picks on bouts that aren't over
+// or locked. `open(ev,f)` is !fightLocked in the app; a stub in the check.
+function wifiResyncList(events,mine,open){
+  var out=[];
+  (events||[]).forEach(function(ev){
+    (ev.fights||[]).forEach(function(f){
+      if(!f||!f.f1||!f.f2||boutDecided(f))return;
+      if(mine[pk(ev,f)]&&open(ev,f))out.push({ev:ev,f:f});
+    });
+  });
+  return out;
+}
+function wifiResync(now){
+  if(!_wifiOn()||!userName||navigator.onLine===false)return null;
+  if(now-_wifiLastResync<WIFI_RESYNC_GAP_MS)return null;
+  _wifiLastResync=now;
+  var list=wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);});
+  if(!list.length)return null;
+  return Promise.all(list.map(function(x){return syncPick(x.ev,x.f,false).catch(function(){return null;});}))
+    .then(function(){toast("Back online. Your picks are up to date ✓");});
+}
+window.addEventListener('offline',function(){_wifiWasOffline=true;});
+window.addEventListener('online',function(){if(_wifiWasOffline){_wifiWasOffline=false;wifiResync(Date.now());}});
+document.addEventListener('visibilitychange',function(){
+  // A phone that lost signal in a pocket can come back without an online
+  // event reaching a suspended page, so the return to the screen counts too.
+  if(document.visibilityState==='visible'&&_wifiWasOffline&&navigator.onLine!==false){_wifiWasOffline=false;wifiResync(Date.now());}
+});
+// weak-wifi:end
 // If opened via notification tap when app was closed, the SW hands the tap
 // payload over through the 'ufc-tap' cache (consumed once here); URL params are
 // the legacy fallback for an old SW or a payload that fit in the URL. Note
