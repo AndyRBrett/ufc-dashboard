@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-11T00:35:46Z",
+ "generated_at": "2026-12-11T02:45:51Z",
  "promotions": [
   {
    "id": "pfl",
@@ -373,8 +373,8 @@
      "round": null
     },
     {
-     "a": "Jan Ciepowski",
-     "b": "Mauricio Partida",
+     "a": "Mauricio Partida",
+     "b": "Luciano Pereira",
      "label": "",
      "division": "Bantamweight",
      "title": false,
