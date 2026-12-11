@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-10T22:25:56Z",
+ "generated_at": "2026-12-11T00:35:46Z",
  "promotions": [
   {
    "id": "pfl",
@@ -51,7 +51,7 @@
     },
     {
      "a": "Ahmed Albrahim",
-     "b": "Hassan Ahmed Mohamed",
+     "b": "Musab Al-Farqani",
      "label": "",
      "division": "Welterweight",
      "title": false,
@@ -87,17 +87,6 @@
      "b": "Moaz Altadmori",
      "label": "",
      "division": "Catchweight (150 Lb)",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Fatima Al Ammari",
-     "b": "Anna Wakim",
-     "label": "",
-     "division": "Catchweight (139 Lb) (Amateur)",
      "title": false,
      "odds": null,
      "winner": "",
