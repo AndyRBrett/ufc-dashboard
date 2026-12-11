@@ -18579,7 +18579,8 @@ function wifiTidyUnsent(events,mine,locked){
   var uid=_pickUid();
   Object.keys(m).forEach(function(k){
     if(!seen[k]){delete m[k];n++;}
-    else if(uid&&m[k].uid!==uid){m[k].base=null;m[k].uid=uid;n++;}   // made under another account: its stamp says nothing here
+    else if(uid&&m[k].uid&&m[k].uid!==uid){m[k].base=null;m[k].uid=uid;n++;}   // made under another account: its stamp says nothing here
+    else if(uid&&!m[k].uid){m[k].uid=uid;n++;}   // saved before entries carried an account: same phone, keep its stamp
   });
   if(n)_unsentSave();
   // Stored stamps matter only while a bout is open.

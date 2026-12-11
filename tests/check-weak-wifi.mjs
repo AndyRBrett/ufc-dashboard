@@ -146,6 +146,12 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
   b4._unsentMap()[K] = { at: T0, base: TOLD, uid: "u0" };
   b4.wifiTidyUnsent([ev], { [K]: "A" }, () => false);
   check("a change made under another account keeps going up, without that account's stamp", b4._unsentMap()[K].base === null && b4._unsentMap()[K].uid === "u1");
+  const b5 = phone("u1");
+  b5._unsentMap()[K] = { at: T0, base: TOLD };   // saved by the version before entries carried an account
+  b5.wifiTidyUnsent([ev], { [K]: "A" }, () => false);
+  const p5 = b5.startupSyncPlan(item, [], b5._unsentMap(), { [K]: "A" }, b5._baseMap());
+  check("an unsent change saved before the update keeps its stamp, so a pick cleared elsewhere still isn't put back",
+    b5._unsentMap()[K].base === TOLD && b5._unsentMap()[K].uid === "u1" && p5.send.length === 0 && p5.keep.length === 1 && p5.keep[0].row === null);
   b4._baseSet("2026-12-05|X|Y", T0);
   b4.wifiTidyUnsent([ev], {}, (e, f) => f.f1.n === "A");
   check("stamps for a locked bout or an old card are dropped", !("2026-12-05|X|Y" in b4._baseMap()) && !(K in b4._baseMap()));
