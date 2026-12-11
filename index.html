@@ -11408,20 +11408,21 @@ function myCardHistory(rows,myBase){
 // Lucky charm: the fighter you've picked to win most often who's never let
 // you down (2+ wins). Kryptonite: the fighter who beat your pick most often
 // (2+ times). Most picked: your top five, with your record backing them.
+// Names go through nmKey, so a corrected spelling (FIGHTER_ALIASES) is one fighter.
 function myFighterLedger(h){
   if(!h||!h.cards)return null;
   var mine=Object.create(null),against=Object.create(null),n=0;
   h.cards.forEach(function(c){
     (c.resolved||[]).forEach(function(p){
       if(p.result!==true&&p.result!==false)return;
-      var k=_nmFold(p.pick);if(!k)return;
-      var other=_nmFold(p.f1)===k?p.f2:(_nmFold(p.f2)===k?p.f1:"");
+      var k=nmKey(p.pick);if(!k)return;
+      var other=nmEq(p.f1,p.pick)?p.f2:(nmEq(p.f2,p.pick)?p.f1:"");
       var m=mine[k]||(mine[k]={name:p.pick,picks:0,wins:0,losses:0,last:""});
       m.picks++;if(p.result)m.wins++;else m.losses++;
       if(c.date>=m.last){m.last=c.date;m.name=p.pick;}
       n++;
       if(!p.result&&other){
-        var ok=_nmFold(other),a=against[ok]||(against[ok]={name:other,times:0,last:""});
+        var ok=nmKey(other),a=against[ok]||(against[ok]={name:other,times:0,last:""});
         a.times++;if(c.date>=a.last){a.last=c.date;a.name=other;}
       }
     });

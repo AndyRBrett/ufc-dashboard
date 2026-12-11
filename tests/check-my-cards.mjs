@@ -167,6 +167,14 @@ check("average finish is the finished cards' average", h.avgFinish === Math.roun
   check("kryptonite is the fighter who beat your pick twice", sl.bane && sl.bane.name === "Merab Dvalishvili" && sl.bane.times === 2);
   check("a draw or no contest counts for nothing", sl.picks === 5 && !sl.top.some((m) => m.name === "Jon Jones"));
   check("most picked comes first, with your record", sl.top[0].name === "Ilia Topuria" && sl.top[0].picks === 3);
+  ctx.setNameAliases({ "Nicole Caliari": "Nicolle Caliari" });
+  const al = ctx.myFighterLedger({ cards: [
+    { date: "2026-02-01", resolved: [rp(0, "Nicole Caliari", "A B", "Nicole Caliari", true), rp(0, "Nicole Caliari", "C D", "C D", false)] },
+    { date: "2026-04-01", resolved: [rp(0, "Nicolle Caliari", "E F", "Nicolle Caliari", true), rp(0, "G H", "Nicolle Caliari", "G H", false)] },
+  ] });
+  ctx.setNameAliases(null);
+  check("a corrected spelling is one fighter (FIGHTER_ALIASES), for picks and kryptonite",
+    al.top[0].picks === 2 && al.top[0].wins === 2 && al.lucky && al.lucky.name === "Nicolle Caliari" && al.bane && al.bane.times === 2);
   check("no scored picks, no section", ctx.myFighterLedger({ cards: [{ date: "x", resolved: [] }] }) === null && ctx.myFighterLedger(null) === null);
   check("the sheet shows your fighters, as text", /myFighterLedger\(h\)/.test(fn("renderMyCards")) && !/innerHTML/.test(block("my-fighters")));
 }
