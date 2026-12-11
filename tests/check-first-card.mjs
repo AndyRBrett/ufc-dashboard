@@ -82,8 +82,9 @@ check("no clock on the card: no made-up time",
   ctx.fcgLockText({ ...ppv, time: "TBD" }, ppv.fights[2], { ...deps(null), segMs: () => null }) === "Locks when the main card starts.");
 
 // --- the switch --------------------------------------------------------------
-// OFF through UFC 335 (Sat Dec 12, 2026). Flip this check with the switch.
-check("FIRST_CARD_GUIDE ships off", /\nvar FIRST_CARD_GUIDE=false;\n/.test(block("first-card")) && ctx.FIRST_CARD_GUIDE === false);
+// Switched ON Fri Dec 11, 2026 at Andy's word. Flip this check with the switch.
+check("FIRST_CARD_GUIDE ships on", /\nvar FIRST_CARD_GUIDE=true;\n/.test(block("first-card")) && ctx.FIRST_CARD_GUIDE === true && ctx._fcgOn() === true);
+ctx.FIRST_CARD_GUIDE = false;
 check("off means off: no preview flag, no guide", ctx._fcgOn() === false);
 ctx.localStorage = { getItem: (k) => (k === "ufc_fc_preview" ? "1" : null) };
 check("the localStorage preview turns it on for one phone", ctx._fcgOn() === true);

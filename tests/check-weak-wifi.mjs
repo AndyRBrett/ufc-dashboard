@@ -55,8 +55,9 @@ check("nothing to send is an empty list", ctx.wifiResyncList([ev], {}, () => tru
 check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x", fights: [{ f1: { n: "Solo" } }] }], { "x|Solo|undefined": "Solo" }, () => true).length === 0);
 
 // --- the switch --------------------------------------------------------------
-// OFF through UFC 335 (Sat Dec 12, 2026). Flip this check with the switch.
-check("WEAK_WIFI_RESYNC ships off", /\nvar WEAK_WIFI_RESYNC=false,/.test(block("weak-wifi")) && ctx.WEAK_WIFI_RESYNC === false);
+// Switched ON Fri Dec 11, 2026 at Andy's word. Flip this check with the switch.
+check("WEAK_WIFI_RESYNC ships on", /\nvar WEAK_WIFI_RESYNC=true,/.test(block("weak-wifi")) && ctx.WEAK_WIFI_RESYNC === true && ctx._wifiOn() === true);
+ctx.WEAK_WIFI_RESYNC = false;
 check("the switch can't be turned on by a date or a remote value", !/Date\.now|new Date|fetch\(/.test(fn("_wifiOn")));
 ctx.localStorage = { getItem: (k) => (k === "ufc_wifi_preview" ? "1" : null) };
 check("the localStorage preview turns it on for one phone", ctx._wifiOn() === true);
@@ -79,6 +80,7 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
     });
     vm.runInContext(fn("boutDecided") + fn("pk"), c);
     vm.runInContext(block("weak-wifi"), c);
+    c.WEAK_WIFI_RESYNC = false;   // the preview flag decides, so off can be tested
     lastCtx = c;
     return c;
   };
@@ -134,6 +136,7 @@ check("the picks database connection is opened early (preconnect, in the CSP)",
     });
     vm.runInContext(fn("boutDecided") + fn("pk"), c);
     vm.runInContext(block("weak-wifi"), c);
+    c.WEAK_WIFI_RESYNC = false;   // the preview flag decides, so off can be tested
     return c;
   };
   const K = "2026-12-12|A|B", K2 = "2026-12-12|C|D";
@@ -182,7 +185,7 @@ check("with the switch off the upload asks for exactly what it did before", /ret
 check("only confirmed picks count: the countdown counts only stored picks with drafts beside, and the pick list says a missed one didn't count",
   /if\(mine&&!st\)picked\+\+;/.test(html) && /" draft\)":" drafts\)"/.test(html) && /bdg\.textContent="Didn't count"/.test(html));
 check("the bout row shows the status line under the pick buttons", /var sendNote=myPick\?pickSendLine\(key\):null;if\(sendNote\)row\.appendChild\(sendNote\);/.test(html));
-check("the honest status rides the same switch, off through UFC 335", /function pickSentNote\(key,ok,v,fresh\)\{\n {2}if\(!key\|\|!_wifiOn\(\)\)return;/.test(html) && /if\(!key\|\|!_wifiOn\(\)\)return "";/.test(html));
+check("the honest status rides the same switch as the resync", /function pickSentNote\(key,ok,v,fresh\)\{\n {2}if\(!key\|\|!_wifiOn\(\)\)return;/.test(html) && /if\(!key\|\|!_wifiOn\(\)\)return "";/.test(html));
 
 if (failures) { console.error(`\ncheck:wifi — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:wifi — all good");

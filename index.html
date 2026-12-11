@@ -11816,10 +11816,10 @@ function joinRoom(code){
 // first-card:start
 // 🥊 First card guide: right after someone joins a room, walk them through
 // one pick: the next open bout, two buttons, then "saved" and when that bout
-// locks. Behind FIRST_CARD_GUIDE, which stays OFF through UFC 335 (Sat Dec
-// 12, 2026): it changes nothing on fight night until it is switched on after
-// the card. A localStorage preview (ufc_fc_preview=1) lets it be tried first.
-var FIRST_CARD_GUIDE=false;
+// locks. Behind FIRST_CARD_GUIDE, switched ON Fri Dec 11, 2026 at Andy's word
+// (ahead of UFC 335); set it false to turn the guide off again. The
+// localStorage preview (ufc_fc_preview=1) still turns it on for one phone.
+var FIRST_CARD_GUIDE=true;
 function _fcgOn(){
   if(FIRST_CARD_GUIDE===true)return true;
   try{return localStorage.getItem("ufc_fc_preview")==="1";}catch(e){return false;}
@@ -18413,9 +18413,9 @@ if('serviceWorker'in navigator){
 // the app coming back to the screen after it was offline), this re-sends
 // every pick on a bout that is still open. The upload is the app's own
 // syncPick, an idempotent upsert, so re-sending a pick the server already has
-// changes nothing. Behind WEAK_WIFI_RESYNC, OFF through UFC 335 (Sat Dec 12,
-// 2026) because it sits on the pick path; switch it on after the card.
-var WEAK_WIFI_RESYNC=false,WIFI_RESYNC_GAP_MS=60000;
+// changes nothing. Behind WEAK_WIFI_RESYNC, switched ON Fri Dec 11, 2026 at
+// Andy's word (ahead of UFC 335); set it false to turn it off again.
+var WEAK_WIFI_RESYNC=true,WIFI_RESYNC_GAP_MS=60000;
 // Offline from the start counts too: an installed app opened from its cache
 // with no signal never sees an offline event, but its picks still need to go up.
 var _wifiWasOffline=typeof navigator!=="undefined"&&navigator.onLine===false,_wifiLastResync=0,_wifiTimer=null,_wifiWarned=false;
@@ -18490,7 +18490,7 @@ document.addEventListener('visibilitychange',function(){
 // stored row coming back, not just an ok: picks_enforce_lock answers ok with
 // nothing stored after the lock. Kept on the phone (ufc_pick_sent): key ->
 // {s:"draft"|"missed", v:the selection}; a confirmed pick has no entry.
-// Behind _wifiOn(), the same switch as the resync, OFF through UFC 335.
+// Behind _wifiOn(), the same switch as the resync (on since Dec 11, 2026).
 var PICK_SENT_KEY="ufc_pick_sent",PICK_SLOW_MS=4000;
 var _pickSent=null,_pickFlying={},_pickRedraw=null;
 function _pickSentMap(){
