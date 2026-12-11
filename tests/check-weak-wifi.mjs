@@ -78,6 +78,21 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
   check("a pick this phone knew was stored is gone (removed on another device): don't put it back", plan([], { at: T0, base: TOLD }) === "keep");
   check("a row for another bout or card doesn't count",
     plan([{ event_date: "2026-12-12", f1: "C", f2: "D", pick: "C", updated_at: T1 }, { event_date: "2026-12-05", f1: "A", f2: "B", pick: "B", updated_at: T1 }], { at: T0, base: null }) === "send");
+  {
+    vm.runInContext("var _pickUnsentM=null;", ctx);
+    ctx.localStorage = { getItem: () => null, setItem() {} };
+    ctx._pickBase[K] = TOLD;
+    const first = ctx.pickEdited(K), second = (ctx._unsentMap()[K] = { at: T1, base: TOLD }).at;
+    ctx.pickStored(K, first, { updated_at: T0 });
+    check("an earlier upload landing while a later change is pending: the pending change is now based on it, not taken for another device's",
+      second === T1 && ctx._unsentMap()[K].base === T0 && plan([row("A", T0)], ctx._unsentMap()[K]) === "send");
+    ctx.pickStored(K, T1, { updated_at: T1 });
+    check("the latest change landing clears it", !(K in ctx._unsentMap()) && ctx._pickBase[K] === T1);
+    ctx.pickForget(K);
+    const again = ctx.pickEdited(K);
+    check("after this phone removes a pick, a new selection isn't taken for a removal on another device",
+      ctx._unsentMap()[K].base === null && plan([], ctx._unsentMap()[K]) === "send" && typeof again === "string");
+  }
   check("a corner flip in the stored row is the same bout", plan([{ event_date: "2026-12-12", f1: "B", f2: "A", pick: "B", updated_at: T1 }], { at: T0, base: TOLD }) === "keep");
 }
 
@@ -191,6 +206,7 @@ check("the upload is the app's own syncPick, as a re-send, without the 'is picki
 check("syncPick notes each upload as an unsent change stamped with when it was made; a re-send keeps that stamp; only the stored row clears it",
   /var stamp=_wifiOn\(\)\?\(\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\)\):null;/.test(fn("syncPick")) &&
   /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /if\(stamp\)pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
+check("removing a pick here forgets its stored stamp", /function deleteSbPick\(ev,fight\)\{\n {2}if\(typeof pickForget==="function"\)pickForget\(pk\(ev,fight\)\);/.test(html));
 check("the stored-picks read is this account's own rows, with their stamps", /user_id=eq\."\+encodeURIComponent\(USER_ID\)/.test(fn("fetchMyPickRows")) && /updated_at/.test(fn("fetchMyPickRows")));
 check("the account restore records the stored stamps (newest first wins)", /select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at/.test(fn("_restoreMyPicks")) && (fn("_restoreMyPicks").match(/pickBaseSeen\([a-z]+,p\.updated_at,true\)/g) || []).length === 2);
 check("the online and screen-return handlers keep the pending flag until a clean run",

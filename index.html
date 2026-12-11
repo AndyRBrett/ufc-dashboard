@@ -4113,6 +4113,7 @@ function fetchMyPickRows(dates){
   }).then(function(rows){return Array.isArray(rows)?rows:null;},function(){return null;});
 }
 function deleteSbPick(ev,fight){
+  if(typeof pickForget==="function")pickForget(pk(ev,fight));
   _authReady.then(function(){
     fetch(SUPABASE_URL+"/rest/v1/picks"+_sbQ(ev,fight),{method:"DELETE",headers:_sbHeaders()}).then(function(r){if(r.ok)_rtBroadcast();}).catch(function(){});
   });
@@ -18474,13 +18475,22 @@ function pickEdited(key){
 // The stamp of this pick's unsent change, or null.
 function pickUnsent(key){var u=_unsentMap()[key];return u?u.at:null;}
 // The upload carrying stamp `at` came back: row stored (or null, refused).
-// Only the latest change clears the entry; an earlier one landing late doesn't.
+// Only the latest change clears the entry; an earlier one landing late doesn't,
+// but its stored row is this phone's own, so a later change still pending is
+// now based on it (else the resync would take it for another device's).
 function pickStored(key,at,row){
   if(row&&row.updated_at)_pickBase[key]=row.updated_at;
   var m=_unsentMap();
-  if(m[key]&&m[key].at===at){delete m[key];_unsentSave();}
+  if(!m[key])return;
+  if(m[key].at===at)delete m[key];
+  else if(row&&row.updated_at)m[key].base=row.updated_at;
+  else return;
+  _unsentSave();
 }
 function pickUnsentDrop(key){var m=_unsentMap();if(m[key]){delete m[key];_unsentSave();}}
+// This phone removed the pick: no stored row is known any more, so a new
+// selection later isn't taken for one another device removed.
+function pickForget(key){delete _pickBase[key];pickUnsentDrop(key);}
 // A stored row's stamp seen elsewhere (the restore, newest first: first wins).
 function pickBaseSeen(key,stamp,first){
   if(!key||typeof stamp!=="string"||(first&&_pickBase[key]))return;
