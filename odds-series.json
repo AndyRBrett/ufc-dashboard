@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T20:41:00Z",
+  "generated_at": "2026-12-11T20:46:06Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26664,7 +26664,7 @@
           "f1": "Kyler Phillips",
           "f2": "Ethyn Ewing",
           "lbl": "Prelim",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26710,6 +26710,11 @@
               "at": "2026-12-11T06:30:52Z",
               "f1_odds": 218,
               "f2_odds": -276
+            },
+            {
+              "at": "2026-12-11T20:46:06Z",
+              "f1_odds": 223,
+              "f2_odds": -284
             }
           ],
           "open": {
@@ -27189,7 +27194,7 @@
           "f1": "King Green",
           "f2": "Jared Gordon",
           "lbl": "Main Card",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-12-06T12:11:05Z",
@@ -27220,6 +27225,11 @@
               "at": "2026-12-11T04:30:54Z",
               "f1_odds": -243,
               "f2_odds": 194
+            },
+            {
+              "at": "2026-12-11T20:46:06Z",
+              "f1_odds": -240,
+              "f2_odds": 192
             }
           ],
           "open": {
@@ -29715,7 +29725,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jared Gordon",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -260,
         "close": null,
         "clv": null
@@ -34647,7 +34657,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "King Green",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": 216,
         "close": null,
         "clv": null
@@ -35355,7 +35365,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Ethyn Ewing",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": 228,
         "close": null,
         "clv": null
@@ -35366,7 +35376,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Kyler Phillips",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": -275,
         "close": null,
         "clv": null
