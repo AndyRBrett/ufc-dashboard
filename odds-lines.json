@@ -2,6 +2,30 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
+   "a": "Dmitry Menshikov",
+   "b": "Fikri Sabri",
+   "a_odds": -286,
+   "b_odds": 195,
+   "commence_time": "2026-12-12T14:00:00Z",
+   "seen_at": "2026-12-11T16:40:38Z"
+  },
+  {
+   "a": "Jay Overmeer",
+   "b": "Antonio Krajinovic",
+   "a_odds": -334,
+   "b_odds": 215,
+   "commence_time": "2026-12-12T14:00:00Z",
+   "seen_at": "2026-12-11T16:40:38Z"
+  },
+  {
+   "a": "Mohamed Mezouari",
+   "b": "Nikola Todorovic",
+   "a_odds": -400,
+   "b_odds": 250,
+   "commence_time": "2026-12-12T14:00:00Z",
+   "seen_at": "2026-12-11T16:40:38Z"
+  },
+  {
    "a": "Bahram Rajabzadeh",
    "b": "Sina Karimian",
    "a_odds": -1000,
