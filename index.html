@@ -4043,7 +4043,7 @@ function _accountToken(){
   if(!_sbToken||!_sessEmail()||!_jwtAnon())return Promise.resolve();
   return _refreshSession().catch(function(){});
 }
-function syncPick(ev,fight,notifyFriends){
+function syncPick(ev,fight,notifyFriends,opts){
   if(!userName)return Promise.resolve(null);
   // Never (re-)upload picks from the wiped pre-Freedom-250 test phase. A device
   // with a stale local cache would otherwise resurrect rows the server delete
@@ -4052,7 +4052,12 @@ function syncPick(ev,fight,notifyFriends){
   var key=pk(ev,fight);var myPick=preds[key];
   if(!myPick){deleteSbPick(ev,fight);pickSentNote(key,"clear");return Promise.resolve(null);}
   pickSentNote(key,null,myPick,notifyFriends===true);
-  var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
+  // Weak-wifi resync (switched on only): every upload here is a change made on
+  // this phone, so it's noted as unsent until the server stores it, stamped
+  // with when it was made; the reconnect resend keeps that stamp, so the board
+  // can tell this edit from a newer one another device saved meanwhile.
+  var stamp=_wifiOn()?((opts&&opts.resend===true&&pickUnsent(key))||pickEdited(key)):null;
+  var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:stamp||new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
   // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
   // lock past LOCKS_PER_CARD to 0 (another device on this account may already
   // hold two), and this device must show what the standings will score.
@@ -4066,7 +4071,7 @@ function syncPick(ev,fight,notifyFriends){
       .then(function(r){
         if(!r.ok){r.text().then(function(t){console.error("syncPick failed",r.status,t);});pickSentNote(key,false,myPick);}
         else{
-          if(wantRow)r.json().then(function(rows){if(wantLock)_lockClampCheck(key,rows);pickSentNote(key,Array.isArray(rows)&&rows.length?true:"refused",myPick);}).catch(function(){pickSentNote(key,false,myPick);});
+          if(wantRow)r.json().then(function(rows){if(wantLock)_lockClampCheck(key,rows);var got=Array.isArray(rows)&&rows.length;if(stamp)pickStored(key,stamp,got?rows[0]:null);pickSentNote(key,got?true:"refused",myPick);}).catch(function(){pickSentNote(key,false,myPick);});
           _rtBroadcast();
           // Heal fighter-order flips: the upsert key is (user_id,event_date,f1,f2), so a
           // pick re-synced under a new order would otherwise sit beside the old-order row.
@@ -4097,6 +4102,15 @@ function syncPick(ev,fight,notifyFriends){
       })
       .catch(function(err){console.error("syncPick error",err);pickSentNote(key,false,myPick);return {ok:false,status:0};});
   });
+}
+// This account's stored picks on the given card dates, with updated_at (the
+// weak-wifi resync compares them before re-sending). Resolves rows, or null.
+function fetchMyPickRows(dates){
+  if(!USER_ID||!dates||!dates.length)return Promise.resolve([]);
+  return _authReady.then(_accountToken).then(function(){
+    var q="?user_id=eq."+encodeURIComponent(USER_ID)+"&event_date=in.("+dates.map(encodeURIComponent).join(",")+")"+PICKS_UFC+"&select=event_date,f1,f2,pick,method,confidence,updated_at";
+    return fetch(SUPABASE_URL+"/rest/v1/picks"+q,{headers:_sbHeaders()}).then(function(r){return r.ok?r.json():null;});
+  }).then(function(rows){return Array.isArray(rows)?rows:null;},function(){return null;});
 }
 function deleteSbPick(ev,fight){
   _authReady.then(function(){
@@ -4253,7 +4267,7 @@ function _restoreMyPicks(){
     // ignore the real one. The order ends in a unique column combo, which
     // _sbFetchAll requires or rows shift between pages.
     return _sbFetchAll("/rest/v1/picks?user_id=eq."+encodeURIComponent(USER_ID)+PICKS_UFC+
-      "&select=event_date,f1,f2,pick,method,confidence,bonus_pick"+
+      "&select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at"+
       "&order=updated_at.desc,event_date.desc,f1.asc,f2.asc")
       .then(function(rows){
         if(!Array.isArray(rows)||!rows.length)return;
@@ -4296,6 +4310,7 @@ function _restoreMyPicks(){
             var aside=nmEq(af.f1,p.pick)?af.f1:nmEq(af.f2,p.pick)?af.f2:null;
             if(!aside)return;
             var ak=p.event_date+"|"+af.f1+"|"+af.f2;
+            if(typeof pickBaseSeen==="function")pickBaseSeen(ak,p.updated_at,true);
             if(preds[ak]===undefined){preds[ak]=aside;added++;}
             if(p.method&&preds_method[ak]===undefined){preds_method[ak]=p.method;mAdd=true;}
             if(p.confidence&&preds_conf[ak]===undefined){preds_conf[ak]=p.confidence;cAdd=true;}
@@ -4310,6 +4325,7 @@ function _restoreMyPicks(){
           var side=nmEq(hit.fight.f1.n,p.pick)?hit.fight.f1.n:nmEq(hit.fight.f2.n,p.pick)?hit.fight.f2.n:null;
           if(!side)return;
           var k=pk(hit.ev,hit.fight);
+          if(typeof pickBaseSeen==="function")pickBaseSeen(k,p.updated_at,true);
           if(preds[k]===undefined){preds[k]=side;added++;}
           if(p.method&&preds_method[k]===undefined){preds_method[k]=p.method;mAdd=true;}
           if(p.confidence&&preds_conf[k]===undefined){preds_conf[k]=p.confidence;cAdd=true;}
@@ -18414,29 +18430,125 @@ if('serviceWorker'in navigator){
 // or sign-in, so on a patchy venue connection it can sit there until the bout
 // locks and never score. When the connection comes back (the online event, or
 // the app coming back to the screen after it was offline), this re-sends
-// every pick on a bout that is still open. The upload is the app's own
-// syncPick, an idempotent upsert, so re-sending a pick the server already has
-// changes nothing. Behind WEAK_WIFI_RESYNC, switched ON Fri Dec 11, 2026 at
+// the changes made on this phone that never reached the server, on bouts that
+// are still open, and nothing else: a pick the server already took is left
+// alone, so a phone coming back online can't put an old pick over a newer one
+// from another device on the same account (Dot caught that on Dec 11). Before
+// sending, it reads the account's stored picks: where another device saved
+// the bout since this phone's change, that newer pick is kept and copied here
+// instead. The upload is the app's own syncPick. Behind WEAK_WIFI_RESYNC, switched ON Fri Dec 11, 2026 at
 // Andy's word (ahead of UFC 335); set it false to turn it off again.
 var WEAK_WIFI_RESYNC=true,WIFI_RESYNC_GAP_MS=60000;
 // Offline from the start counts too: an installed app opened from its cache
 // with no signal never sees an offline event, but its picks still need to go up.
-var _wifiWasOffline=typeof navigator!=="undefined"&&navigator.onLine===false,_wifiLastResync=0,_wifiTimer=null,_wifiWarned=false;
+var _wifiWasOffline=typeof navigator!=="undefined"&&navigator.onLine===false,_wifiLastResync=0,_wifiTimer=null,_wifiWarned=false,_wifiKept=0;
 function _wifiOn(){
   if(WEAK_WIFI_RESYNC===true)return true;
   try{return localStorage.getItem("ufc_wifi_preview")==="1";}catch(e){return false;}
 }
-// The picks worth re-sending: this phone's picks on bouts that aren't over
-// or locked. `open(ev,f)` is !fightLocked in the app; a stub in the check.
-function wifiResyncList(events,mine,open){
+// Unsent changes, kept on the phone (ufc_pick_unsent): key -> {at: when the
+// change was made here, sent as the row's updated_at; base: the stored row's
+// updated_at this phone last knew of when the change was made, or null}. An
+// entry goes when the server answers with the row stored (or refuses it after
+// the lock); a failed upload keeps it for the resync. _pickBase is the last
+// stored updated_at seen per pick, from the account restore and from uploads.
+var PICK_UNSENT_KEY="ufc_pick_unsent",_pickUnsentM=null,_pickBase={};
+function _unsentMap(){
+  if(_pickUnsentM)return _pickUnsentM;
+  var m=null,out={};
+  try{m=JSON.parse(localStorage.getItem(PICK_UNSENT_KEY)||"{}");}catch(e){m=null;}
+  if(m&&typeof m==="object"&&!Array.isArray(m))Object.keys(m).forEach(function(k){
+    var r=m[k];if(r&&typeof r.at==="string"&&!isNaN(Date.parse(r.at)))out[k]={at:r.at,base:typeof r.base==="string"?r.base:null};
+  });
+  _pickUnsentM=out;
+  return _pickUnsentM;
+}
+function _unsentSave(){try{localStorage.setItem(PICK_UNSENT_KEY,JSON.stringify(_unsentMap()));}catch(e){}}
+// A change made here, about to be uploaded: note it, return its stamp.
+function pickEdited(key){
+  var at=new Date().toISOString();
+  _unsentMap()[key]={at:at,base:_pickBase[key]||null};
+  _unsentSave();
+  return at;
+}
+// The stamp of this pick's unsent change, or null.
+function pickUnsent(key){var u=_unsentMap()[key];return u?u.at:null;}
+// The upload carrying stamp `at` came back: row stored (or null, refused).
+// Only the latest change clears the entry; an earlier one landing late doesn't.
+function pickStored(key,at,row){
+  if(row&&row.updated_at)_pickBase[key]=row.updated_at;
+  var m=_unsentMap();
+  if(m[key]&&m[key].at===at){delete m[key];_unsentSave();}
+}
+function pickUnsentDrop(key){var m=_unsentMap();if(m[key]){delete m[key];_unsentSave();}}
+// A stored row's stamp seen elsewhere (the restore, newest first: first wins).
+function pickBaseSeen(key,stamp,first){
+  if(!key||typeof stamp!=="string"||(first&&_pickBase[key]))return;
+  _pickBase[key]=stamp;
+}
+// The picks worth re-sending: this phone's unsent changes on bouts that aren't
+// over or locked. `open(ev,f)` is !fightLocked in the app; a stub in the check.
+function wifiResyncList(events,mine,open,unsent){
   var out=[];
   (events||[]).forEach(function(ev){
     (ev.fights||[]).forEach(function(f){
       if(!f||!f.f1||!f.f2||boutDecided(f))return;
-      if(mine[pk(ev,f)]&&open(ev,f))out.push({ev:ev,f:f});
+      var k=pk(ev,f);
+      if(mine[k]&&unsent&&unsent[k]&&open(ev,f))out.push({ev:ev,f:f});
     });
   });
   return out;
+}
+// Before each resync: a draft from before unsent changes were kept (the
+// first hours of Dec 11, 2026) gets an entry so it still goes up, and an entry
+// on a bout that's locked, over or off the schedule is dropped, since it can't
+// go up any more (the draft, if any, is marked missed separately).
+function wifiTidyUnsent(events,mine,locked){
+  var m=_unsentMap(),d=_wifiOn()?_pickSentMap():{},seen={},n=0;
+  (events||[]).forEach(function(ev){
+    (ev.fights||[]).forEach(function(f){
+      if(!f||!f.f1||!f.f2)return;
+      var k=pk(ev,f),r=d[k];
+      seen[k]=true;
+      if(boutDecided(f)||locked(ev,f)){if(m[k]){delete m[k];n++;}return;}
+      if(!m[k]&&r&&r.s==="draft"&&mine[k]===r.v){m[k]={at:new Date().toISOString(),base:null};n++;}
+    });
+  });
+  Object.keys(m).forEach(function(k){if(!seen[k]){delete m[k];n++;}});
+  if(n)_unsentSave();
+}
+// Each unsent change against the account's stored picks (`rows`, this
+// account's, with updated_at): "done" when the stored row carries this
+// change's own stamp (it landed, only the answer was lost); "keep" when
+// another device saved the bout since (the row changed from the one this phone
+// knew when it made the change, or, with none known, is newer than the
+// change), or removed a pick this phone knew was stored; otherwise "send".
+function wifiResyncPlan(list,rows,unsent){
+  var out={send:[],keep:[],done:[]};
+  (list||[]).forEach(function(x){
+    var k=pk(x.ev,x.f),u=(unsent||{})[k],r=null;
+    if(!u)return;
+    (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
+    var at=Date.parse(u.at),base=u.base?Date.parse(u.base):null,t=r?Date.parse(r.updated_at):null;
+    if(r&&t===at)out.done.push(x);
+    else if(r&&(base!==null?t!==base:!(t<at)))out.keep.push({x:x,row:r});
+    else if(!r&&base!==null)out.keep.push({x:x,row:null});
+    else out.send.push(x);
+  });
+  return out;
+}
+// Copy another device's newer pick onto this phone (row null: it removed the
+// pick). Returns false when the stored pick names neither fighter.
+function wifiKeepNewer(ev,f,row){
+  var k=pk(ev,f);
+  pickUnsentDrop(k);
+  if(!row){delete preds[k];delete preds_method[k];delete preds_conf[k];pickSentNote(k,"clear");return true;}
+  var side=nmEq(f.f1.n,row.pick)?f.f1.n:nmEq(f.f2.n,row.pick)?f.f2.n:null;
+  if(!side)return false;
+  preds[k]=side;preds_method[k]=row.method||"";preds_conf[k]=row.confidence||0;
+  if(row.updated_at)_pickBase[k]=row.updated_at;
+  pickSentNote(k,"clear");
+  return true;
 }
 // Re-send what's open. The pending flag clears only when every upload came
 // back ok; a throttled call or a failed upload books one retry for when the
@@ -18457,12 +18569,28 @@ function wifiResync(now){
   _serverLocksAt=0;
   return Promise.resolve(_loadServerLocks()).catch(function(){}).then(function(){
   if(pickMarkMissed(EVENTS,preds,function(ev,f){return fightLocked(ev,f);}))render();
-  var list=wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);});
+  wifiTidyUnsent(EVENTS,preds,function(ev,f){return fightLocked(ev,f);});
+  var list=wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);},_unsentMap());
   if(!list.length){_wifiWasOffline=false;return null;}
-  return Promise.all(list.map(function(x){return syncPick(x.ev,x.f,false).catch(function(){return {ok:false,status:0};});}))
+  var dates=[];list.forEach(function(x){if(dates.indexOf(x.ev.date)<0)dates.push(x.ev.date);});
+  // Read what the account has stored first. If that read fails nothing is
+  // sent blind (it could be older than another device's pick): retry later.
+  return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
+  if(!Array.isArray(rows))return list.map(function(){return {ok:false,status:0};});
+  var plan=wifiResyncPlan(list,rows,_unsentMap()),kept=0;
+  plan.done.forEach(function(x){var k=pk(x.ev,x.f),u=pickUnsent(k);pickStored(k,u,null);pickSentNote(k,true,preds[k]);});
+  plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
+  if(kept){save();saveMethod();saveConf();render();if(typeof updatePicksWidget==="function")updatePicksWidget();}
+  _wifiKept+=kept;
+  return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}));
+  })
     .then(function(res){
       var bad=wifiFailed(res);
-      if(!bad){_wifiWasOffline=false;_wifiWarned=false;toast("Back online. Your picks are up to date ✓");return;}
+      if(!bad){
+        _wifiWasOffline=false;_wifiWarned=false;
+        toast(_wifiKept?"Back online. Kept "+(_wifiKept===1?"a newer pick":_wifiKept+" newer picks")+" from your other device ✓":"Back online. Your picks are up to date ✓");
+        _wifiKept=0;return;
+      }
       _wifiWasOffline=true;
       if(!_wifiWarned){_wifiWarned=true;toast(bad+(bad===1?" pick hasn't":" picks haven't")+" reached your account yet. Trying again in a minute");}
       _wifiLater(WIFI_RESYNC_GAP_MS);
