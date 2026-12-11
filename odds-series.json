@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T06:25:48Z",
+  "generated_at": "2026-12-11T06:30:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26254,7 +26254,7 @@
           "f1": "Charles Oliveira",
           "f2": "Diego Lopes",
           "lbl": "Main Event",
-          "points": 19,
+          "points": 20,
           "series": [
             {
               "at": "2026-10-06T03:01:07Z",
@@ -26349,6 +26349,11 @@
             {
               "at": "2026-12-10T01:01:03Z",
               "f1_odds": -155,
+              "f2_odds": 124
+            },
+            {
+              "at": "2026-12-11T06:30:52Z",
+              "f1_odds": -153,
               "f2_odds": 124
             }
           ],
@@ -26659,7 +26664,7 @@
           "f1": "Kyler Phillips",
           "f2": "Ethyn Ewing",
           "lbl": "Prelim",
-          "points": 8,
+          "points": 9,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26700,6 +26705,11 @@
               "at": "2026-12-11T02:30:05Z",
               "f1_odds": 222,
               "f2_odds": -281
+            },
+            {
+              "at": "2026-12-11T06:30:52Z",
+              "f1_odds": 218,
+              "f2_odds": -276
             }
           ],
           "open": {
@@ -26994,7 +27004,7 @@
           "f1": "Chris Gutierrez",
           "f2": "Cody Haddon",
           "lbl": "Prelim",
-          "points": 13,
+          "points": 14,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27060,6 +27070,11 @@
               "at": "2026-12-11T02:30:05Z",
               "f1_odds": 265,
               "f2_odds": -343
+            },
+            {
+              "at": "2026-12-11T06:30:52Z",
+              "f1_odds": 267,
+              "f2_odds": -345
             }
           ],
           "open": {
@@ -27840,7 +27855,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Gutierrez",
         "side": "f2",
-        "points": 13,
+        "points": 14,
         "open": -330,
         "close": null,
         "clv": null
@@ -28617,7 +28632,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Oliveira",
         "side": "f2",
-        "points": 19,
+        "points": 20,
         "open": 137,
         "close": null,
         "clv": null
@@ -35293,7 +35308,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Diego Lopes",
         "side": "f1",
-        "points": 19,
+        "points": 20,
         "open": -166,
         "close": null,
         "clv": null
@@ -35315,7 +35330,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Ethyn Ewing",
         "side": "f1",
-        "points": 8,
+        "points": 9,
         "open": 228,
         "close": null,
         "clv": null
@@ -35326,7 +35341,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Kyler Phillips",
         "side": "f2",
-        "points": 8,
+        "points": 9,
         "open": -275,
         "close": null,
         "clv": null
@@ -35370,7 +35385,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Cody Haddon",
         "side": "f1",
-        "points": 13,
+        "points": 14,
         "open": 269,
         "close": null,
         "clv": null
