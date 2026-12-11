@@ -11804,7 +11804,10 @@ function joinRoom(code){
     // can count the miss (an exception would roll that count back).
     if(!r||!r.id)throw new Error("no such room");
     forget();
-    return roomsLoad().then(function(){selectRoom(r.id);toast("Joined "+r.name+" 👥");firstCardGuideAfterJoin(r);return r;});
+    return roomsLoad().then(function(){selectRoom(r.id);toast("Joined "+r.name+" 👥");
+      // The guide is extra: if it ever throws, the join still stands.
+      try{firstCardGuideAfterJoin(r);}catch(e){console.error("first card guide",e);}
+      return r;});
   }).catch(function(e){
     var m=(e&&e.message)||"";
     // A dead code stays dead: don't re-prompt on every boot.
