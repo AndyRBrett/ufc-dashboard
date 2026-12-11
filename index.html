@@ -333,6 +333,26 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rc-pts{color:var(--muted2);flex-shrink:0}
 .rc-share-btn{align-self:center;margin-top:12px}
 .rc-share-btn[hidden]{display:none}
+/* 📈 My Cards sheet: the recap's bottom-sheet language, user-opened. */
+#mc-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#mc-overlay.open{display:flex}
+#mc-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
+.mc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc-tile{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.mc-tile-v{font:700 18px var(--font-body);color:var(--text)}
+.mc-tile-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.mc-bars{display:flex;align-items:flex-end;gap:4px;height:72px;padding:4px 2px;border-bottom:1px solid var(--border)}
+.mc-bar{flex:1;min-width:6px;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
+.mc-bar.win{background:var(--gold);opacity:1}
+.mc-list{display:flex;flex-direction:column}
+.mc-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
+button.mc-row{cursor:pointer}
+.mc-row.win .mc-row-rank{color:var(--gold)}
+.mc-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-row-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.mc-row-l{min-width:0}
+.mc-row-n,.mc-row-pts{font-size:12px;color:var(--muted2);white-space:nowrap}
+.mc-row-rank{font-size:12px;font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
 /* Year Wrapped — full-screen, story-style. Deliberately NOT themed: like the
    thing it's named after, each slide is its own loud gradient, with white
    text that holds contrast on every one of them in every app theme. */
@@ -2579,6 +2599,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <button class="btn-more-item" id="safetyBtn" onclick="closeMoreMenu();openSafety()" title="Privacy policy, reporting and blocked players">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Privacy &amp; Safety</span>
+        </button>
+        <button class="btn-more-item" id="myCardsBtn" onclick="closeMoreMenu();openMyCards()" title="Your record, card by card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          <span>My Cards</span>
         </button>
         <button class="btn-more-item" id="wrappedBtn" onclick="closeMoreMenu();openWrapped()" title="Your year of picks, Wrapped">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/></svg>
@@ -11291,6 +11315,145 @@ function _wrappedAfterOverlay(){
   },400);
 }
 // year-wrapped-ui:end
+// my-cards:start
+// 📈 My Cards: one player's own record, card by card — how many they got
+// right, the points the board gave them and where they finished on the night,
+// with their running pick % after each card. A fourth reader of the pick rows
+// (after the board, the recap and Wrapped), so it reads them the same way:
+// every number comes from boardStandings scoped to that one card and
+// _recapRanks (ties share a rank, as on the recap), never a second scorer.
+// Only cards this player picked on; a card still in progress is marked live
+// and stays out of the totals, so "best card" can't be half a night.
+function myCardHistory(rows,myBase){
+  if(!myBase)return null;
+  var ordered=_recapBoardOrder(rows),names=Object.create(null),dates=[];
+  ordered.forEach(function(p){
+    if(!_isUfcRow(p)||!p.event_date)return;
+    if(p.event_name&&!names[p.event_date])names[p.event_date]=p.event_name;
+    if(_lbBaseName(p.nickname)!==myBase||dates.indexOf(p.event_date)>=0)return;
+    dates.push(p.event_date);
+  });
+  dates.sort();
+  var cards=[],sumC=0,sumR=0;
+  dates.forEach(function(date){
+    var board=boardStandings(ordered,{date:date}),me=null;
+    for(var i=0;i<board.length;i++)if(_lbBaseName(board[i].nickname)===myBase){me=board[i];break;}
+    if(!me)return;
+    var resolved=me.picks.filter(function(p){return p.result!==null;});
+    var locks=me.picks.filter(function(p){return p.locked&&p.result!==null;});
+    var ev=_recapEvent(date),arch=RESULTS_ARCHIVE[date];
+    var c={date:date,evName:(ev&&ev.name)||(arch&&arch.name)||names[date]||date,
+      picks:me.total,correct:me.correct,total:resolved.length,pts:userPts(me),
+      methods:me.methods,locksHit:locks.filter(function(p){return p.result===true;}).length,locks:locks.length,
+      dogs:me.picks.filter(function(p){return p.result===true&&p.dogPts>0;}).length,
+      rank:_recapRanks(board)[myBase]||null,of:board.length,final:_eventFinished(date),
+      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;})};
+    if(c.final&&c.total){sumC+=c.correct;sumR+=c.total;}
+    c.runAcc=sumR?Math.round(sumC/sumR*100):null;
+    c.acc=c.total?Math.round(c.correct/c.total*100):null;
+    cards.push(c);
+  });
+  var done=cards.filter(function(c){return c.final&&c.total;});
+  if(!cards.length)return null;
+  var best=null;
+  done.forEach(function(c){if(!best||c.pts>best.pts||(c.pts===best.pts&&c.date>best.date))best=c;});
+  var ranked=done.filter(function(c){return c.rank;});
+  return {cards:cards,played:done.length,correct:sumC,total:sumR,
+    acc:sumR?Math.round(sumC/sumR*100):null,best:best,
+    wins:ranked.filter(function(c){return c.rank===1;}).length,
+    podiums:ranked.filter(function(c){return c.rank<=3;}).length,
+    perfect:done.filter(function(c){return c.perfect;}).length,
+    avgFinish:ranked.length?Math.round(ranked.reduce(function(s,c){return s+c.rank;},0)/ranked.length*10)/10:null};
+}
+// my-cards:end
+// my-cards-ui:start
+// The sheet. User-opened from the board, so it closes on the X, Escape and
+// a backdrop tap. Every string goes in via textContent: event names come from
+// pick rows and the scraper. A card row opens that card's recap when the app
+// still has the card (openCardRecap reads EVENTS).
+var _mcPrevFocus=null,_mcLocked=false;
+function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
+function renderMyCards(h){
+  var body=document.getElementById("mc-body"),sub=document.getElementById("mc-sub");
+  if(!body)return false;
+  body.textContent="";
+  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right":"Your first card is still going";
+  var tiles=_mcEl("div","mc-tiles");
+  [[h.acc==null?"–":h.acc+"%","pick rate"],[String(h.wins),h.wins===1?"card win":"card wins"],
+   [String(h.podiums),"top 3s"],[h.avgFinish==null?"–":"#"+h.avgFinish,"avg finish"]].forEach(function(t){
+    var d=_mcEl("div","mc-tile");d.appendChild(_mcEl("div","mc-tile-v",t[0]));d.appendChild(_mcEl("div","mc-tile-l",t[1]));tiles.appendChild(d);
+  });
+  body.appendChild(tiles);
+  // Pick rate per card, oldest to newest (last 12), each bar's height its own
+  // %, the gold ones card wins. The running % is the line the sub reads.
+  var scored=h.cards.filter(function(c){return c.final&&c.total;}).slice(-12);
+  if(scored.length>=2){
+    var sec=_mcEl("div","rc-sec","Pick rate by card");body.appendChild(sec);
+    var bars=_mcEl("div","mc-bars");bars.setAttribute("role","img");
+    bars.setAttribute("aria-label","Pick rate on your last "+scored.length+" cards: "+scored.map(function(c){return c.acc+"%";}).join(", "));
+    scored.forEach(function(c){
+      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(6,c.acc)+"%";
+      b.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;bars.appendChild(b);
+    });
+    body.appendChild(bars);
+    var first=scored[0].runAcc,last=scored[scored.length-1].runAcc;
+    if(first!=null&&last!=null&&first!==last)body.appendChild(_mcEl("div","rc-sub",
+      "Your overall pick rate went "+(last>first?"up":"down")+" from "+first+"% to "+last+"% over these cards."));
+  }
+  if(h.best){
+    var bs=_mcEl("div","rc-title");bs.appendChild(_mcEl("div","rc-title-em","🏅"));
+    var bt=_mcEl("div");bt.appendChild(_mcEl("div","rc-title-main","Best card: "+_wrShort(h.best.evName)));
+    bt.appendChild(_mcEl("div","rc-sub",_mcPts(h.best.pts)+" · "+h.best.correct+"/"+h.best.total+" right"+(h.best.rank?" · finished "+_mcOrd(h.best.rank)+" of "+h.best.of:"")));
+    bs.appendChild(bt);body.appendChild(bs);
+  }
+  body.appendChild(_mcEl("div","rc-sec","Every card"));
+  var list=_mcEl("div","mc-list");
+  h.cards.slice().reverse().forEach(function(c){
+    var canOpen=c.final&&!!_recapEvent(c.date);
+    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
+    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
+    var l=_mcEl("div","mc-row-l");
+    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
+    var bits=[_shortEvDate(c.date)];
+    if(c.perfect)bits.push("perfect card");
+    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
+    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
+    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
+    r.appendChild(l);
+    r.appendChild(_mcEl("div","mc-row-n",c.final?c.correct+"/"+c.total:(c.total?c.correct+"/"+c.total+" so far":c.picks+" picked")));
+    r.appendChild(_mcEl("div","mc-row-pts",c.final||c.total?_mcPts(c.pts):"live"));
+    r.appendChild(_mcEl("div","mc-row-rank",c.final&&c.rank?"#"+c.rank+" of "+c.of:"live"));
+    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
+    list.appendChild(r);
+  });
+  body.appendChild(list);
+  return true;
+}
+function openMyCards(){
+  var rows=_wrRows();
+  if(!userName){toast("Set a name and make some picks to see your cards");return;}
+  if(!rows){toast("Picks are still loading, try again in a second");return;}
+  var h=myCardHistory(rows,_lbBaseName(userName));
+  if(!h){toast("No picks yet. Your cards fill in here once you've made some");return;}
+  if(!renderMyCards(h))return;
+  _mcPrevFocus=document.activeElement;
+  document.getElementById("mc-overlay").classList.add("open");
+  _mcLocked=document.body.style.position!=="fixed";
+  if(_mcLocked)lockScroll();
+  try{document.getElementById("mc-close-btn").focus();}catch(e){}
+}
+function closeMyCards(){
+  var ov=document.getElementById("mc-overlay");
+  if(!ov||!ov.classList.contains("open"))return;
+  ov.classList.remove("open");
+  if(_mcLocked)unlockScroll();
+  _mcLocked=false;
+  try{if(_mcPrevFocus&&document.documentElement.contains(_mcPrevFocus))_mcPrevFocus.focus();}catch(e){}
+  _mcPrevFocus=null;
+}
+// my-cards-ui:end
 
 // Repair: persist locally-stored method picks that never reached the DB, so every
 // device scores them — not just the pick's author. Patches the fetched rows in place
@@ -16424,6 +16587,18 @@ function loadLeaderboard(isLive){
       wrBtn.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openWrapped();}};
       body.appendChild(wrBtn);
     }
+    // My Cards — this player's card-by-card record, once they've picked a card.
+    var _mcBase=userName?_lbBaseName(userName):"";
+    if(_mcBase&&rows.some(function(p){return _isUfcRow(p)&&_lbBaseName(p.nickname)===_mcBase;})){
+      var mcBtn=document.createElement("div");
+      mcBtn.id="mc-open-btn";
+      mcBtn.style.cssText="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:8px 2px;cursor:pointer;user-select:none";
+      mcBtn.setAttribute("role","button");mcBtn.tabIndex=0;
+      mcBtn.textContent="📈 My Cards: your record, card by card";
+      mcBtn.onclick=function(){openMyCards();};
+      mcBtn.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openMyCards();}};
+      body.appendChild(mcBtn);
+    }
     // Title history — collapsed reign list under the standings
     if(belt&&belt.reigns.length){
       function _shortEv(n){return (n||"").replace("UFC Fight Night: ","");}
@@ -17214,6 +17389,7 @@ var _escClosers=[
   ["reportBg",function(){closeReport();}],
   ["safetyBg",function(){closeSafety();}],
   ["wr-overlay",function(){closeWrapped();}],
+  ["mc-overlay",function(){closeMyCards();}],
   ["lbInfoModal",function(){document.getElementById("lbInfoModal").classList.remove("open");}],
   ["trashSheet",function(){closeTrashSheet();}],
   ["wheelSheet",function(){closeWheelSheet();}],
@@ -17826,6 +18002,18 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="rc-body" id="rc-body"></div>
     <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
     <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+  </div>
+</div>
+<!-- 📈 My Cards. User-opened from the board, so the X, Escape and a tap
+     outside all close it (see openMyCards / _escClosers). -->
+<div id="mc-overlay" onclick="if(event.target===this)closeMyCards()">
+  <div id="mc-panel" role="dialog" aria-modal="true" aria-labelledby="mc-heading">
+    <div class="wn-hdr">
+      <div class="wn-title" id="mc-heading">📈 My Cards</div>
+      <button type="button" class="wn-close" id="mc-close-btn" onclick="closeMyCards()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="rc-ev" id="mc-sub"></div>
+    <div class="rc-body" id="mc-body"></div>
   </div>
 </div>
 <!-- Year Wrapped. User-opened, so unlike the auto-popups above it closes on
