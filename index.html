@@ -1025,6 +1025,9 @@ body.sport-other .ps-all{display:none}
 .pick-btn.pcorrect{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
 .pick-btn.pwrong{opacity:.35;text-decoration:line-through}
 .pick-btn.plocked{opacity:.4;cursor:not-allowed}
+.pick-send{margin-top:6px;font:500 12px var(--font-body);color:var(--muted2);line-height:1.35}
+.pick-send.draft,.pick-send.sending{color:var(--gold)}
+.pick-send.missed{color:var(--loss)}
 .pick-locked-lbl{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:2px 0 4px;opacity:.7}
 .more-btn{width:100%;background:var(--card2);border:none;border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;font-family:var(--font-body);letter-spacing:.08em;text-transform:uppercase;text-align:left;font-weight:500;transition:color .15s,background .15s}
 .more-btn:hover{background:rgba(255,255,255,.03);color:var(--muted2)}
@@ -4039,7 +4042,8 @@ function syncPick(ev,fight,notifyFriends){
   // removed — exactly how _reconcileMyMethods re-created them after the first wipe.
   if(ev.date<PICKS_CUTOFF)return Promise.resolve(null);
   var key=pk(ev,fight);var myPick=preds[key];
-  if(!myPick){deleteSbPick(ev,fight);return Promise.resolve(null);}
+  if(!myPick){deleteSbPick(ev,fight);pickSentNote(key,"clear");return Promise.resolve(null);}
+  pickSentNote(key,null);
   var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
   // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
   // lock past LOCKS_PER_CARD to 0 (another device on this account may already
@@ -4078,9 +4082,10 @@ function syncPick(ev,fight,notifyFriends){
               }
             }
         }
+        pickSentNote(key,r.ok);
         return {ok:r.ok,status:r.status};
       })
-      .catch(function(err){console.error("syncPick error",err);return {ok:false,status:0};});
+      .catch(function(err){console.error("syncPick error",err);pickSentNote(key,false);return {ok:false,status:0};});
   });
 }
 function deleteSbPick(ev,fight){
@@ -4443,12 +4448,12 @@ function loadPickRows(){
 // stops offering its pick buttons.
 function _loadServerLocks(){
   var now=Date.now();
-  if(now-_serverLocksAt<60000)return;
+  if(now-_serverLocksAt<60000)return Promise.resolve();
   _serverLocksAt=now;
   var dates=EVENTS.filter(function(e){var t=Date.parse(e.date+"T00:00:00Z");return t>=now-2*DAY_MS&&t<=now+8*DAY_MS;})
     .map(function(e){return e.date;});
-  if(!dates.length)return;
-  fetch(SUPABASE_URL+"/rest/v1/pick_locks?select=event_date,a,b,lock_at&event_date=in.("+dates.map(encodeURIComponent).join(",")+")",{headers:_sbHeaders()})
+  if(!dates.length)return Promise.resolve();
+  return fetch(SUPABASE_URL+"/rest/v1/pick_locks?select=event_date,a,b,lock_at&event_date=in.("+dates.map(encodeURIComponent).join(",")+")",{headers:_sbHeaders()})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(rows){
       if(!Array.isArray(rows))return;
@@ -4654,8 +4659,11 @@ function _heroPicks(ev,live){
   if(!ev||!ev.fights||!ev.fights.length){box.hidden=true;return;}
   var total=ev.fights.length,picked=0,open=0,methods=0,mOpen=0;
   var lockOn=locksOn(ev.date),locks=lockOn?Math.min(cardLocksUsed(ev),LOCKS_PER_CARD):0;
+  var drafts=0;
   ev.fights.forEach(function(f){
-    var mine=!!preds[pk(ev,f)];if(mine)picked++;
+    var st=preds[pk(ev,f)]?pickSendState(pk(ev,f)):"";
+    if(st==="draft")drafts++;
+    var mine=!!preds[pk(ev,f)]&&st!=="missed";if(mine)picked++;
     if(mine&&preds_method[pk(ev,f)])methods++;
     else if(mine&&!f.winner&&!fightLocked(ev,f))mOpen++;
     if(!mine&&!f.winner&&!fightLocked(ev,f))open++;
@@ -4667,10 +4675,10 @@ function _heroPicks(ev,live){
   else if(mOpen)cta="Finish your methods",act="method";
   else if(live)cta="Follow it live",act="live";
   else if(picked&&!evConcluded(ev))cta="Share your picks",act="share";
-  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act;
+  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts;
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
-  document.getElementById("cd-picks-n").textContent=picked+" of "+total;
+  document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
   document.getElementById("cd-methods-n").textContent=methods+" of "+total;
@@ -6760,7 +6768,7 @@ function _lockClampCheck(key,rows){
 function undoPick(ev,fight){
   if(fightLocked(ev,fight)){toast(lockReason(fight,ev));return;}
   var old=preds[pk(ev,fight)]||null;
-  deleteSbPick(ev,fight);delete preds[pk(ev,fight)];
+  deleteSbPick(ev,fight);delete preds[pk(ev,fight)];pickSentNote(pk(ev,fight),"clear");
   if(preds_conf[pk(ev,fight)]){delete preds_conf[pk(ev,fight)];saveConf();}
   _cpDelta(ev,fight,old,null);
   save();render();updatePicksWidget();updateFN();toast("Pick removed");
@@ -8476,6 +8484,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
     pr.appendChild(makePickButton(fight.f1,0,myPick,fw,locked,regIdx));
     pr.appendChild(makePickButton(fight.f2,1,myPick,fw,locked,regIdx));
     row.appendChild(pr);
+    var sendNote=myPick?pickSendLine(key):null;if(sendNote)row.appendChild(sendNote);
     if(!fw){
       var ck=pk(EVENTS[ei],fight);var cp=communityPicks[ck];
       // Nobody's pick shows before its bout locks (0017), so before then the
@@ -9321,7 +9330,9 @@ function renderPicksWidget(){
       ob.textContent=(isFav?"FAV ":"DOG ")+(pickedOdds>0?"+":"")+pickedOdds;row.appendChild(ob);
     }
     var bdg=document.createElement("div");bdg.className="pick-result-badge";
-    if(!p.result){bdg.className+=" pending";bdg.textContent="Pending";}
+    var _miss=p._ak&&pickSendState(p._ak)==="missed";
+    if(_miss){bdg.className+=" pending";bdg.textContent="Didn't count";bdg.title="This pick didn't reach your account before the bout locked";}
+    else if(!p.result){bdg.className+=" pending";bdg.textContent="Pending";}
     else if(nmEq(p.result,p.pick)){
       bdg.className+=" win";bdg.textContent="Correct";correct++;resolved++;
       if(ei>=0){var rk=pk(EVENTS[ei],p.fight);resolvedPicks[rk]="win";try{localStorage.setItem("ufc_resolved",JSON.stringify(resolvedPicks));}catch(e){}}
@@ -18373,6 +18384,11 @@ function wifiResync(now){
   var wait=_wifiLastResync+WIFI_RESYNC_GAP_MS-now;
   if(wait>0){_wifiLater(wait);return null;}
   _wifiLastResync=now;
+  // Check the lock again on reconnect: the server's lock times first (they
+  // may have moved while this phone was offline), then the list.
+  _serverLocksAt=0;
+  return Promise.resolve(_loadServerLocks()).catch(function(){}).then(function(){
+  if(pickMarkMissed(EVENTS,preds,function(ev,f){return fightLocked(ev,f);}))render();
   var list=wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);});
   if(!list.length){_wifiWasOffline=false;return null;}
   return Promise.all(list.map(function(x){return syncPick(x.ev,x.f,false).catch(function(){return {ok:false,status:0};});}))
@@ -18383,6 +18399,7 @@ function wifiResync(now){
       if(!_wifiWarned){_wifiWarned=true;toast(bad+(bad===1?" pick hasn't":" picks haven't")+" reached your account yet. Trying again in a minute");}
       _wifiLater(WIFI_RESYNC_GAP_MS);
     });
+  });
 }
 // How many uploads failed. syncPick resolves {ok,status}; null is a pick it
 // chose not to send (no name yet), which isn't a failure to retry.
@@ -18394,6 +18411,85 @@ document.addEventListener('visibilitychange',function(){
   // event reaching a suspended page, so the return to the screen counts too.
   if(document.visibilityState==='visible'&&_wifiWasOffline&&navigator.onLine!==false)wifiResync(Date.now());
 });
+// honest-picks:start
+// 📶 Honest pick status (Dot's idea). A pick only counts once the server has
+// it, so the phone says so: a pick whose upload hasn't come back ok reads
+// "Draft, not submitted" under its bout, and the countdown's "Your picks"
+// counts only what's in (drafts shown beside it). On reconnect the lock is
+// checked again before anything is re-sent; a draft whose bout locked first
+// is marked as not counted, in the pick list too, so the phone never claims
+// a pick the board won't score. Kept on the phone (ufc_pick_sent): key ->
+// "draft" or "missed"; a confirmed pick has no entry. Behind _wifiOn(), the
+// same switch as the resync, OFF through UFC 335.
+var PICK_SENT_KEY="ufc_pick_sent",PICK_SLOW_MS=4000;
+var _pickSent=null,_pickFlying={},_pickRedraw=null;
+function _pickSentMap(){
+  if(_pickSent)return _pickSent;
+  var m=null;
+  try{m=JSON.parse(localStorage.getItem(PICK_SENT_KEY)||"{}");}catch(e){m=null;}
+  _pickSent=m&&typeof m==="object"&&!Array.isArray(m)?m:{};
+  return _pickSent;
+}
+function _pickSentSave(){try{localStorage.setItem(PICK_SENT_KEY,JSON.stringify(_pickSentMap()));}catch(e){}}
+function _pickSentRedraw(){
+  if(_pickRedraw||typeof render!=="function")return;
+  _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
+}
+// syncPick calls this: null as it sends, then true/false with the answer;
+// "clear" when the pick is removed. A quick ok never shows a draft at all.
+function pickSentNote(key,ok){
+  if(!key||!_wifiOn())return;
+  var m=_pickSentMap(),shown=pickSendState(key)!=="";
+  if(ok===null){
+    m[key]="draft";_pickSentSave();
+    var t=_pickFlying[key]=Date.now();
+    setTimeout(function(){if(_pickFlying[key]===t)_pickSentRedraw();},PICK_SLOW_MS);
+    return;
+  }
+  delete _pickFlying[key];
+  if(ok===true||ok==="clear"){if(key in m){delete m[key];_pickSentSave();}if(shown)_pickSentRedraw();return;}
+  if(m[key]!=="missed")m[key]="draft";
+  _pickSentSave();_pickSentRedraw();
+}
+// "" (confirmed, or switch off), "sending" (an upload still out after a few
+// seconds), "draft" or "missed".
+function pickSendState(key){
+  if(!key||!_wifiOn())return "";
+  var s=_pickSentMap()[key];
+  if(s==="missed")return s;
+  if(s!=="draft")return "";
+  var t=_pickFlying[key];
+  if(t)return Date.now()-t>=PICK_SLOW_MS?"sending":"";
+  return "draft";
+}
+// The line under a bout's pick buttons, or null. Text only.
+function pickSendLine(key){
+  var s=pickSendState(key);
+  if(!s)return null;
+  var d=document.createElement("div");
+  d.className="pick-send "+s;
+  d.setAttribute("role","status");
+  d.textContent=s==="missed"?"⚠️ Not submitted before the lock. This pick won't count."
+    :s==="sending"?"📶 Draft, not submitted yet. Still sending…"
+    :"📶 Draft, not submitted. It goes up when you're back online.";
+  return d;
+}
+// After the reconnect lock check: a draft on a bout that's now locked or over
+// never reached the server in time, so mark it missed. Returns how many.
+function pickMarkMissed(events,mine,locked){
+  if(!_wifiOn())return 0;
+  var m=_pickSentMap(),n=0;
+  (events||[]).forEach(function(ev){
+    (ev.fights||[]).forEach(function(f){
+      if(!f||!f.f1||!f.f2)return;
+      var k=pk(ev,f);
+      if(m[k]==="draft"&&mine[k]&&!_pickFlying[k]&&locked(ev,f)){m[k]="missed";n++;}
+    });
+  });
+  if(n){_pickSentSave();toast(n===1?"⚠️ 1 pick didn't get through before its bout locked, so it won't count":"⚠️ "+n+" picks didn't get through before their bouts locked, so they won't count");}
+  return n;
+}
+// honest-picks:end
 // weak-wifi:end
 // If opened via notification tap when app was closed, the SW hands the tap
 // payload over through the 'ufc-tap' cache (consumed once here); URL params are

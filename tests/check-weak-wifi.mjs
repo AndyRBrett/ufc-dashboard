@@ -63,7 +63,8 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
 
 // --- behaviour, with the app's pieces stubbed --------------------------------
 {
-  const timers = [], toasts = [], sent = [];
+  const timers = [], toasts = [], sent = [], locksAsked = [];
+  let lastCtx = null; const c0Locks = () => lastCtx && lastCtx._serverLocksAt;
   let answer = () => ({ ok: true, status: 201 });
   const run = (onLine, preview = true) => {
     const c = vm.createContext({
@@ -73,10 +74,12 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
       setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
       toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: mine,
       fightLocked: (e, f) => f.f1.n === "C",
+      _serverLocksAt: 5, render() {}, _loadServerLocks: () => { locksAsked.push(c0Locks()); return Promise.resolve(); },
       syncPick: (e, f, notify) => { sent.push(f.f1.n + (notify ? "!" : "")); return Promise.resolve(answer()); },
     });
     vm.runInContext(fn("boutDecided") + fn("pk"), c);
     vm.runInContext(block("weak-wifi"), c);
+    lastCtx = c;
     return c;
   };
   const c0 = run(false);
@@ -87,6 +90,8 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   c._wifiWasOffline = true;
   await c.wifiResync(1e12);
   check("on reconnect: only the open pick is sent, with no push", JSON.stringify(sent) === '["A"]');
+  check("on reconnect the lock is checked again first: the server's lock times are re-read, past the minute throttle",
+    locksAsked.length === 1 && locksAsked[0] === 0);
   check("all ok: the pending flag clears and it says so", c._wifiWasOffline === false && /up to date/.test(toasts.at(-1)));
 
   sent.length = 0; toasts.length = 0; answer = () => ({ ok: false, status: 503 });
@@ -114,6 +119,55 @@ check("the online and screen-return handlers keep the pending flag until a clean
 check("the picks database connection is opened early (preconnect, in the CSP)",
   /<link rel="preconnect" href="https:\/\/gkccophrdqtqcowmblre\.supabase\.co" crossorigin>/.test(html) &&
   /connect-src[^;]*https:\/\/gkccophrdqtqcowmblre\.supabase\.co/.test(html));
+
+// --- honest pick status (Dot): draft until the server has it ---------------
+{
+  const toasts = [], redraws = [], stored = {};
+  const el = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, className: "", textContent: "" });
+  const mk = (preview) => {
+    const c = vm.createContext({
+      String, Object, Array, Promise, Date, Math, JSON,
+      localStorage: { getItem: (k) => (k === "ufc_wifi_preview" ? (preview ? "1" : null) : stored[k] || null), setItem: (k, v) => { stored[k] = v; } },
+      navigator: { onLine: true }, window: { addEventListener() {} },
+      document: { visibilityState: "visible", addEventListener() {}, createElement: el },
+      setTimeout: (f) => { redraws.push(f); return 1; }, toast: (m) => toasts.push(m), render() {},
+    });
+    vm.runInContext(fn("boutDecided") + fn("pk"), c);
+    vm.runInContext(block("weak-wifi"), c);
+    return c;
+  };
+  const K = "2026-12-12|A|B";
+  const off = mk(false);
+  off.pickSentNote(K, null); off.pickSentNote(K, false);
+  check("switched off: no draft is kept or shown", off.pickSendState(K) === "" && !stored.ufc_pick_sent);
+
+  const c = mk(true);
+  c.pickSentNote(K, null);
+  check("a pick on its way isn't flagged at once (a quick upload never flashes a draft)", c.pickSendState(K) === "" && c.pickSendLine(K) === null);
+  c._pickFlying[K] = Date.now() - 5000;
+  check("an upload still out after a few seconds says it's still sending", c.pickSendState(K) === "sending" && /not submitted yet/.test(c.pickSendLine(K).textContent));
+  c.pickSentNote(K, true);
+  check("a confirmed pick has no flag", c.pickSendState(K) === "" && !(K in JSON.parse(stored.ufc_pick_sent)));
+  c.pickSentNote(K, null); c.pickSentNote(K, false);
+  const line = c.pickSendLine(K);
+  check("a failed upload reads 'Draft, not submitted', as text, and survives a reload",
+    c.pickSendState(K) === "draft" && /^📶 Draft, not submitted\./.test(line.textContent) && line.attrs.role === "status" && JSON.parse(stored.ufc_pick_sent)[K] === "draft" && mk(true).pickSendState(K) === "draft");
+  const ev2 = { date: "2026-12-12", fights: [bout("A", "B"), bout("C", "D")] };
+  c.pickSentNote("2026-12-12|C|D", null); c.pickSentNote("2026-12-12|C|D", false);
+  const n = c.pickMarkMissed([ev2], { [K]: "A", "2026-12-12|C|D": "C" }, (e, f) => f.f1.n === "A");
+  check("after the reconnect lock check, a draft on a locked bout is marked as not counting, an open one stays a draft",
+    n === 1 && c.pickSendState(K) === "missed" && c.pickSendState("2026-12-12|C|D") === "draft" && /won't count/.test(toasts.at(-1)) && /won't count/.test(c.pickSendLine(K).textContent));
+  c.pickSentNote(K, false);
+  check("a late failure doesn't turn a missed pick back into a draft", c.pickSendState(K) === "missed");
+  c.pickSentNote(K, "clear");
+  check("removing the pick clears its flag", c.pickSendState(K) === "");
+}
+check("syncPick reports each upload: sending, then ok or not, and a removed pick clears",
+  /pickSentNote\(key,null\)/.test(fn("syncPick")) && /pickSentNote\(key,r\.ok\)/.test(fn("syncPick")) && /pickSentNote\(key,false\)/.test(fn("syncPick")) && /pickSentNote\(key,"clear"\)/.test(fn("syncPick")) && /pickSentNote\(pk\(ev,fight\),"clear"\)/.test(fn("undoPick")));
+check("only confirmed picks count: the countdown leaves out a missed pick and shows drafts beside the count, and the pick list says it didn't count",
+  /st!=="missed"/.test(html) && /" draft\)":" drafts\)"/.test(html) && /bdg\.textContent="Didn't count"/.test(html));
+check("the bout row shows the status line under the pick buttons", /var sendNote=myPick\?pickSendLine\(key\):null;if\(sendNote\)row\.appendChild\(sendNote\);/.test(html));
+check("the honest status rides the same switch, off through UFC 335", /function pickSentNote\(key,ok\)\{\n  if\(!key\|\|!_wifiOn\(\)\)return;/.test(html) && /if\(!key\|\|!_wifiOn\(\)\)return "";/.test(html));
 
 if (failures) { console.error(`\ncheck:wifi — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:wifi — all good");
