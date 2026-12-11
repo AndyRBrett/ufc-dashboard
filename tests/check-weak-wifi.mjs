@@ -81,13 +81,13 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
   {
     vm.runInContext("var _pickUnsentM=null;", ctx);
     ctx.localStorage = { getItem: () => null, setItem() {} };
-    ctx._pickBase[K] = TOLD;
+    ctx._baseSet(K, TOLD);
     const first = ctx.pickEdited(K), second = (ctx._unsentMap()[K] = { at: T1, base: TOLD }).at;
     ctx.pickStored(K, first, { updated_at: T0 });
     check("an earlier upload landing while a later change is pending: the pending change is now based on it, not taken for another device's",
       second === T1 && ctx._unsentMap()[K].base === T0 && plan([row("A", T0)], ctx._unsentMap()[K]) === "send");
     ctx.pickStored(K, T1, { updated_at: T1 });
-    check("the latest change landing clears it", !(K in ctx._unsentMap()) && ctx._pickBase[K] === T1);
+    check("the latest change landing clears it", !(K in ctx._unsentMap()) && ctx._baseMap()[K] === T1);
     ctx.pickForget(K);
     const again = ctx.pickEdited(K);
     check("after this phone removes a pick, a new selection isn't taken for a removal on another device",
@@ -101,16 +101,54 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
     check("app start, Dot's case: a stored pick that differs, with no change pending here, isn't sent but copied here; the same pick isn't re-sent; one with no row goes up",
       names(p.send) === "G" && names(p.keep) === "A" && p.keep[0].row.pick === "B" && p.done.length === 0);
     p = ctx.startupSyncPlan(two, [], {}, mineS, { [K]: TOLD });
-    check("app start: a pick this phone knew was stored and is now gone isn't put back", names(p.send) === "C,G");
+    check("app start: a pick this phone knew was stored and is now gone (cleared on another device) isn't put back; the clearing is copied here",
+      names(p.send) === "C,G" && names(p.keep) === "A" && p.keep[0].row === null);
     p = ctx.startupSyncPlan(two, [{ event_date: "2026-12-12", f1: "D", f2: "C", pick: "C", updated_at: TOLD }, { event_date: "2026-12-12", f1: "H", f2: "G", pick: "H", updated_at: TOLD }], {}, mineS, { [K]: TOLD });
     check("app start: a row in the old corner order with the same pick is re-sent (moves to the card's order); with a different pick it's copied here",
-      names(p.send) === "C" && names(p.keep) === "G" && p.keep[0].row.pick === "H");
+      names(p.send) === "C" && p.keep.some((y) => y.x.f.f1.n === "G" && y.row && y.row.pick === "H"));
     p = ctx.startupSyncPlan(two, [row("B", TOLD)], { [K]: { at: T0, base: TOLD } }, mineS, {});
     check("app start: a change pending here goes through the resync plan (sent when the row is the one it was based on)", names(p.send).startsWith("A"));
     p = ctx.startupSyncPlan(two, [row("B", T1)], { [K]: { at: T0, base: TOLD } }, mineS, {});
     check("app start: a change pending here loses to a newer one from another device", names(p.keep) === "A" && !names(p.send).includes("A"));
   }
   check("a corner flip in the stored row is the same bout", plan([{ event_date: "2026-12-12", f1: "B", f2: "A", pick: "B", updated_at: T1 }], { at: T0, base: TOLD }) === "keep");
+}
+
+// --- stored stamps survive a reload, per account (Dot: clear on A, reload B) --
+{
+  const store = {};
+  const phone = (uid) => {
+    const c = vm.createContext({
+      String, Object, Array, Promise, Date, Math, JSON, isNaN, USER_ID: uid,
+      localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+      navigator: { onLine: true }, window: { addEventListener() {} }, document: { visibilityState: "visible", addEventListener() {} },
+    });
+    vm.runInContext(fn("boutDecided") + fn("pk") + "var nmEq=function(a,b){return !!a&&a===b;};" + fn("nmBout"), c);
+    vm.runInContext(block("weak-wifi"), c);
+    return c;
+  };
+  const K = "2026-12-12|A|B", item = [{ ev, f: ev.fights[0] }];
+  const b1 = phone("u1");
+  b1.pickStored(K, "x", { updated_at: TOLD });
+  const b2 = phone("u1");   // the same phone after a reload
+  const p = b2.startupSyncPlan(item, [], b2._unsentMap(), { [K]: "A" }, b2._baseMap());
+  check("after a reload the phone still knows the server had the pick, so one cleared on another device isn't put back",
+    b2._baseMap()[K] === TOLD && p.send.length === 0 && p.keep.length === 1 && p.keep[0].row === null);
+  const b3 = phone("u2");
+  const p3 = b3.startupSyncPlan(item, [], b3._unsentMap(), { [K]: "A" }, b3._baseMap());
+  check("signed in as another account, those stamps don't count: this phone's pick is merged in, not dropped",
+    !(K in b3._baseMap()) && p3.send.length === 1);
+  b1.pickBaseSeen(K, "2026-12-11T18:00:00.000Z", true);
+  check("the restore never puts an older stamp over a newer one", b1._baseMap()[K] === TOLD);
+  b1.pickBaseSeen(K, T1, true);
+  check("…and a newer stored row replaces it", b1._baseMap()[K] === T1);
+  const b4 = phone("u1");
+  b4._unsentMap()[K] = { at: T0, base: TOLD, uid: "u0" };
+  b4.wifiTidyUnsent([ev], { [K]: "A" }, () => false);
+  check("a change made under another account keeps going up, without that account's stamp", b4._unsentMap()[K].base === null && b4._unsentMap()[K].uid === "u1");
+  b4._baseSet("2026-12-05|X|Y", T0);
+  b4.wifiTidyUnsent([ev], {}, (e, f) => f.f1.n === "A");
+  check("stamps for a locked bout or an old card are dropped", !("2026-12-05|X|Y" in b4._baseMap()) && !(K in b4._baseMap()));
 }
 
 // --- the switch --------------------------------------------------------------
@@ -224,7 +262,7 @@ check("syncPick notes each upload as an unsent change stamped with when it was m
   /var stamp=\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\);/.test(fn("syncPick")) &&
   /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
 check("the app-start sync reads the account's stored picks first and sends only the plan's picks, never blind",
-  /fetchMyPickRows\(dates\)/.test(fn("syncAllPicks")) && /startupSyncPlan\(items,rows,_unsentMap\(\),preds,_pickBase\)/.test(fn("syncAllPicks")) &&
+  /fetchMyPickRows\(dates\)/.test(fn("syncAllPicks")) && /startupSyncPlan\(items,rows,_unsentMap\(\),preds,_baseMap\(\)\)/.test(fn("syncAllPicks")) &&
   /if\(!Array\.isArray\(rows\)\)\{console\.warn\([^)]*\);return;\}/.test(fn("syncAllPicks")) &&
   (fn("syncAllPicks").match(/syncPick\(/g) || []).length === 1 && /plan\.send\.map\(function\(x\)\{return syncPick\(/.test(fn("syncAllPicks")));
 check("the method repair doesn't put a pick back over a different stored one", /if\(row&&row\.pick&&!nmEq\(row\.pick,preds\[key\]\)&&!pickUnsent\(key\)\)return;/.test(fn("_reconcileMyMethods")));
