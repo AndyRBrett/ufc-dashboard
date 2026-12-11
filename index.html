@@ -4180,7 +4180,7 @@ function syncAllPicks(){
     if(!items.length)return;
     return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
     if(!Array.isArray(rows)){console.warn("syncAllPicks: couldn't read stored picks; nothing sent");return;}
-    var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_pickBase),kept=0;
+    var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_baseMap()),kept=0;
     plan.done.forEach(function(x){var k=pk(x.ev,x.f);pickStored(k,pickUnsent(k),null);pickSentNote(k,true,preds[k]);});
     plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
     if(kept){save();saveMethod();saveConf();if(typeof render==="function")render();if(typeof updatePicksWidget==="function")updatePicksWidget();toast(kept===1?"Kept a newer pick from your other device ✓":"Kept "+kept+" newer picks from your other device ✓");}
@@ -18474,15 +18474,40 @@ function _wifiOn(){
 // change was made here, sent as the row's updated_at; base: the stored row's
 // updated_at this phone last knew of when the change was made, or null}. An
 // entry goes when the server answers with the row stored (or refuses it after
-// the lock); a failed upload keeps it for the resync. _pickBase is the last
+// the lock); a failed upload keeps it for the resync. The base map is the last
 // stored updated_at seen per pick, from the account restore and from uploads.
-var PICK_UNSENT_KEY="ufc_pick_unsent",_pickUnsentM=null,_pickBase={};
+// It's kept on the phone too (ufc_pick_base): after a reload this phone still
+// knows which picks the server had, so one cleared on another device meanwhile
+// is taken as removed there, not as never sent (Dot, Dec 11).
+// Stamps belong to one account: signed in as another, the phone knows none of
+// its rows yet (so a sign-in still merges this phone's picks into it).
+var PICK_UNSENT_KEY="ufc_pick_unsent",PICK_BASE_KEY="ufc_pick_base",_pickUnsentM=null,_pickBaseM=null,_pickBaseUid=null;
+function _pickUid(){return typeof USER_ID!=="undefined"&&USER_ID?USER_ID:null;}
+function _baseMap(){
+  var uid=_pickUid();
+  if(_pickBaseM&&(!uid||_pickBaseUid===uid))return _pickBaseM;
+  var m=null,out={};
+  try{m=JSON.parse(localStorage.getItem(PICK_BASE_KEY)||"{}");}catch(e){m=null;}
+  var st=m&&typeof m==="object"&&!Array.isArray(m)&&m.m&&typeof m.m==="object"?m.m:null;
+  if(st&&(!uid||!m.uid||m.uid===uid))Object.keys(st).forEach(function(k){
+    if(typeof st[k]==="string"&&!isNaN(Date.parse(st[k])))out[k]=st[k];
+  });
+  _pickBaseM=out;_pickBaseUid=uid||(m&&m.uid)||null;
+  return _pickBaseM;
+}
+function _baseSave(){try{localStorage.setItem(PICK_BASE_KEY,JSON.stringify({uid:_pickBaseUid||_pickUid(),m:_baseMap()}));}catch(e){}}
+function _baseSet(key,stamp){
+  if(!key||typeof stamp!=="string"||isNaN(Date.parse(stamp)))return;
+  var b=_baseMap();if(b[key]===stamp)return;
+  b[key]=stamp;_baseSave();
+}
+function _baseDel(key){var b=_baseMap();if(key in b){delete b[key];_baseSave();}}
 function _unsentMap(){
   if(_pickUnsentM)return _pickUnsentM;
   var m=null,out={};
   try{m=JSON.parse(localStorage.getItem(PICK_UNSENT_KEY)||"{}");}catch(e){m=null;}
   if(m&&typeof m==="object"&&!Array.isArray(m))Object.keys(m).forEach(function(k){
-    var r=m[k];if(r&&typeof r.at==="string"&&!isNaN(Date.parse(r.at)))out[k]={at:r.at,base:typeof r.base==="string"?r.base:null};
+    var r=m[k];if(r&&typeof r.at==="string"&&!isNaN(Date.parse(r.at)))out[k]={at:r.at,base:typeof r.base==="string"?r.base:null,uid:typeof r.uid==="string"?r.uid:null};
   });
   _pickUnsentM=out;
   return _pickUnsentM;
@@ -18491,7 +18516,7 @@ function _unsentSave(){try{localStorage.setItem(PICK_UNSENT_KEY,JSON.stringify(_
 // A change made here, about to be uploaded: note it, return its stamp.
 function pickEdited(key){
   var at=new Date().toISOString();
-  _unsentMap()[key]={at:at,base:_pickBase[key]||null};
+  _unsentMap()[key]={at:at,base:_baseMap()[key]||null,uid:_pickUid()};
   _unsentSave();
   return at;
 }
@@ -18502,7 +18527,7 @@ function pickUnsent(key){var u=_unsentMap()[key];return u?u.at:null;}
 // but its stored row is this phone's own, so a later change still pending is
 // now based on it (else the resync would take it for another device's).
 function pickStored(key,at,row){
-  if(row&&row.updated_at)_pickBase[key]=row.updated_at;
+  if(row&&row.updated_at)_baseSet(key,row.updated_at);
   var m=_unsentMap();
   if(!m[key])return;
   if(m[key].at===at)delete m[key];
@@ -18513,11 +18538,15 @@ function pickStored(key,at,row){
 function pickUnsentDrop(key){var m=_unsentMap();if(m[key]){delete m[key];_unsentSave();}}
 // This phone removed the pick: no stored row is known any more, so a new
 // selection later isn't taken for one another device removed.
-function pickForget(key){delete _pickBase[key];pickUnsentDrop(key);}
-// A stored row's stamp seen elsewhere (the restore, newest first: first wins).
-function pickBaseSeen(key,stamp,first){
-  if(!key||typeof stamp!=="string"||(first&&_pickBase[key]))return;
-  _pickBase[key]=stamp;
+function pickForget(key){_baseDel(key);pickUnsentDrop(key);}
+// A stored row's stamp seen elsewhere (the restore). With `later`, an older
+// stamp never replaces a newer one (the restore reads newest first, and a
+// rename can leave an older row for the same bout).
+function pickBaseSeen(key,stamp,later){
+  if(!key||typeof stamp!=="string")return;
+  var cur=_baseMap()[key];
+  if(later&&cur&&Date.parse(cur)>=Date.parse(stamp))return;
+  _baseSet(key,stamp);
 }
 // The picks worth re-sending: this phone's unsent changes on bouts that aren't
 // over or locked. `open(ev,f)` is !fightLocked in the app; a stub in the check.
@@ -18543,12 +18572,21 @@ function wifiTidyUnsent(events,mine,locked){
       if(!f||!f.f1||!f.f2)return;
       var k=pk(ev,f),r=d[k];
       seen[k]=true;
-      if(boutDecided(f)||locked(ev,f)){if(m[k]){delete m[k];n++;}return;}
+      if(boutDecided(f)||locked(ev,f)){if(m[k]){delete m[k];n++;}seen[k]=false;return;}
       if(!m[k]&&r&&r.s==="draft"&&mine[k]===r.v){m[k]={at:new Date().toISOString(),base:null};n++;}
     });
   });
-  Object.keys(m).forEach(function(k){if(!seen[k]){delete m[k];n++;}});
+  var uid=_pickUid();
+  Object.keys(m).forEach(function(k){
+    if(!seen[k]){delete m[k];n++;}
+    else if(uid&&m[k].uid&&m[k].uid!==uid){m[k].base=null;m[k].uid=uid;n++;}   // made under another account: its stamp says nothing here
+    else if(uid&&!m[k].uid){m[k].uid=uid;n++;}   // saved before entries carried an account: same phone, keep its stamp
+  });
   if(n)_unsentSave();
+  // Stored stamps matter only while a bout is open.
+  var b=_baseMap(),nb=0;
+  Object.keys(b).forEach(function(k){if(!seen[k]){delete b[k];nb++;}});
+  if(nb)_baseSave();
 }
 // Each unsent change against the account's stored picks (`rows`, this
 // account's, with updated_at): "done" when the stored row carries this
@@ -18573,7 +18611,7 @@ function wifiResyncPlan(list,rows,unsent){
 // The start-up sync's plan for every pick on the phone (`items`): an unsent
 // change goes through wifiResyncPlan; otherwise a pick the account has no row
 // for is sent (unless this phone knew a stored row, `base`, that's now gone:
-// removed on another device), a row under an old spelling or corner order
+// removed on another device, so the removal is copied here), a row under an old spelling or corner order
 // holding the same pick is re-sent so it moves to the card's spelling, a row
 // holding a different pick is the newer one and is copied to this phone
 // ("keep"), so a later method or lock change here can't send the old pick
@@ -18588,7 +18626,7 @@ function startupSyncPlan(items,rows,unsent,mine,base){
       return;
     }
     (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
-    if(!r){if(!(base||{})[k])out.send.push(x);return;}
+    if(!r){if((base||{})[k])out.keep.push({x:x,row:null});else out.send.push(x);return;}
     if(!nmEq(r.pick,mine[k]))out.keep.push({x:x,row:r});
     else if(r.f1!==x.f.f1.n||r.f2!==x.f.f2.n)out.send.push(x);
   });
@@ -18599,11 +18637,11 @@ function startupSyncPlan(items,rows,unsent,mine,base){
 function wifiKeepNewer(ev,f,row){
   var k=pk(ev,f);
   pickUnsentDrop(k);
-  if(!row){delete preds[k];delete preds_method[k];delete preds_conf[k];pickSentNote(k,"clear");return true;}
+  if(!row){_baseDel(k);delete preds[k];delete preds_method[k];delete preds_conf[k];pickSentNote(k,"clear");return true;}
   var side=nmEq(f.f1.n,row.pick)?f.f1.n:nmEq(f.f2.n,row.pick)?f.f2.n:null;
   if(!side)return false;
   preds[k]=side;preds_method[k]=row.method||"";preds_conf[k]=row.confidence||0;
-  if(row.updated_at)_pickBase[k]=row.updated_at;
+  if(row.updated_at)_baseSet(k,row.updated_at);
   pickSentNote(k,"clear");
   return true;
 }
