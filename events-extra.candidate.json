@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-11T16:15:56Z",
+ "generated_at": "2026-12-11T17:35:44Z",
  "promotions": [
   {
    "id": "pfl",
@@ -24,7 +24,7 @@
    "name": "PFL MENA 12",
    "date": "2026-12-11",
    "venue": "Dhahran Expo",
-   "location": "Al Khobar",
+   "location": "Khobar",
    "broadcast": "",
    "bouts": [
     {
