@@ -57,23 +57,60 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
 // --- the switch --------------------------------------------------------------
 // OFF through UFC 335 (Sat Dec 12, 2026). Flip this check with the switch.
 check("WEAK_WIFI_RESYNC ships off", /\nvar WEAK_WIFI_RESYNC=false,/.test(block("weak-wifi")) && ctx.WEAK_WIFI_RESYNC === false);
-check("off means nothing is sent, even after a reconnect", ctx.wifiResync(1e12) === null);
 check("the switch can't be turned on by a date or a remote value", !/Date\.now|new Date|fetch\(/.test(fn("_wifiOn")));
 ctx.localStorage = { getItem: (k) => (k === "ufc_wifi_preview" ? "1" : null) };
 check("the localStorage preview turns it on for one phone", ctx._wifiOn() === true);
 
-// --- wiring ----------------------------------------------------------------
-const rs = fn("wifiResync");
+// --- behaviour, with the app's pieces stubbed --------------------------------
+{
+  const timers = [], toasts = [], sent = [];
+  let answer = () => ({ ok: true, status: 201 });
+  const run = (onLine, preview = true) => {
+    const c = vm.createContext({
+      String, Object, Array, Promise, Date, Math,
+      localStorage: { getItem: (k) => (preview && k === "ufc_wifi_preview" ? "1" : null) },
+      navigator: { onLine }, window: { addEventListener() {} }, document: { visibilityState: "visible", addEventListener() {} },
+      setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
+      toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: mine,
+      fightLocked: (e, f) => f.f1.n === "C",
+      syncPick: (e, f, notify) => { sent.push(f.f1.n + (notify ? "!" : "")); return Promise.resolve(answer()); },
+    });
+    vm.runInContext(fn("boutDecided") + fn("pk"), c);
+    vm.runInContext(block("weak-wifi"), c);
+    return c;
+  };
+  const c0 = run(false);
+  check("opened offline from the cache counts as offline", c0._wifiWasOffline === true);
+  check("still offline: nothing is sent, and it stays pending", c0.wifiResync(1e12) === null && sent.length === 0 && c0._wifiWasOffline === true);
+
+  const c = run(true);
+  c._wifiWasOffline = true;
+  await c.wifiResync(1e12);
+  check("on reconnect: only the open pick is sent, with no push", JSON.stringify(sent) === '["A"]');
+  check("all ok: the pending flag clears and it says so", c._wifiWasOffline === false && /up to date/.test(toasts.at(-1)));
+
+  sent.length = 0; toasts.length = 0; answer = () => ({ ok: false, status: 503 });
+  c._wifiWasOffline = true;
+  await c.wifiResync(1e12 + 61000);
+  check("a failed upload is not called a success", !toasts.some((m) => /up to date/.test(m)) && /hasn't reached your account/.test(toasts[0] || ""));
+  check("a failed upload stays pending and books a retry for a minute on", c._wifiWasOffline === true && timers.length === 1 && timers[0].ms === 60000);
+
+  c.wifiResync(1e12 + 61000 + 10000);
+  check("while a retry is booked, another call doesn't book a second", timers.length === 1);
+  timers.length = 0; c._wifiTimer = null;   // as if that retry had been cleared
+  check("inside the minute it doesn't send, it books one retry for the time left",
+    c.wifiResync(1e12 + 61000 + 20000) === null && timers.length === 1 && timers[0].ms === 40000 && c._wifiWasOffline === true);
+  check("a rejected upload counts as failed, a pick syncPick chose not to send doesn't",
+    c.wifiFailed([{ ok: true }, { ok: false, status: 0 }, null]) === 1);
+  const off = run(true, false);
+  off._wifiWasOffline = true;
+  check("off means nothing is sent, even after a reconnect", off.wifiResync(1e12) === null);
+}
 check("the upload is the app's own syncPick, without the 'is picking' pushes",
-  /syncPick\(x\.ev,x\.f,false\)/.test(rs) && !/fetch\(|rest\/v1/.test(block("weak-wifi")));
-check("only open bouts are re-sent (fightLocked)", /return !fightLocked\(ev,f\)/.test(rs));
-check("at most once a minute, however much the radio flickers",
-  /WIFI_RESYNC_GAP_MS=60000/.test(block("weak-wifi")) && /now-_wifiLastResync<WIFI_RESYNC_GAP_MS\)return null/.test(rs));
-check("no name, no resync (nothing to upload as)", /!userName/.test(rs));
-check("a failed upload doesn't stop the rest", /\.catch\(function\(\)\{return null;\}\)/.test(rs));
-check("it runs on a reconnect, and on a return to the screen after being offline",
-  (listeners.online || []).length === 1 && (listeners.offline || []).length === 1 && (listeners["doc:visibilitychange"] || []).length === 1 &&
-  /_wifiWasOffline&&navigator\.onLine!==false/.test(block("weak-wifi")));
+  /syncPick\(x\.ev,x\.f,false\)/.test(fn("wifiResync")) && !/fetch\(|rest\/v1/.test(block("weak-wifi")));
+check("the online and screen-return handlers keep the pending flag until a clean run",
+  /addEventListener\('online',function\(\)\{if\(_wifiWasOffline\)wifiResync\(Date\.now\(\)\);\}\)/.test(block("weak-wifi")) &&
+  (listeners.online || []).length === 1 && (listeners.offline || []).length === 1 && (listeners["doc:visibilitychange"] || []).length === 1);
 check("the picks database connection is opened early (preconnect, in the CSP)",
   /<link rel="preconnect" href="https:\/\/gkccophrdqtqcowmblre\.supabase\.co" crossorigin>/.test(html) &&
   /connect-src[^;]*https:\/\/gkccophrdqtqcowmblre\.supabase\.co/.test(html));

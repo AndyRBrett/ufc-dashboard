@@ -17931,7 +17931,9 @@ if('serviceWorker'in navigator){
 // changes nothing. Behind WEAK_WIFI_RESYNC, OFF through UFC 335 (Sat Dec 12,
 // 2026) because it sits on the pick path; switch it on after the card.
 var WEAK_WIFI_RESYNC=false,WIFI_RESYNC_GAP_MS=60000;
-var _wifiWasOffline=false,_wifiLastResync=0;
+// Offline from the start counts too: an installed app opened from its cache
+// with no signal never sees an offline event, but its picks still need to go up.
+var _wifiWasOffline=typeof navigator!=="undefined"&&navigator.onLine===false,_wifiLastResync=0,_wifiTimer=null,_wifiWarned=false;
 function _wifiOn(){
   if(WEAK_WIFI_RESYNC===true)return true;
   try{return localStorage.getItem("ufc_wifi_preview")==="1";}catch(e){return false;}
@@ -17948,21 +17950,40 @@ function wifiResyncList(events,mine,open){
   });
   return out;
 }
+// Re-send what's open. The pending flag clears only when every upload came
+// back ok; a throttled call or a failed upload books one retry for when the
+// gap is up, which recomputes the list then (so a bout that locked meanwhile
+// is dropped, and a pick made meanwhile is added).
+function _wifiLater(ms){
+  if(_wifiTimer)return;
+  _wifiTimer=setTimeout(function(){_wifiTimer=null;wifiResync(Date.now());},Math.max(1000,ms));
+}
 function wifiResync(now){
-  if(!_wifiOn()||!userName||navigator.onLine===false)return null;
-  if(now-_wifiLastResync<WIFI_RESYNC_GAP_MS)return null;
+  if(!_wifiOn()||!userName)return null;
+  if(navigator.onLine===false){_wifiWasOffline=true;return null;}
+  var wait=_wifiLastResync+WIFI_RESYNC_GAP_MS-now;
+  if(wait>0){_wifiLater(wait);return null;}
   _wifiLastResync=now;
   var list=wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);});
-  if(!list.length)return null;
-  return Promise.all(list.map(function(x){return syncPick(x.ev,x.f,false).catch(function(){return null;});}))
-    .then(function(){toast("Back online. Your picks are up to date ✓");});
+  if(!list.length){_wifiWasOffline=false;return null;}
+  return Promise.all(list.map(function(x){return syncPick(x.ev,x.f,false).catch(function(){return {ok:false,status:0};});}))
+    .then(function(res){
+      var bad=wifiFailed(res);
+      if(!bad){_wifiWasOffline=false;_wifiWarned=false;toast("Back online. Your picks are up to date ✓");return;}
+      _wifiWasOffline=true;
+      if(!_wifiWarned){_wifiWarned=true;toast(bad+(bad===1?" pick hasn't":" picks haven't")+" reached your account yet. Trying again in a minute");}
+      _wifiLater(WIFI_RESYNC_GAP_MS);
+    });
 }
+// How many uploads failed. syncPick resolves {ok,status}; null is a pick it
+// chose not to send (no name yet), which isn't a failure to retry.
+function wifiFailed(res){return (res||[]).filter(function(r){return r&&r.ok===false;}).length;}
 window.addEventListener('offline',function(){_wifiWasOffline=true;});
-window.addEventListener('online',function(){if(_wifiWasOffline){_wifiWasOffline=false;wifiResync(Date.now());}});
+window.addEventListener('online',function(){if(_wifiWasOffline)wifiResync(Date.now());});
 document.addEventListener('visibilitychange',function(){
   // A phone that lost signal in a pocket can come back without an online
   // event reaching a suspended page, so the return to the screen counts too.
-  if(document.visibilityState==='visible'&&_wifiWasOffline&&navigator.onLine!==false){_wifiWasOffline=false;wifiResync(Date.now());}
+  if(document.visibilityState==='visible'&&_wifiWasOffline&&navigator.onLine!==false)wifiResync(Date.now());
 });
 // weak-wifi:end
 // If opened via notification tap when app was closed, the SW hands the tap
