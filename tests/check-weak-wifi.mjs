@@ -93,6 +93,22 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
     check("after this phone removes a pick, a new selection isn't taken for a removal on another device",
       ctx._unsentMap()[K].base === null && plan([], ctx._unsentMap()[K]) === "send" && typeof again === "string");
   }
+  {
+    const two = [{ ev, f: ev.fights[0] }, { ev, f: ev.fights[1] }, { ev, f: ev.fights[3] }];
+    const mineS = { [K]: "A", "2026-12-12|C|D": "C", "2026-12-12|G|H": "G" };
+    const names = (xs) => xs.map((x) => (x.x || x).f.f1.n).join();
+    let p = ctx.startupSyncPlan(two, [row("B", T1), { event_date: "2026-12-12", f1: "C", f2: "D", pick: "C", updated_at: TOLD }], {}, mineS, {});
+    check("app start, Dot's case: a stored pick that differs, with no change pending here, is left alone; the same pick isn't re-sent; one with no row goes up",
+      names(p.send) === "G" && p.keep.length === 0 && p.done.length === 0);
+    p = ctx.startupSyncPlan(two, [], {}, mineS, { [K]: TOLD });
+    check("app start: a pick this phone knew was stored and is now gone isn't put back", names(p.send) === "C,G");
+    p = ctx.startupSyncPlan(two, [{ event_date: "2026-12-12", f1: "D", f2: "C", pick: "C", updated_at: TOLD }, { event_date: "2026-12-12", f1: "H", f2: "G", pick: "H", updated_at: TOLD }], {}, mineS, { [K]: TOLD });
+    check("app start: a row in the old corner order with the same pick is re-sent (moves to the card's order); with a different pick it's left", names(p.send) === "C");
+    p = ctx.startupSyncPlan(two, [row("B", TOLD)], { [K]: { at: T0, base: TOLD } }, mineS, {});
+    check("app start: a change pending here goes through the resync plan (sent when the row is the one it was based on)", names(p.send).startsWith("A"));
+    p = ctx.startupSyncPlan(two, [row("B", T1)], { [K]: { at: T0, base: TOLD } }, mineS, {});
+    check("app start: a change pending here loses to a newer one from another device", names(p.keep) === "A" && !names(p.send).includes("A"));
+  }
   check("a corner flip in the stored row is the same bout", plan([{ event_date: "2026-12-12", f1: "B", f2: "A", pick: "B", updated_at: T1 }], { at: T0, base: TOLD }) === "keep");
 }
 
@@ -204,8 +220,13 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
 check("the upload is the app's own syncPick, as a re-send, without the 'is picking' pushes",
   /syncPick\(x\.ev,x\.f,false,\{resend:true\}\)/.test(fn("wifiResync")) && !/fetch\(|rest\/v1/.test(block("weak-wifi")));
 check("syncPick notes each upload as an unsent change stamped with when it was made; a re-send keeps that stamp; only the stored row clears it",
-  /var stamp=_wifiOn\(\)\?\(\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\)\):null;/.test(fn("syncPick")) &&
-  /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /if\(stamp\)pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
+  /var stamp=\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\);/.test(fn("syncPick")) &&
+  /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
+check("the app-start sync reads the account's stored picks first and sends only the plan's picks, never blind",
+  /fetchMyPickRows\(dates\)/.test(fn("syncAllPicks")) && /startupSyncPlan\(items,rows,_unsentMap\(\),preds,_pickBase\)/.test(fn("syncAllPicks")) &&
+  /if\(!Array\.isArray\(rows\)\)\{console\.warn\([^)]*\);return;\}/.test(fn("syncAllPicks")) &&
+  (fn("syncAllPicks").match(/syncPick\(/g) || []).length === 1 && /plan\.send\.map\(function\(x\)\{return syncPick\(/.test(fn("syncAllPicks")));
+check("the method repair doesn't put a pick back over a different stored one", /if\(row&&row\.pick&&!nmEq\(row\.pick,preds\[key\]\)&&!pickUnsent\(key\)\)return;/.test(fn("_reconcileMyMethods")));
 check("removing a pick here forgets its stored stamp", /function deleteSbPick\(ev,fight\)\{\n {2}if\(typeof pickForget==="function"\)pickForget\(pk\(ev,fight\)\);/.test(html));
 check("the stored-picks read is this account's own rows, with their stamps", /user_id=eq\."\+encodeURIComponent\(USER_ID\)/.test(fn("fetchMyPickRows")) && /updated_at/.test(fn("fetchMyPickRows")));
 check("the account restore records the stored stamps (newest first wins)", /select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at/.test(fn("_restoreMyPicks")) && (fn("_restoreMyPicks").match(/pickBaseSeen\([a-z]+,p\.updated_at,true\)/g) || []).length === 2);

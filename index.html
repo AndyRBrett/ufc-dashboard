@@ -4052,11 +4052,12 @@ function syncPick(ev,fight,notifyFriends,opts){
   var key=pk(ev,fight);var myPick=preds[key];
   if(!myPick){deleteSbPick(ev,fight);pickSentNote(key,"clear");return Promise.resolve(null);}
   pickSentNote(key,null,myPick,notifyFriends===true);
-  // Weak-wifi resync (switched on only): every upload here is a change made on
-  // this phone, so it's noted as unsent until the server stores it, stamped
+  // Every upload here is a change made on this phone (the start-up sync only
+  // sends what the account lacks), so it's noted as unsent until the server
+  // stores it, stamped
   // with when it was made; the reconnect resend keeps that stamp, so the board
   // can tell this edit from a newer one another device saved meanwhile.
-  var stamp=_wifiOn()?((opts&&opts.resend===true&&pickUnsent(key))||pickEdited(key)):null;
+  var stamp=(opts&&opts.resend===true&&pickUnsent(key))||pickEdited(key);
   var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:stamp||new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
   // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
   // lock past LOCKS_PER_CARD to 0 (another device on this account may already
@@ -4071,7 +4072,7 @@ function syncPick(ev,fight,notifyFriends,opts){
       .then(function(r){
         if(!r.ok){r.text().then(function(t){console.error("syncPick failed",r.status,t);});pickSentNote(key,false,myPick);}
         else{
-          if(wantRow)r.json().then(function(rows){if(wantLock)_lockClampCheck(key,rows);var got=Array.isArray(rows)&&rows.length;if(stamp)pickStored(key,stamp,got?rows[0]:null);pickSentNote(key,got?true:"refused",myPick);}).catch(function(){pickSentNote(key,false,myPick);});
+          if(wantRow)r.json().then(function(rows){if(wantLock)_lockClampCheck(key,rows);var got=Array.isArray(rows)&&rows.length;pickStored(key,stamp,got?rows[0]:null);pickSentNote(key,got?true:"refused",myPick);}).catch(function(){pickSentNote(key,false,myPick);});
           _rtBroadcast();
           // Heal fighter-order flips: the upsert key is (user_id,event_date,f1,f2), so a
           // pick re-synced under a new order would otherwise sit beside the old-order row.
@@ -4164,8 +4165,26 @@ function _dedupeMyPicks(){
 function syncAllPicks(){
   if(!userName)return;
   _authReady.then(function(){
-    var jobs=[];
-    EVENTS.forEach(function(ev){ev.fights.forEach(function(fight){if(preds[pk(ev,fight)])jobs.push(syncPick(ev,fight));});});
+    // Runs at every app start (and after a sign-in or a name change). It used
+    // to re-upload every pick on the phone, stamped now, so a phone opened
+    // with an old pick put it back over a newer one saved on another device
+    // (Dot, Dec 11). Now it reads the account's stored picks first and sends
+    // only what they lack: this phone's unsent changes (the same plan as the
+    // weak-wifi resync), a pick the account has no row for, and a pick whose
+    // row still carries an old spelling or corner order. A stored pick that
+    // differs, with no unsent change here, is the newer one and is left alone.
+    // If the read fails nothing is sent blind; the next start tries again.
+    wifiTidyUnsent(EVENTS,preds,function(ev,f){return fightLocked(ev,f);});
+    var items=[],dates=[];
+    EVENTS.forEach(function(ev){ev.fights.forEach(function(fight){if(fight&&fight.f1&&fight.f2&&preds[pk(ev,fight)]&&ev.date>=PICKS_CUTOFF){items.push({ev:ev,f:fight});if(dates.indexOf(ev.date)<0)dates.push(ev.date);}});});
+    if(!items.length)return;
+    return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
+    if(!Array.isArray(rows)){console.warn("syncAllPicks: couldn't read stored picks; nothing sent");return;}
+    var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_pickBase),kept=0;
+    plan.done.forEach(function(x){var k=pk(x.ev,x.f);pickStored(k,pickUnsent(k),null);pickSentNote(k,true,preds[k]);});
+    plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
+    if(kept){save();saveMethod();saveConf();if(typeof render==="function")render();if(typeof updatePicksWidget==="function")updatePicksWidget();toast(kept===1?"Kept a newer pick from your other device ✓":"Kept "+kept+" newer picks from your other device ✓");}
+    var jobs=plan.send.map(function(x){return syncPick(x.ev,x.f,false,pickUnsent(pk(x.ev,x.f))?{resend:true}:null);});
     // A pick re-keyed across a rename upserts under the NEW spelling, but the
     // conflict key is (user_id,event_date,f1,f2) — so the OLD-name row SURVIVES
     // beside it and scoring counts the same pick twice (total, correct and the
@@ -4180,6 +4199,7 @@ function syncAllPicks(){
     if(!_pickSpellingChanged)return;
     _pickSpellingChanged=false;
     return Promise.all(jobs).then(function(){_dedupeRan=false;_dedupeMyPicks();});
+    });
   });
 }
 var _rtWs=null,_rtRef=0,_rtJoinRef=null,_rtOpen=false,_rtCbs=[];
@@ -11628,6 +11648,9 @@ function _reconcileMyMethods(rows){
     }
     var row=mine[key];
     if(row&&row.method)return;                 // DB already has this method — nothing to do
+    // The account holds a different pick for this bout and this phone has no
+    // unsent change: another device saved it since, so don't put this one back.
+    if(row&&row.pick&&!nmEq(row.pick,preds[key])&&!pickUnsent(key))return;
     if(_syncedMethodKeys[key])return;          // already synced successfully this session
     if(row)row.method=m;                       // patch this render so your score is right now
     syncs.push(syncPick(ref.ev,ref.fight).then(function(r){if(r&&r.ok)_syncedMethodKeys[key]=true;return r;})); // retry until it succeeds
@@ -18544,6 +18567,27 @@ function wifiResyncPlan(list,rows,unsent){
     else if(r&&(base!==null?t!==base:!(t<at)))out.keep.push({x:x,row:r});
     else if(!r&&base!==null)out.keep.push({x:x,row:null});
     else out.send.push(x);
+  });
+  return out;
+}
+// The start-up sync's plan for every pick on the phone (`items`): an unsent
+// change goes through wifiResyncPlan; otherwise a pick the account has no row
+// for is sent (unless this phone knew a stored row, `base`, that's now gone:
+// removed on another device), a row under an old spelling or corner order
+// holding the same pick is re-sent so it moves to the card's spelling, and any
+// other stored row is left alone (it's the same pick, or a newer one).
+function startupSyncPlan(items,rows,unsent,mine,base){
+  var out={send:[],keep:[],done:[]};
+  (items||[]).forEach(function(x){
+    var k=pk(x.ev,x.f),r=null;
+    if((unsent||{})[k]){
+      var p=wifiResyncPlan([x],rows,unsent);
+      out.send=out.send.concat(p.send);out.keep=out.keep.concat(p.keep);out.done=out.done.concat(p.done);
+      return;
+    }
+    (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
+    if(!r){if(!(base||{})[k])out.send.push(x);return;}
+    if((r.f1!==x.f.f1.n||r.f2!==x.f.f2.n)&&nmEq(r.pick,mine[k]))out.send.push(x);
   });
   return out;
 }
