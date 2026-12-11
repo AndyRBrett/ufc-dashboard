@@ -56,6 +56,7 @@ vm.runInContext(fn("_lbScoreUsers"), ctx);
 vm.runInContext(fn("standingsKeep") + fn("boardStandings"), ctx);
 vm.runInContext(block("card-recap"), ctx);
 vm.runInContext(block("my-cards"), ctx);
+vm.runInContext(block("my-fighters"), ctx);
 
 const bout = (a, b, winner, odds) => ({
   f1: { n: a }, f2: { n: b }, winner: winner || "", state: winner ? "post" : "pre",
@@ -146,6 +147,29 @@ check("the running pick rate is cumulative, card by card",
 check("best card is a finished card, the most points", h.best.date === C1 && h.best.pts === byDate(C1).pts);
 check("wins and top 3s count finished cards", h.wins === 2 && h.podiums === 3 && h.perfect === 1);
 check("average finish is the finished cards' average", h.avgFinish === Math.round((1 + 1 + 3) / 3 * 10) / 10);
+
+// --- your fighters (lucky charm, kryptonite, most picked) -----------------
+{
+  const fl = ctx.myFighterLedger(h);
+  check("your fighters read only finished cards' scored picks (8, never the live card)",
+    fl.picks === 8 && !fl.top.some((m) => /E1|E2/.test(m.name)));
+  check("one win isn't a lucky charm and one loss isn't kryptonite", fl.lucky === null && fl.bane === null);
+  const rp = (date, f1, f2, pick, result) => ({ f1, f2, pick, result });
+  const synth = { cards: [
+    { date: "2026-01-01", resolved: [rp(0, "Ilia Topuria", "Max Holloway", "Ilia Topuria", true), rp(0, "Sean O'Malley", "Merab Dvalishvili", "Sean O'Malley", false)] },
+    { date: "2026-03-01", resolved: [rp(0, "Ilia Topuria", "Charles Oliveira", "ilia topuria", true), rp(0, "Merab Dvalishvili", "Cory Sandhagen", "Cory Sandhagen", false)] },
+    { date: "2026-05-01", resolved: [rp(0, "Alex Pereira", "Ilia Topuria", "Ilia Topuria", true), rp(0, "Jon Jones", "Tom Aspinall", "Jon Jones", null)] },
+    { date: "2026-07-01", resolved: [] },
+  ] };
+  const sl = ctx.myFighterLedger(synth);
+  check("the lucky charm is your unbeaten pick with 2+ wins, names matched the board's way",
+    sl.lucky && sl.lucky.name === "Ilia Topuria" && sl.lucky.wins === 3 && sl.lucky.losses === 0);
+  check("kryptonite is the fighter who beat your pick twice", sl.bane && sl.bane.name === "Merab Dvalishvili" && sl.bane.times === 2);
+  check("a draw or no contest counts for nothing", sl.picks === 5 && !sl.top.some((m) => m.name === "Jon Jones"));
+  check("most picked comes first, with your record", sl.top[0].name === "Ilia Topuria" && sl.top[0].picks === 3);
+  check("no scored picks, no section", ctx.myFighterLedger({ cards: [{ date: "x", resolved: [] }] }) === null && ctx.myFighterLedger(null) === null);
+  check("the sheet shows your fighters, as text", /myFighterLedger\(h\)/.test(fn("renderMyCards")) && !/innerHTML/.test(block("my-fighters")));
+}
 
 // --- wiring ----------------------------------------------------------------
 const ui = block("my-cards-ui");
