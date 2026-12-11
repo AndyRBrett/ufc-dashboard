@@ -379,6 +379,14 @@ button.mc-row{cursor:pointer}
 .mc-row-l{min-width:0}
 .mc-row-n,.mc-row-pts{font-size:12px;color:var(--muted2);white-space:nowrap}
 .mc-row-rank{font-size:12px;font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
+.mcf{display:grid;gap:8px;margin:4px 0 14px}
+.mcf-hl{padding:10px 12px;border-radius:10px;font-weight:600;line-height:1.35}
+.mcf-hl.lucky{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35)}
+.mcf-hl.bane{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.35)}
+.mcf-list{display:grid;gap:4px}
+.mcf-row{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
+.mcf-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcf-rec{font-variant-numeric:tabular-nums;font-weight:700}
 /* Year Wrapped — full-screen, story-style. Deliberately NOT themed: like the
    thing it's named after, each slide is its own loud gradient, with white
    text that holds contrast on every one of them in every app theme. */
@@ -11385,6 +11393,7 @@ function myCardHistory(rows,myBase){
       dogs:me.picks.filter(function(p){return p.result===true&&p.dogPts>0;}).length,
       rank:_recapRanks(board)[myBase]||null,of:board.length,final:_eventFinished(date),
       perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;})};
+    c.resolved=c.final?resolved:[];
     if(c.final&&c.total){sumC+=c.correct;sumR+=c.total;}
     c.runAcc=sumR?Math.round(sumC/sumR*100):null;
     c.acc=c.total?Math.round(c.correct/c.total*100):null;
@@ -11403,6 +11412,42 @@ function myCardHistory(rows,myBase){
     avgFinish:ranked.length?Math.round(ranked.reduce(function(s,c){return s+c.rank;},0)/ranked.length*10)/10:null};
 }
 // my-cards:end
+// my-fighters:start
+// 🍀 Your fighters: who you back, from the same scored picks My Cards shows
+// (finished cards only, so a bout still to go can't move it). A draw or no
+// contest scores nothing on the board, so it counts for nothing here either.
+// Lucky charm: the fighter you've picked to win most often who's never let
+// you down (2+ wins). Kryptonite: the fighter who beat your pick most often
+// (2+ times). Most picked: your top five, with your record backing them.
+// Names go through nmKey, so a corrected spelling (FIGHTER_ALIASES) is one fighter.
+function myFighterLedger(h){
+  if(!h||!h.cards)return null;
+  var mine=Object.create(null),against=Object.create(null),n=0;
+  h.cards.forEach(function(c){
+    (c.resolved||[]).forEach(function(p){
+      if(p.result!==true&&p.result!==false)return;
+      var k=nmKey(p.pick);if(!k)return;
+      var other=nmEq(p.f1,p.pick)?p.f2:(nmEq(p.f2,p.pick)?p.f1:"");
+      var m=mine[k]||(mine[k]={name:p.pick,picks:0,wins:0,losses:0,last:""});
+      m.picks++;if(p.result)m.wins++;else m.losses++;
+      if(c.date>=m.last){m.last=c.date;m.name=p.pick;}
+      n++;
+      if(!p.result&&other){
+        var ok=nmKey(other),a=against[ok]||(against[ok]={name:other,times:0,last:""});
+        a.times++;if(c.date>=a.last){a.last=c.date;a.name=other;}
+      }
+    });
+  });
+  if(!n)return null;
+  var list=Object.keys(mine).map(function(k){return mine[k];});
+  list.sort(function(a,b){return b.picks-a.picks||b.wins-a.wins||(a.last<b.last?1:a.last>b.last?-1:0);});
+  var lucky=null;
+  list.forEach(function(m){if(m.losses===0&&m.wins>=2&&(!lucky||m.wins>lucky.wins||(m.wins===lucky.wins&&m.last>lucky.last)))lucky=m;});
+  var bane=null;
+  Object.keys(against).forEach(function(k){var a=against[k];if(a.times>=2&&(!bane||a.times>bane.times||(a.times===bane.times&&a.last>bane.last)))bane=a;});
+  return {picks:n,top:list.slice(0,5),lucky:lucky,bane:bane};
+}
+// my-fighters:end
 // my-cards-ui:start
 // The sheet. User-opened from the board, so it closes on the X, Escape and
 // a backdrop tap. Every string goes in via textContent: event names come from
@@ -11444,6 +11489,24 @@ function renderMyCards(h){
     var bt=_mcEl("div");bt.appendChild(_mcEl("div","rc-title-main","Best card: "+_wrShort(h.best.evName)));
     bt.appendChild(_mcEl("div","rc-sub",_mcPts(h.best.pts)+" · "+h.best.correct+"/"+h.best.total+" right"+(h.best.rank?" · finished "+_mcOrd(h.best.rank)+" of "+h.best.of:"")));
     bs.appendChild(bt);body.appendChild(bs);
+  }
+  var fl=myFighterLedger(h);
+  if(fl){
+    body.appendChild(_mcEl("div","rc-sec","Your fighters"));
+    var fx=_mcEl("div","mcf");
+    if(fl.lucky)fx.appendChild(_mcEl("div","mcf-hl lucky","🍀 Lucky charm: "+fl.lucky.name+", "+fl.lucky.wins+"-0 when you picked them"));
+    if(fl.bane)fx.appendChild(_mcEl("div","mcf-hl bane","🧿 Kryptonite: "+fl.bane.name+" beat your pick "+fl.bane.times+" times"));
+    var fls=_mcEl("div","mcf-list");
+    fl.top.forEach(function(m){
+      var r=_mcEl("div","mcf-row");
+      r.appendChild(_mcEl("div","mcf-name",m.name));
+      r.appendChild(_mcEl("div","mcf-rec",m.wins+"-"+m.losses));
+      r.setAttribute("role","group");
+      r.setAttribute("aria-label",m.name+": picked "+m.picks+(m.picks===1?" time, ":" times, ")+m.wins+" won, "+m.losses+" lost");
+      fls.appendChild(r);
+    });
+    fx.appendChild(fls);
+    body.appendChild(fx);
   }
   body.appendChild(_mcEl("div","rc-sec","Every card"));
   var list=_mcEl("div","mc-list");
