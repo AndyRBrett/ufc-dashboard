@@ -1,9 +1,17 @@
 {
-  "generated_at": "2026-12-10T23:30:53Z",
+  "generated_at": "2026-12-11T00:00:52Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 0
+    "warn": 1
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "card-shrink",
+      "message": "UFC Fight Night: Bonfim vs. Brady dropped from 11 bouts to 10 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-23"
+    }
+  ]
 }
