@@ -35,6 +35,7 @@
 #   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
+#   check:firstcard — the first card guide offers an open bout, says truly when it locks, re-checks the lock at the pick, and ships switched off
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
 #   check:fightbot  — the FightBot MCP server speaks clean JSON-RPC and answers with the board's numbers
 #   check:brief     — the Friday Fight Week Brief push goes out once, Friday 7pm ET, linking to the Lab
@@ -205,6 +206,9 @@ jobs:
       - name: Lock scoring test
         if: inputs.scope != 'data'
         run: npm run check:locks
+      - name: First card guide test
+        if: inputs.scope != 'data'
+        run: npm run check:firstcard
       - name: Fight Lab test
         run: npm run check:lab
       - name: ESPN live round test
