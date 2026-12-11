@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-11T12:35:55Z",
+ "generated_at": "2026-12-11T16:15:56Z",
  "promotions": [
   {
    "id": "pfl",
@@ -61,15 +61,15 @@
      "round": null
     },
     {
-     "a": "Elias Boudegzdame",
-     "b": "Mehdi Saadi",
+     "a": "Mehdi Saadi",
+     "b": "Elias Boudegzdame",
      "label": "",
      "division": "Featherweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Mehdi Saadi",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
      "a": "Malik Basahel",
@@ -78,9 +78,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Malik Basahel",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Talal Alqallaf",
@@ -89,9 +89,9 @@
      "division": "Catchweight (150 Lb)",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Talal Alqallaf",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Hamad Marhoon",
@@ -100,9 +100,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Hamad Marhoon",
+     "method": "Submission",
+     "round": 2
     },
     {
      "a": "Zamzam Al Hammadi",
@@ -111,9 +111,9 @@
      "division": "Women's Strawweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Zamzam Al Hammadi",
+     "method": "Decision (Unanimous)",
+     "round": 3
     }
    ]
   },
