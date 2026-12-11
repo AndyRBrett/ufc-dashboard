@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T00:20:50Z",
+  "generated_at": "2026-12-11T00:25:59Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26699,7 +26699,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 18,
+          "points": 19,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26790,6 +26790,11 @@
               "at": "2026-12-10T16:00:58Z",
               "f1_odds": 131,
               "f2_odds": -163
+            },
+            {
+              "at": "2026-12-11T00:25:59Z",
+              "f1_odds": 132,
+              "f2_odds": -161
             }
           ],
           "open": {
@@ -26804,7 +26809,7 @@
           "f1": "Quentin Pasley",
           "f2": "Junior Tafa",
           "lbl": "Prelim",
-          "points": 11,
+          "points": 12,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26860,6 +26865,11 @@
               "at": "2026-12-10T16:00:58Z",
               "f1_odds": -353,
               "f2_odds": 267
+            },
+            {
+              "at": "2026-12-11T00:25:59Z",
+              "f1_odds": -348,
+              "f2_odds": 268
             }
           ],
           "open": {
@@ -27039,7 +27049,7 @@
           "f1": "Roque Conceicao Jr.",
           "f2": "Nilson Rojas",
           "lbl": "Early Prelim",
-          "points": 15,
+          "points": 16,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27114,6 +27124,11 @@
             {
               "at": "2026-12-10T20:20:51Z",
               "f1_odds": -221,
+              "f2_odds": 175
+            },
+            {
+              "at": "2026-12-11T00:25:59Z",
+              "f1_odds": -218,
               "f2_odds": 175
             }
           ],
@@ -27224,7 +27239,7 @@
           "f1": "Malcolm Wellmaker",
           "f2": "John Yannis",
           "lbl": "Early Prelim",
-          "points": 8,
+          "points": 9,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27265,6 +27280,11 @@
               "at": "2026-12-10T22:25:54Z",
               "f1_odds": -162,
               "f2_odds": 131
+            },
+            {
+              "at": "2026-12-11T00:25:59Z",
+              "f1_odds": -163,
+              "f2_odds": 133
             }
           ],
           "open": {
@@ -28089,7 +28109,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Quentin Pasley",
         "side": "f2",
-        "points": 11,
+        "points": 12,
         "open": 319,
         "close": null,
         "clv": null
@@ -28178,7 +28198,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Malcolm Wellmaker",
         "side": "f2",
-        "points": 8,
+        "points": 9,
         "open": 149,
         "close": null,
         "clv": null
@@ -31447,7 +31467,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Roque Conceicao Jr.",
         "side": "f2",
-        "points": 15,
+        "points": 16,
         "open": 161,
         "close": null,
         "clv": null
@@ -33110,7 +33130,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "John Yannis",
         "side": "f1",
-        "points": 8,
+        "points": 9,
         "open": -183,
         "close": null,
         "clv": null
@@ -35282,7 +35302,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 18,
+        "points": 19,
         "open": 130,
         "close": null,
         "clv": null
@@ -35293,7 +35313,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 18,
+        "points": 19,
         "open": -152,
         "close": null,
         "clv": null
@@ -35304,7 +35324,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Junior Tafa",
         "side": "f1",
-        "points": 11,
+        "points": 12,
         "open": -400,
         "close": null,
         "clv": null
@@ -35326,7 +35346,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Nilson Rojas",
         "side": "f1",
-        "points": 15,
+        "points": 16,
         "open": -190,
         "close": null,
         "clv": null
