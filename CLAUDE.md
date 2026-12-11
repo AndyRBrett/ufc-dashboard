@@ -66,6 +66,7 @@ other.
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:firstcard` | The first card guide offering a locked or finished bout, giving a lock time the lock rules don't, letting a pick through after the bout locked during sign-in, writing a pick any way but `pick()`, calling a pick saved before the account has it, or shipping switched on |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
+| `npm run check:wifi` | The weak-signal resync re-sending a pick on a locked or finished bout, uploading any way but `syncPick`, firing more than once a minute, the picks-database preconnect going missing, or shipping switched on |
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
 | `npm run check:history` | FightBot / Ask Claude losing a fighter's cached opponent history, citing nothing for a searched answer, or punting to "check UFCStats" instead of searching |
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
