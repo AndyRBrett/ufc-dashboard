@@ -167,7 +167,7 @@ check("syncPick reports each upload: sending, then ok or not, and a removed pick
 check("only confirmed picks count: the countdown leaves out a missed pick and shows drafts beside the count, and the pick list says it didn't count",
   /st!=="missed"/.test(html) && /" draft\)":" drafts\)"/.test(html) && /bdg\.textContent="Didn't count"/.test(html));
 check("the bout row shows the status line under the pick buttons", /var sendNote=myPick\?pickSendLine\(key\):null;if\(sendNote\)row\.appendChild\(sendNote\);/.test(html));
-check("the honest status rides the same switch, off through UFC 335", /function pickSentNote\(key,ok\)\{\n  if\(!key\|\|!_wifiOn\(\)\)return;/.test(html) && /if\(!key\|\|!_wifiOn\(\)\)return "";/.test(html));
+check("the honest status rides the same switch, off through UFC 335", /function pickSentNote\(key,ok\)\{\n {2}if\(!key\|\|!_wifiOn\(\)\)return;/.test(html) && /if\(!key\|\|!_wifiOn\(\)\)return "";/.test(html));
 
 if (failures) { console.error(`\ncheck:wifi — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:wifi — all good");
