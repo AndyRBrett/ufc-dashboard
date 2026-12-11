@@ -4051,19 +4051,22 @@ function syncPick(ev,fight,notifyFriends){
   if(ev.date<PICKS_CUTOFF)return Promise.resolve(null);
   var key=pk(ev,fight);var myPick=preds[key];
   if(!myPick){deleteSbPick(ev,fight);pickSentNote(key,"clear");return Promise.resolve(null);}
-  pickSentNote(key,null);
+  pickSentNote(key,null,myPick,notifyFriends===true);
   var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
   // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
   // lock past LOCKS_PER_CARD to 0 (another device on this account may already
   // hold two), and this device must show what the standings will score.
   var wantLock=data.confidence>0;
+  // Honest pick status (switched on only): the stored row comes back too, since
+  // an upload after the lock gets an ok with nothing stored (picks_enforce_lock).
+  var wantRow=wantLock||_wifiOn();
   return _authReady.then(_accountToken).then(function(){
-    var hdrs=Object.assign({},_sbHeaders(),{"Prefer":"resolution=merge-duplicates,return="+(wantLock?"representation":"minimal")});
+    var hdrs=Object.assign({},_sbHeaders(),{"Prefer":"resolution=merge-duplicates,return="+(wantRow?"representation":"minimal")});
     return fetch(SUPABASE_URL+"/rest/v1/picks?on_conflict=user_id,event_date,f1,f2",{method:"POST",headers:hdrs,body:JSON.stringify(data)})
       .then(function(r){
-        if(!r.ok)r.text().then(function(t){console.error("syncPick failed",r.status,t);});
+        if(!r.ok){r.text().then(function(t){console.error("syncPick failed",r.status,t);});pickSentNote(key,false,myPick);}
         else{
-          if(wantLock)r.json().then(function(rows){_lockClampCheck(key,rows);}).catch(function(){});
+          if(wantRow)r.json().then(function(rows){if(wantLock)_lockClampCheck(key,rows);pickSentNote(key,Array.isArray(rows)&&rows.length?true:"refused",myPick);}).catch(function(){pickSentNote(key,false,myPick);});
           _rtBroadcast();
           // Heal fighter-order flips: the upsert key is (user_id,event_date,f1,f2), so a
           // pick re-synced under a new order would otherwise sit beside the old-order row.
@@ -4090,10 +4093,9 @@ function syncPick(ev,fight,notifyFriends){
               }
             }
         }
-        pickSentNote(key,r.ok);
         return {ok:r.ok,status:r.status};
       })
-      .catch(function(err){console.error("syncPick error",err);pickSentNote(key,false);return {ok:false,status:0};});
+      .catch(function(err){console.error("syncPick error",err);pickSentNote(key,false,myPick);return {ok:false,status:0};});
   });
 }
 function deleteSbPick(ev,fight){
@@ -4670,8 +4672,8 @@ function _heroPicks(ev,live){
   var drafts=0;
   ev.fights.forEach(function(f){
     var st=preds[pk(ev,f)]?pickSendState(pk(ev,f)):"";
-    if(st==="draft")drafts++;
-    var mine=!!preds[pk(ev,f)]&&st!=="missed";if(mine)picked++;
+    if(st==="draft"||st==="sending")drafts++;
+    var mine=!!preds[pk(ev,f)];if(mine&&!st)picked++;
     if(mine&&preds_method[pk(ev,f)])methods++;
     else if(mine&&!f.winner&&!fightLocked(ev,f))mOpen++;
     if(!mine&&!f.winner&&!fightLocked(ev,f))open++;
@@ -18476,21 +18478,29 @@ document.addEventListener('visibilitychange',function(){
 });
 // honest-picks:start
 // 📶 Honest pick status (Dot's idea). A pick only counts once the server has
-// it, so the phone says so: a pick whose upload hasn't come back ok reads
-// "Draft, not submitted" under its bout, and the countdown's "Your picks"
-// counts only what's in (drafts shown beside it). On reconnect the lock is
-// checked again before anything is re-sent; a draft whose bout locked first
-// is marked as not counted, in the pick list too, so the phone never claims
-// a pick the board won't score. Kept on the phone (ufc_pick_sent): key ->
-// "draft" or "missed"; a confirmed pick has no entry. Behind _wifiOn(), the
-// same switch as the resync, OFF through UFC 335.
+// it, so the phone says so: a selection made here whose upload hasn't come
+// back stored reads "Draft, not submitted" under its bout, and the
+// countdown's "Your picks" counts only what's in (drafts shown beside it). On
+// reconnect the lock is checked again before anything is re-sent; a draft
+// whose bout locked first is marked as not counted, in the pick list too, so
+// the phone never claims a pick the board won't score. Only a selection made
+// on this phone (syncPick's notify flag: a tap on a fighter) becomes a draft;
+// a re-send of a pick (start-up sync, a method or lock change, the resync)
+// never turns one the server already holds into a draft. Confirmation is the
+// stored row coming back, not just an ok: picks_enforce_lock answers ok with
+// nothing stored after the lock. Kept on the phone (ufc_pick_sent): key ->
+// {s:"draft"|"missed", v:the selection}; a confirmed pick has no entry.
+// Behind _wifiOn(), the same switch as the resync, OFF through UFC 335.
 var PICK_SENT_KEY="ufc_pick_sent",PICK_SLOW_MS=4000;
 var _pickSent=null,_pickFlying={},_pickRedraw=null;
 function _pickSentMap(){
   if(_pickSent)return _pickSent;
-  var m=null;
+  var m=null,out={};
   try{m=JSON.parse(localStorage.getItem(PICK_SENT_KEY)||"{}");}catch(e){m=null;}
-  _pickSent=m&&typeof m==="object"&&!Array.isArray(m)?m:{};
+  if(m&&typeof m==="object"&&!Array.isArray(m))Object.keys(m).forEach(function(k){
+    var r=m[k];if(r&&(r.s==="draft"||r.s==="missed")&&typeof r.v==="string")out[k]={s:r.s,v:r.v};
+  });
+  _pickSent=out;
   return _pickSent;
 }
 function _pickSentSave(){try{localStorage.setItem(PICK_SENT_KEY,JSON.stringify(_pickSentMap()));}catch(e){}}
@@ -18498,29 +18508,34 @@ function _pickSentRedraw(){
   if(_pickRedraw||typeof render!=="function")return;
   _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
 }
-// syncPick calls this: null as it sends, then true/false with the answer;
-// "clear" when the pick is removed. A quick ok never shows a draft at all.
-function pickSentNote(key,ok){
+// syncPick calls this for pick `v`: ok null as it sends (fresh: a selection
+// just made here), then true (stored), "refused" (ok, nothing stored), false
+// (failed); "clear" when the pick is removed. A quick store never shows a draft.
+function pickSentNote(key,ok,v,fresh){
   if(!key||!_wifiOn())return;
-  var m=_pickSentMap(),shown=pickSendState(key)!=="";
+  var m=_pickSentMap(),r=m[key],shown=pickSendState(key)!=="";
+  if(ok==="clear"){delete _pickFlying[key];if(r){delete m[key];_pickSentSave();}if(shown)_pickSentRedraw();return;}
+  var mine=r&&r.v===v;
   if(ok===null){
-    m[key]="draft";_pickSentSave();
+    if(fresh===true&&!(mine&&r.s==="missed")){m[key]={s:"draft",v:v};_pickSentSave();mine=true;}
+    if(!mine)return;
     var t=_pickFlying[key]=Date.now();
     setTimeout(function(){if(_pickFlying[key]===t)_pickSentRedraw();},PICK_SLOW_MS);
     return;
   }
-  delete _pickFlying[key];
-  if(ok===true||ok==="clear"){if(key in m){delete m[key];_pickSentSave();}if(shown)_pickSentRedraw();return;}
-  if(m[key]!=="missed")m[key]="draft";
-  _pickSentSave();_pickSentRedraw();
+  if(_pickFlying[key]&&mine)delete _pickFlying[key];
+  if(!mine)return;                       // a re-send of a pick that isn't a draft here
+  if(ok===true&&r.s==="draft"){delete m[key];_pickSentSave();if(shown)_pickSentRedraw();return;}
+  if(ok==="refused"&&r.s==="draft"){r.s="missed";_pickSentSave();_pickSentRedraw();return;}
+  _pickSentRedraw();                     // failed: it stays what it was, now shown
 }
-// "" (confirmed, or switch off), "sending" (an upload still out after a few
-// seconds), "draft" or "missed".
+// "" (confirmed, not a draft, or switch off), "sending" (an upload still out
+// after a few seconds), "draft" or "missed".
 function pickSendState(key){
   if(!key||!_wifiOn())return "";
-  var s=_pickSentMap()[key];
-  if(s==="missed")return s;
-  if(s!=="draft")return "";
+  var r=_pickSentMap()[key];
+  if(!r)return "";
+  if(r.s==="missed")return "missed";
   var t=_pickFlying[key];
   if(t)return Date.now()-t>=PICK_SLOW_MS?"sending":"";
   return "draft";
@@ -18537,16 +18552,18 @@ function pickSendLine(key){
     :"📶 Draft, not submitted. It goes up when you're back online.";
   return d;
 }
-// After the reconnect lock check: a draft on a bout that's now locked or over
-// never reached the server in time, so mark it missed. Returns how many.
+// After the reconnect lock check: a draft (a selection made here that never
+// came back stored) on a bout that's now locked or over can't get in, so mark
+// it missed. A pick the server holds is never a draft, so never marked.
+// Returns how many.
 function pickMarkMissed(events,mine,locked){
   if(!_wifiOn())return 0;
   var m=_pickSentMap(),n=0;
   (events||[]).forEach(function(ev){
     (ev.fights||[]).forEach(function(f){
       if(!f||!f.f1||!f.f2)return;
-      var k=pk(ev,f);
-      if(m[k]==="draft"&&mine[k]&&!_pickFlying[k]&&locked(ev,f)){m[k]="missed";n++;}
+      var k=pk(ev,f),r=m[k];
+      if(r&&r.s==="draft"&&mine[k]===r.v&&!_pickFlying[k]&&locked(ev,f)){r.s="missed";n++;}
     });
   });
   if(n){_pickSentSave();toast(n===1?"⚠️ 1 pick didn't get through before its bout locked, so it won't count":"⚠️ "+n+" picks didn't get through before their bouts locked, so they won't count");}
