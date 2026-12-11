@@ -302,6 +302,28 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 #wn-overlay.open{display:flex}
 #recap-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #recap-overlay.open{display:flex}
+/* 🥊 First card guide (behind FIRST_CARD_GUIDE): one pick, saved, and when it locks. */
+#fcg-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#fcg-overlay.open{display:flex}
+#fcg-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;overflow-y:auto}
+.fcg-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:fc}
+.fcg-step{counter-increment:fc;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.fcg-step::before{content:counter(fc);width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.fcg-step.now{color:var(--text);font-weight:600}
+.fcg-step.now::before{border-color:var(--gold);color:var(--gold)}
+.fcg-step.done{color:var(--text)}
+.fcg-step.done::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff}
+.fcg-bout{background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:14px}
+.fcg-ev{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.fcg-q{font:700 16px var(--font-body);color:var(--text);margin-bottom:10px}
+.fcg-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcg-side{min-height:64px;border-radius:12px;border:1px solid var(--border2);background:var(--btn-bg);color:var(--text);font:600 14px var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:8px}
+.fcg-side-o{font-size:11px;color:var(--muted2);font-weight:500}
+.fcg-picked{font:700 16px var(--font-body);color:var(--green)}
+.fcg-save{font-size:13px;color:var(--muted2);margin-top:6px}
+.fcg-save.ok{color:var(--text)}
+.fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
+.fcg-acts{margin-top:14px;display:flex;flex-direction:column}
 #recap-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
 .rc-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
 .rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 2px}
@@ -337,6 +359,26 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rc-pts{color:var(--muted2);flex-shrink:0}
 .rc-share-btn{align-self:center;margin-top:12px}
 .rc-share-btn[hidden]{display:none}
+/* 📈 My Cards sheet: the recap's bottom-sheet language, user-opened. */
+#mc-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#mc-overlay.open{display:flex}
+#mc-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
+.mc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc-tile{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.mc-tile-v{font:700 18px var(--font-body);color:var(--text)}
+.mc-tile-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.mc-bars{display:flex;align-items:flex-end;gap:4px;height:72px;padding:4px 2px;border-bottom:1px solid var(--border)}
+.mc-bar{flex:1;min-width:6px;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
+.mc-bar.win{background:var(--gold);opacity:1}
+.mc-list{display:flex;flex-direction:column}
+.mc-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
+button.mc-row{cursor:pointer}
+.mc-row.win .mc-row-rank{color:var(--gold)}
+.mc-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-row-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.mc-row-l{min-width:0}
+.mc-row-n,.mc-row-pts{font-size:12px;color:var(--muted2);white-space:nowrap}
+.mc-row-rank{font-size:12px;font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
 /* Year Wrapped — full-screen, story-style. Deliberately NOT themed: like the
    thing it's named after, each slide is its own loud gradient, with white
    text that holds contrast on every one of them in every app theme. */
@@ -2583,6 +2625,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <button class="btn-more-item" id="safetyBtn" onclick="closeMoreMenu();openSafety()" title="Privacy policy, reporting and blocked players">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Privacy &amp; Safety</span>
+        </button>
+        <button class="btn-more-item" id="myCardsBtn" onclick="closeMoreMenu();openMyCards()" title="Your record, card by card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          <span>My Cards</span>
         </button>
         <button class="btn-more-item" id="wrappedBtn" onclick="closeMoreMenu();openWrapped()" title="Your year of picks, Wrapped">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/></svg>
@@ -11295,6 +11341,156 @@ function _wrappedAfterOverlay(){
   },400);
 }
 // year-wrapped-ui:end
+// my-cards:start
+// 📈 My Cards: one player's own record, card by card — how many they got
+// right, the points the board gave them and where they finished on the night,
+// with their running pick % after each card. A fourth reader of the pick rows
+// (after the board, the recap and Wrapped), so it reads them the same way:
+// every number comes from boardStandings scoped to that one card and
+// _recapRanks (ties share a rank, as on the recap), never a second scorer.
+// Only cards this player picked on; a card still in progress is marked live
+// and stays out of the totals, so "best card" can't be half a night.
+function myCardHistory(rows,myBase){
+  if(!myBase)return null;
+  var ordered=_recapBoardOrder(rows),names=Object.create(null),dates=[];
+  ordered.forEach(function(p){
+    if(!_isUfcRow(p)||!p.event_date)return;
+    if(p.event_name&&!names[p.event_date])names[p.event_date]=p.event_name;
+    if(_lbBaseName(p.nickname)!==myBase||dates.indexOf(p.event_date)>=0)return;
+    dates.push(p.event_date);
+  });
+  dates.sort();
+  var cards=[],sumC=0,sumR=0;
+  dates.forEach(function(date){
+    var board=boardStandings(ordered,{date:date}),me=null;
+    for(var i=0;i<board.length;i++)if(_lbBaseName(board[i].nickname)===myBase){me=board[i];break;}
+    if(!me)return;
+    var resolved=me.picks.filter(function(p){return p.result!==null;});
+    var locks=me.picks.filter(function(p){return p.locked&&p.result!==null;});
+    var ev=_recapEvent(date),arch=RESULTS_ARCHIVE[date];
+    var c={date:date,evName:(ev&&ev.name)||(arch&&arch.name)||names[date]||date,
+      picks:me.total,correct:me.correct,total:resolved.length,pts:userPts(me),
+      methods:me.methods,locksHit:locks.filter(function(p){return p.result===true;}).length,locks:locks.length,
+      dogs:me.picks.filter(function(p){return p.result===true&&p.dogPts>0;}).length,
+      rank:_recapRanks(board)[myBase]||null,of:board.length,final:_eventFinished(date),
+      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;})};
+    if(c.final&&c.total){sumC+=c.correct;sumR+=c.total;}
+    c.runAcc=sumR?Math.round(sumC/sumR*100):null;
+    c.acc=c.total?Math.round(c.correct/c.total*100):null;
+    cards.push(c);
+  });
+  var done=cards.filter(function(c){return c.final&&c.total;});
+  if(!cards.length)return null;
+  var best=null;
+  done.forEach(function(c){if(!best||c.pts>best.pts||(c.pts===best.pts&&c.date>best.date))best=c;});
+  var ranked=done.filter(function(c){return c.rank;});
+  return {cards:cards,played:done.length,correct:sumC,total:sumR,
+    acc:sumR?Math.round(sumC/sumR*100):null,best:best,
+    wins:ranked.filter(function(c){return c.rank===1;}).length,
+    podiums:ranked.filter(function(c){return c.rank<=3;}).length,
+    perfect:done.filter(function(c){return c.perfect;}).length,
+    avgFinish:ranked.length?Math.round(ranked.reduce(function(s,c){return s+c.rank;},0)/ranked.length*10)/10:null};
+}
+// my-cards:end
+// my-cards-ui:start
+// The sheet. User-opened from the board, so it closes on the X, Escape and
+// a backdrop tap. Every string goes in via textContent: event names come from
+// pick rows and the scraper. A card row opens that card's recap when the app
+// still has the card (openCardRecap reads EVENTS).
+var _mcPrevFocus=null,_mcLocked=false;
+function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
+function renderMyCards(h){
+  var body=document.getElementById("mc-body"),sub=document.getElementById("mc-sub");
+  if(!body)return false;
+  body.textContent="";
+  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right":"Your first card is still going";
+  var tiles=_mcEl("div","mc-tiles");
+  [[h.acc==null?"–":h.acc+"%","pick rate"],[String(h.wins),h.wins===1?"card win":"card wins"],
+   [String(h.podiums),"top 3s"],[h.avgFinish==null?"–":"#"+h.avgFinish,"avg finish"]].forEach(function(t){
+    var d=_mcEl("div","mc-tile");d.appendChild(_mcEl("div","mc-tile-v",t[0]));d.appendChild(_mcEl("div","mc-tile-l",t[1]));tiles.appendChild(d);
+  });
+  body.appendChild(tiles);
+  // Pick rate per card, oldest to newest (last 12), each bar's height its own
+  // %, the gold ones card wins. The running % is the line the sub reads.
+  var scored=h.cards.filter(function(c){return c.final&&c.total;}).slice(-12);
+  if(scored.length>=2){
+    var sec=_mcEl("div","rc-sec","Pick rate by card");body.appendChild(sec);
+    var bars=_mcEl("div","mc-bars");bars.setAttribute("role","img");
+    bars.setAttribute("aria-label","Pick rate on your last "+scored.length+" cards: "+scored.map(function(c){return c.acc+"%";}).join(", "));
+    scored.forEach(function(c){
+      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(6,c.acc)+"%";
+      b.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;bars.appendChild(b);
+    });
+    body.appendChild(bars);
+    var first=scored[0].runAcc,last=scored[scored.length-1].runAcc;
+    if(first!=null&&last!=null&&first!==last)body.appendChild(_mcEl("div","rc-sub",
+      "Your overall pick rate went "+(last>first?"up":"down")+" from "+first+"% to "+last+"% over these cards."));
+  }
+  if(h.best){
+    var bs=_mcEl("div","rc-title");bs.appendChild(_mcEl("div","rc-title-em","🏅"));
+    var bt=_mcEl("div");bt.appendChild(_mcEl("div","rc-title-main","Best card: "+_wrShort(h.best.evName)));
+    bt.appendChild(_mcEl("div","rc-sub",_mcPts(h.best.pts)+" · "+h.best.correct+"/"+h.best.total+" right"+(h.best.rank?" · finished "+_mcOrd(h.best.rank)+" of "+h.best.of:"")));
+    bs.appendChild(bt);body.appendChild(bs);
+  }
+  body.appendChild(_mcEl("div","rc-sec","Every card"));
+  var list=_mcEl("div","mc-list");
+  h.cards.slice().reverse().forEach(function(c){
+    var canOpen=c.final&&!!_recapEvent(c.date);
+    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
+    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
+    var l=_mcEl("div","mc-row-l");
+    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
+    var bits=[_shortEvDate(c.date)];
+    if(c.perfect)bits.push("perfect card");
+    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
+    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
+    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
+    r.appendChild(l);
+    r.appendChild(_mcEl("div","mc-row-n",c.final?c.correct+"/"+c.total:(c.total?c.correct+"/"+c.total+" so far":c.picks+" picked")));
+    r.appendChild(_mcEl("div","mc-row-pts",c.final||c.total?_mcPts(c.pts):"live"));
+    r.appendChild(_mcEl("div","mc-row-rank",c.final&&c.rank?"#"+c.rank+" of "+c.of:"live"));
+    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
+    list.appendChild(r);
+  });
+  body.appendChild(list);
+  return true;
+}
+function openMyCards(){
+  var rows=_wrRows();
+  if(!userName){toast("Set a name and make some picks to see your cards");return;}
+  if(!rows){toast("Picks are still loading, try again in a second");return;}
+  var h=myCardHistory(rows,_lbBaseName(userName));
+  if(!h){toast("No picks yet. Your cards fill in here once you've made some");return;}
+  if(!renderMyCards(h))return;
+  _mcPrevFocus=document.activeElement;
+  document.getElementById("mc-overlay").classList.add("open");
+  _mcLocked=document.body.style.position!=="fixed";
+  if(_mcLocked)lockScroll();
+  try{document.getElementById("mc-close-btn").focus();}catch(e){}
+}
+// Keyboard focus stays in the sheet while it's open: Tab past the last card
+// row comes back to the X, Shift+Tab from the X goes to the last row.
+function _mcTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("mc-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled]),[tabindex]:not([tabindex='-1'])");
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
+function closeMyCards(){
+  var ov=document.getElementById("mc-overlay");
+  if(!ov||!ov.classList.contains("open"))return;
+  ov.classList.remove("open");
+  if(_mcLocked)unlockScroll();
+  _mcLocked=false;
+  try{if(_mcPrevFocus&&document.documentElement.contains(_mcPrevFocus))_mcPrevFocus.focus();}catch(e){}
+  _mcPrevFocus=null;
+}
+// my-cards-ui:end
 
 // Repair: persist locally-stored method picks that never reached the DB, so every
 // device scores them — not just the pick's author. Patches the fetched rows in place
@@ -11532,7 +11728,7 @@ function joinRoom(code){
     // can count the miss (an exception would roll that count back).
     if(!r||!r.id)throw new Error("no such room");
     forget();
-    return roomsLoad().then(function(){selectRoom(r.id);toast("Joined "+r.name+" 👥");return r;});
+    return roomsLoad().then(function(){selectRoom(r.id);toast("Joined "+r.name+" 👥");firstCardGuideAfterJoin(r);return r;});
   }).catch(function(e){
     var m=(e&&e.message)||"";
     // A dead code stays dead: don't re-prompt on every boot.
@@ -11541,6 +11737,182 @@ function joinRoom(code){
     return null;
   });
 }
+// first-card:start
+// 🥊 First card guide: right after someone joins a room, walk them through
+// one pick: the next open bout, two buttons, then "saved" and when that bout
+// locks. Behind FIRST_CARD_GUIDE, which stays OFF through UFC 335 (Sat Dec
+// 12, 2026): it changes nothing on fight night until it is switched on after
+// the card. A localStorage preview (ufc_fc_preview=1) lets it be tried first.
+var FIRST_CARD_GUIDE=false;
+function _fcgOn(){
+  if(FIRST_CARD_GUIDE===true)return true;
+  try{return localStorage.getItem("ufc_fc_preview")==="1";}catch(e){return false;}
+}
+// The bout to offer: the first one, card by card in EVENTS order and top of
+// the card down, that isn't over and isn't locked. Top down puts the main
+// event first while it is still open, and once the night is under way the
+// main event is the last to lock, so a late joiner still gets the big one.
+// `locked(ev,f)` is fightLocked in the app; a stub in check:firstcard.
+function fcgNextOpen(events,locked){
+  for(var i=0;i<(events||[]).length;i++){
+    var fs=(events[i]&&events[i].fights)||[];
+    for(var j=0;j<fs.length;j++){
+      if(!fs[j]||!fs[j].f1||!fs[j].f2||boutDecided(fs[j]))continue;
+      if(!locked(events[i],fs[j]))return {ei:i,fi:j};
+    }
+  }
+  return null;
+}
+// When this bout locks, in words, by the same rules fightLocked uses: the
+// server's lock time once it has one, else a segment opener at its bell,
+// else when the fight before it ends (with the segment's bell for scale).
+// d = {serverMs(ev,f), segMs(ev,t), fmt(ms)}: injected so this stays pure.
+var _FCG_SEG={main:["main card","starts"],prelim:["prelims","start"],early:["early prelims","start"]};
+function fcgLockText(ev,f,d){
+  var s=d.serverMs(ev,f);
+  if(s!=null)return "Locks at "+d.fmt(s)+".";
+  var seg=_FCG_SEG[boutSegmentKey(ev,f)],t=d.segMs(ev,boutSegmentTime(ev,f));
+  var first=segmentRunOrder(ev,f).indexOf(f)<=0;
+  if(first)return t==null?"Locks when the "+seg[0]+" "+seg[1]+".":"Locks at "+d.fmt(t)+", when the "+seg[0]+" "+seg[1]+".";
+  return "Locks when the fight before it ends."+(t==null?"":" The "+seg[0]+" "+seg[1]+" at "+d.fmt(t)+".");
+}
+// first-card:end
+// first-card-ui:start
+var _fcg={room:"",ei:-1,fi:-1,picked:"",saved:"",n:0,done:false};
+function _fcgEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _fcgFmt(ms){return new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function _fcgBout(){var ev=EVENTS[_fcg.ei];return ev&&ev.fights[_fcg.fi]?{ev:ev,f:ev.fights[_fcg.fi]}:null;}
+function _fcgHasPicks(ev){return ev.fights.some(function(f){return !!preds[pk(ev,f)];});}
+// After a successful join (joinRoom). Off with the switch; only for someone
+// with no pick yet on the card it would offer; never over another sheet.
+function firstCardGuideAfterJoin(r){
+  if(!_fcgOn())return;
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  if(!at||_fcgHasPicks(EVENTS[at.ei]))return;
+  var tries=0;
+  (function attempt(){
+    if(_anyOverlayOpen()&&tries++<40){setTimeout(attempt,1500);return;}
+    if(_anyOverlayOpen())return;
+    openFirstCardGuide(r&&r.name);
+  })();
+}
+function openFirstCardGuide(room){
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  _fcg={room:room||"",ei:at?at.ei:-1,fi:at?at.fi:-1,picked:"",saved:"",n:_fcg.n+1,done:!at};
+  _fcgRender();
+  document.getElementById("fcg-overlay").classList.add("open");
+  try{var b=document.querySelector("#fcg-body .fcg-side");(b||document.getElementById("fcg-close-btn")).focus();}catch(e){}
+}
+// Keyboard focus stays in the sheet while it's open, both directions.
+function _fcgTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("fcg-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled])");
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
+function closeFirstCardGuide(){
+  var ov=document.getElementById("fcg-overlay");
+  if(ov)ov.classList.remove("open");
+  _fcg.n++;   // stops a save check still in flight from writing to a closed sheet
+}
+// The bout on screen locked (or ended): move to the next open one and say so.
+function _fcgReroute(){
+  var at=fcgNextOpen(EVENTS,fightLocked);
+  if(at){_fcg.ei=at.ei;_fcg.fi=at.fi;toast("That fight just locked, so here's the next open one");}
+  else _fcg.done=true;
+  _fcgRender();
+}
+function _fcgTap(side){
+  var b=_fcgBout();
+  if(!b||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcgReroute();return;}
+  var ei=_fcg.ei,fi=_fcg.fi,n=_fcg.n,ov=document.getElementById("fcg-overlay");
+  var name=side===0?b.f.f1.n:b.f.f2.n;
+  // Sign-in and the name prompt open their own sheets: step aside for them.
+  var away=!_sessEmail()||!userName||_termsNeeded;
+  if(away)ov.classList.remove("open");
+  checkName(function(){
+    if(n!==_fcg.n)return;
+    if(away)ov.classList.add("open");
+    // Sign-in can take minutes, and the bout can lock while it's up. Check
+    // again here, where the pick is actually made, not only at the tap.
+    if(ei!==_fcg.ei||fi!==_fcg.fi||boutDecided(b.f)||fightLocked(b.ev,b.f)){_fcgReroute();return;}
+    var ri=_regIdxMap&&_regIdxMap[ei+"|"+fi];
+    if(ri==null){_fcgReroute();return;}
+    if(preds[pk(b.ev,b.f)]!==name)pick(ri,side);
+    if(preds[pk(b.ev,b.f)]!==name)return;   // pick() said no (and toasted why)
+    _fcg.picked=name;_fcg.saved="phone";_fcgRender();
+    _fcgConfirm(b.ev,b.f,name,n,0);
+  });
+}
+// "Saved" means the account has it: read the row back, with a few slow
+// retries for a weak signal. Until then (or if it never answers) it says
+// what's true: the pick is on this phone and goes up when it can.
+var FCG_CONFIRM_MS=[1500,3000,6000];
+function _fcgConfirm(ev,f,name,n,i){
+  if(i>=FCG_CONFIRM_MS.length){if(n===_fcg.n){_fcg.saved="pending";_fcgRender();}return;}
+  setTimeout(function(){
+    if(n!==_fcg.n)return;
+    var q="?user_id=eq."+encodeURIComponent(USER_ID)+"&event_date=eq."+encodeURIComponent(ev.date)+
+      "&f1=eq."+encodeURIComponent(f.f1.n)+"&f2=eq."+encodeURIComponent(f.f2.n)+"&select=pick"+PICKS_UFC;
+    _authReady.then(function(){return fetch(SUPABASE_URL+"/rest/v1/picks"+q,{headers:_sbHeaders()});})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){
+        if(n!==_fcg.n)return;
+        if(rows&&rows[0]&&nmEq(rows[0].pick,name)){_fcg.saved="account";_fcgRender();}
+        else _fcgConfirm(ev,f,name,n,i+1);
+      })
+      .catch(function(){_fcgConfirm(ev,f,name,n,i+1);});
+  },FCG_CONFIRM_MS[i]);
+}
+function _fcgRender(){
+  var body=document.getElementById("fcg-body"),head=document.getElementById("fcg-heading");
+  if(!body)return;
+  body.textContent="";
+  head.textContent=_fcg.room?"You're in "+_fcg.room+" 👥":"Your first pick 🥊";
+  var b=_fcg.done?null:_fcgBout(),picked=!!_fcg.picked;
+  var steps=_fcgEl("ol","fcg-steps");
+  [[_fcg.room?"Joined "+_fcg.room:"Signed in",true],["Pick a winner",picked],["See it saved and when it locks",_fcg.saved==="account"]]
+    .forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":(i===(picked?2:1)?" now":"")),s[0]);steps.appendChild(li);});
+  body.appendChild(steps);
+  if(!b){
+    body.appendChild(_fcgEl("div","fcg-note","Every fight on the card is locked or over, so you're set for the next one. Your room's board is on Ranks."));
+    return;
+  }
+  var card=_fcgEl("div","fcg-bout");
+  card.appendChild(_fcgEl("div","fcg-ev",String(b.ev.name||"").replace("UFC Fight Night: ","")+(b.f.lbl?" · "+b.f.lbl:"")));
+  var lock=fcgLockText(b.ev,b.f,{serverMs:_serverLockMs,segMs:_segMs,fmt:_fcgFmt});
+  if(!picked){
+    card.appendChild(_fcgEl("div","fcg-q","Who wins?"));
+    var row=_fcgEl("div","fcg-sides");
+    [b.f.f1,b.f.f2].forEach(function(x,side){
+      var btn=_fcgEl("button","fcg-side");btn.type="button";
+      btn.appendChild(_fcgEl("span","fcg-side-n",x.n));
+      var o=b.f.odds&&(side===0?b.f.odds.f1:b.f.odds.f2);
+      if(typeof o==="number")btn.appendChild(_fcgEl("span","fcg-side-o",fmtOdds(o)));
+      btn.onclick=function(){_fcgTap(side);};
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+    card.appendChild(_fcgEl("div","fcg-note",lock+" You can change it until then."));
+  }else{
+    card.appendChild(_fcgEl("div","fcg-picked","✓ "+_fcg.picked+" to win"));
+    var sv=_fcg.saved==="account"?"Saved to your account, so it's on every phone you sign in on.":
+           _fcg.saved==="pending"?"Saved on this phone. It goes up to your account as soon as you have signal.":
+           "Saved on this phone, checking your account…";
+    card.appendChild(_fcgEl("div","fcg-save"+(_fcg.saved==="account"?" ok":""),sv));
+    card.appendChild(_fcgEl("div","fcg-note",lock));
+  }
+  body.appendChild(card);
+  if(picked){
+    var acts=_fcgEl("div","fcg-acts");
+    var more=_fcgEl("button","wn-btn","Pick the rest of the card");more.type="button";more.onclick=function(){closeFirstCardGuide();};
+    acts.appendChild(more);body.appendChild(acts);
+  }
+}
+// first-card-ui:end
 function createRoom(name){
   name=String(name||"").trim().slice(0,40);
   if(!name){toast("Give the room a name");return Promise.resolve(null);}
@@ -16428,6 +16800,18 @@ function loadLeaderboard(isLive){
       wrBtn.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openWrapped();}};
       body.appendChild(wrBtn);
     }
+    // My Cards — this player's card-by-card record, once they've picked a card.
+    var _mcBase=userName?_lbBaseName(userName):"";
+    if(_mcBase&&rows.some(function(p){return _isUfcRow(p)&&_lbBaseName(p.nickname)===_mcBase;})){
+      var mcBtn=document.createElement("div");
+      mcBtn.id="mc-open-btn";
+      mcBtn.style.cssText="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:8px 2px;cursor:pointer;user-select:none";
+      mcBtn.setAttribute("role","button");mcBtn.tabIndex=0;
+      mcBtn.textContent="📈 My Cards: your record, card by card";
+      mcBtn.onclick=function(){openMyCards();};
+      mcBtn.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openMyCards();}};
+      body.appendChild(mcBtn);
+    }
     // Title history — collapsed reign list under the standings
     if(belt&&belt.reigns.length){
       function _shortEv(n){return (n||"").replace("UFC Fight Night: ","");}
@@ -17213,11 +17597,13 @@ var _escClosers=[
   ["aiConsentBg",function(){_aiConsentAnswer(false);}],
   // First: FightBot opens on top of Ranks, so Escape closes it before the board.
   ["botModal",function(){closeBot();}],
+  ["fcg-overlay",function(){closeFirstCardGuide();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
   ["reportBg",function(){closeReport();}],
   ["safetyBg",function(){closeSafety();}],
   ["wr-overlay",function(){closeWrapped();}],
+  ["mc-overlay",function(){closeMyCards();}],
   ["lbInfoModal",function(){document.getElementById("lbInfoModal").classList.remove("open");}],
   ["trashSheet",function(){closeTrashSheet();}],
   ["wheelSheet",function(){closeWheelSheet();}],
@@ -17817,6 +18203,17 @@ document.addEventListener("DOMContentLoaded",function(){
     <button class="wn-btn" id="wn-gotit-btn" onclick="closeWhatsNew()">Got it</button>
   </div>
 </div>
+<!-- 🥊 First card guide. Off until FIRST_CARD_GUIDE is switched on (after
+     UFC 335). User-dismissable: the X, Escape, and "Pick the rest". -->
+<div id="fcg-overlay">
+  <div id="fcg-panel" role="dialog" aria-modal="true" aria-labelledby="fcg-heading" onkeydown="_fcgTrapFocus(event)">
+    <div class="wn-hdr">
+      <div class="wn-title" id="fcg-heading">Your first pick 🥊</div>
+      <button type="button" class="wn-close" id="fcg-close-btn" onclick="closeFirstCardGuide()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div id="fcg-body"></div>
+  </div>
+</div>
 <!-- Locked like What's New: no backdrop-click, no Escape. The only ways out
      are the X and "Got it", so the recap can't vanish on a stray tap before
      it has been read (see closeCardRecap / _rcTrapFocus). -->
@@ -17830,6 +18227,18 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="rc-body" id="rc-body"></div>
     <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
     <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+  </div>
+</div>
+<!-- 📈 My Cards. User-opened from the board, so the X, Escape and a tap
+     outside all close it (see openMyCards / _escClosers). -->
+<div id="mc-overlay" onclick="if(event.target===this)closeMyCards()">
+  <div id="mc-panel" role="dialog" aria-modal="true" aria-labelledby="mc-heading" onkeydown="_mcTrapFocus(event)">
+    <div class="wn-hdr">
+      <div class="wn-title" id="mc-heading">📈 My Cards</div>
+      <button type="button" class="wn-close" id="mc-close-btn" onclick="closeMyCards()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="rc-ev" id="mc-sub"></div>
+    <div class="rc-body" id="mc-body"></div>
   </div>
 </div>
 <!-- Year Wrapped. User-opened, so unlike the auto-popups above it closes on
