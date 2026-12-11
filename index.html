@@ -11625,6 +11625,16 @@ function openFirstCardGuide(room){
   document.getElementById("fc-overlay").classList.add("open");
   try{var b=document.querySelector("#fc-body .fc-side");(b||document.getElementById("fc-close-btn")).focus();}catch(e){}
 }
+// Keyboard focus stays in the sheet while it's open, both directions.
+function _fcTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("fc-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled])");
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
 function closeFirstCardGuide(){
   var ov=document.getElementById("fc-overlay");
   if(ov)ov.classList.remove("open");
@@ -18005,7 +18015,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- 🥊 First card guide. Off until FIRST_CARD_GUIDE is switched on (after
      UFC 335). User-dismissable: the X, Escape, and "Pick the rest". -->
 <div id="fc-overlay">
-  <div id="fc-panel" role="dialog" aria-modal="true" aria-labelledby="fc-heading">
+  <div id="fc-panel" role="dialog" aria-modal="true" aria-labelledby="fc-heading" onkeydown="_fcTrapFocus(event)">
     <div class="wn-hdr">
       <div class="wn-title" id="fc-heading">Your first pick 🥊</div>
       <button type="button" class="wn-close" id="fc-close-btn" onclick="closeFirstCardGuide()" aria-label="Close">&#x2715;</button>

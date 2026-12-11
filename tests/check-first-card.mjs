@@ -109,6 +109,7 @@ check("the sheet writes text only, never markup", !/innerHTML|insertAdjacentHTML
 check("the sheet exists with an X and a dialog role",
   /id="fc-panel" role="dialog" aria-modal="true" aria-labelledby="fc-heading"/.test(html) &&
   /id="fc-close-btn" onclick="closeFirstCardGuide\(\)" aria-label="Close"/.test(html));
+check("Tab stays inside the sheet", /id="fc-panel"[^>]*onkeydown="_fcTrapFocus\(event\)"/.test(html) && /last\.focus\(\)[\s\S]*first\.focus\(\)/.test(fn("_fcTrapFocus")));
 check("Escape closes it", /\["fc-overlay",function\(\)\{closeFirstCardGuide\(\);\}\]/.test(html));
 
 if (failures) { console.error(`\ncheck:firstcard — ${failures} failure(s)`); process.exit(1); }
