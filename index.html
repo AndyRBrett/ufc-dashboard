@@ -11444,6 +11444,17 @@ function openMyCards(){
   if(_mcLocked)lockScroll();
   try{document.getElementById("mc-close-btn").focus();}catch(e){}
 }
+// Keyboard focus stays in the sheet while it's open: Tab past the last card
+// row comes back to the X, Shift+Tab from the X goes to the last row.
+function _mcTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("mc-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled]),[tabindex]:not([tabindex='-1'])");
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
 function closeMyCards(){
   var ov=document.getElementById("mc-overlay");
   if(!ov||!ov.classList.contains("open"))return;
@@ -18007,7 +18018,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- 📈 My Cards. User-opened from the board, so the X, Escape and a tap
      outside all close it (see openMyCards / _escClosers). -->
 <div id="mc-overlay" onclick="if(event.target===this)closeMyCards()">
-  <div id="mc-panel" role="dialog" aria-modal="true" aria-labelledby="mc-heading">
+  <div id="mc-panel" role="dialog" aria-modal="true" aria-labelledby="mc-heading" onkeydown="_mcTrapFocus(event)">
     <div class="wn-hdr">
       <div class="wn-title" id="mc-heading">📈 My Cards</div>
       <button type="button" class="wn-close" id="mc-close-btn" onclick="closeMyCards()" aria-label="Close">&#x2715;</button>

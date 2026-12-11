@@ -162,6 +162,9 @@ check("the sheet exists with an X, a backdrop close and a dialog role",
 }
 check("the scroll lock is only released if My Cards took it",
   /_mcLocked=document\.body\.style\.position!=="fixed"/.test(fn("openMyCards")) && /if\(_mcLocked\)unlockScroll\(\)/.test(fn("closeMyCards")));
+check("Tab stays inside the sheet (a trap on the panel, both directions)",
+  /id="mc-panel"[^>]*onkeydown="_mcTrapFocus\(event\)"/.test(html) &&
+  /e\.shiftKey\)\{if\(a===first[\s\S]*last\.focus\(\)[\s\S]*a===last[\s\S]*first\.focus\(\)/.test(fn("_mcTrapFocus")));
 check("focus returns to where it was on close", /_mcPrevFocus\.focus\(\)/.test(fn("closeMyCards")));
 check("a finished card opens its recap", /closeMyCards\(\);openCardRecap\(c\.date\)/.test(ui) && /canOpen=c\.final&&!!_recapEvent\(c\.date\)/.test(ui));
 check("reachable from the leaderboard", /openMyCards\(\)/.test(fn("loadLeaderboard")));
