@@ -79,6 +79,13 @@ check("a browser that dismissed Room Lead Watch does not see it again",
   !call('unseenWhatsNew(WHATS_NEW, "2026-12-10-v6-room-lead-watch")')
     .some((e) => e.id === "2026-12-10-v6-room-lead-watch"));
 
+check("a returning Cards visitor sees the facelift once after the last release",
+  call('unseenWhatsNew(WHATS_NEW.filter(e => e.id <= "2026-12-11-cards-editorial"), "2026-12-10-v6-room-lead-watch")')
+    .some(e => e.id === "2026-12-11-cards-editorial" && /Open Cards/.test(e.desc)));
+check("dismissing the Cards facelift does not show it again",
+  !call('unseenWhatsNew(WHATS_NEW, "2026-12-11-cards-editorial")')
+    .some(e => e.id === "2026-12-11-cards-editorial"));
+
 // --- unseenWhatsNew(list, seen) --------------------------------------------
 
 const FIX = [
