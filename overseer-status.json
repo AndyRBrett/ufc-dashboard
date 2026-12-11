@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T12:30:53Z",
+  "generated_at": "2026-12-11T12:35:55Z",
   "events_tracked": 9,
   "stale_events": 3,
   "parse_failure_events": 0,
@@ -89,7 +89,7 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-11T06:30:52Z",
+      "last_changed_at": "2026-12-11T12:35:55Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 13,
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-11T12:30:53Z",
+      "last_changed_at": "2026-12-11T12:35:55Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -139,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-11T12:30:53Z",
+      "last_changed_at": "2026-12-11T12:35:55Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 7,
@@ -152,17 +152,17 @@
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "f1": "Damian Pinas",
       "f2": "Christopher Ewert",
-      "f1_movement": -348,
-      "f2_movement": 156,
-      "magnitude": 348,
+      "f1_movement": -332,
+      "f2_movement": 150,
+      "magnitude": 332,
       "main_event": false,
       "tier": "main-card",
       "threshold": 50,
       "low_confidence": false,
       "wc": "Light Heavyweight",
-      "f1_prob_shift": 2.6,
-      "f2_prob_shift": -2.9,
-      "priority": 696.0
+      "f1_prob_shift": 2.5,
+      "f2_prob_shift": -2.8,
+      "priority": 664.0
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
