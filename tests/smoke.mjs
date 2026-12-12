@@ -573,7 +573,15 @@ async function main() {
           const winterSlots = window.watchPlanSlots(ev, Date.UTC(2031, 11, 20, 23));
           const summerSlots = window.watchPlanSlots(summer, Date.UTC(2031, 6, 19));
           const bad = window.watchPlanSlots({ ...ev, date: "2031-02-30" }, 0);
-          const plan = window.makeWatchPlan(ev);
+          const bout = { lbl: "Main Event", f1: { n: "Alex Test" }, f2: { n: "Bea Example" }, winner: "PRIVATE_RESULT", state: "post" };
+          const posterEv = { ...ev, fights: [bout] };
+          const posterLines = [];
+          const probe = { getContext: () => ({ beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){}, stroke(){}, fillRect(){},
+            fillText(s){ posterLines.push(s); } }) };
+          window.drawWatchPlanPoster(probe, posterEv, winterSlots);
+          const posterWords = posterLines.includes("ALEX TEST") && posterLines.includes("BEA EXAMPLE") &&
+            posterLines.includes("9:00 PM ET") && !posterLines.includes("Early prelims") && !posterLines.includes("PRIVATE_RESULT");
+          const plan = window.makeWatchPlan(posterEv);
           plan.id = "fixture-watch-plan";
           document.body.prepend(plan);
           const fold = window.watchPlanFold("SUMMARY:" + "🦊".repeat(50));
@@ -583,7 +591,7 @@ async function main() {
             // At exactly midnight ET-converted prelims have begun: only the main card remains.
             exact: window.watchPlanSlots(ev, Date.UTC(2031, 11, 21)).length === 1,
             summer: summerSlots.length === 1 && new Date(summerSlots[0].start).toISOString() === "2031-07-20T01:00:00.000Z",
-            invalid: !bad.length,
+            invalid: !bad.length, posterWords,
             fold: fold.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75) && fold.replace(/\r\n /g, "") === "SUMMARY:" + "🦊".repeat(50)
           };
         });
@@ -605,6 +613,18 @@ async function main() {
           && summary.includes("SUMMARY:Fixture\\, UFC\\; Night | Main card")
           && summary.includes("DTSTART:20311221T020000Z")
           && (summary.match(/BEGIN:VEVENT/g) || []).length === 3 && summary.endsWith("END:VCALENDAR\r\n"));
+        await plan.getByRole("button", { name: "Fight-night poster" }).click();
+        const poster = plan.getByRole("img", { name: /Fixture, UFC; Night/ });
+        await poster.waitFor({ state: "visible" });
+        const pfit = await poster.evaluate(e => e.width === 1080 && e.height === 1350 && e.getBoundingClientRect().width <= 375);
+        const pngPending = planPage.waitForEvent("download", { timeout: 8000 });
+        await plan.getByRole("button", { name: "Share or save PNG" }).click();
+        const png = await pngPending;
+        const posterBytes = readFileSync(await png.path());
+        assert("Watch Plan poster fits a phone, exposes the spoiler-free schedule to assistive tech, and downloads a real 1080×1350 PNG",
+          pfit && png.suggestedFilename() === "picked-fight-2031-12-20-watch-plan.png" &&
+          posterBytes.subarray(0,8).toString("hex") === "89504e470d0a1a0a" &&
+          posterBytes.readUInt32BE(16) === 1080 && posterBytes.readUInt32BE(20) === 1350);
         if (process.env.WATCH_PLAN_SCREENSHOT) await plan.screenshot({ path: process.env.WATCH_PLAN_SCREENSHOT });
       } finally {
         await planPage.close();

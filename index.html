@@ -1077,6 +1077,11 @@ body.sport-other .ps-all{display:none}
 .ev-watch-times dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .ev-watch-actions{display:flex;flex-wrap:wrap;gap:6px}
 .ev-watch-actions button{min-height:44px;flex:1 1 115px}
+.ev-watch-poster[hidden]{display:none}
+.ev-watch-poster{margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--border2)}
+.ev-watch-poster canvas{display:block;width:min(100%,364px);height:auto;margin:0 auto 8px;border-radius:6px}
+.ev-watch-poster button{min-height:44px;width:100%}
+.ev-watch-actions button:focus-visible,.ev-watch-poster button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .ev-watch-copy:not([hidden]){width:100%;min-height:85px;margin-top:8px;font-size:16px}
 /* Fight Week Intel — curated links out to interviews/breakdowns/camp pieces.
    Served from the static intel.json, so rendering it costs no API call. */
@@ -8917,6 +8922,8 @@ var WHATS_NEW=[
    desc:"Open TV Party Mode with your room selected. Once picks are revealed on a split bout, League tonight shows who would lead if either fighter wins, or when the method of victory could change the lead."}
   ,{id:"2026-12-11-cards-editorial",emoji:"🥊",title:"A new look for Cards",
    desc:"Open Cards to see a sharper fight-night headline, a compact countdown, and your picks, methods and locks together at a glance."}
+  ,{id:"2026-12-12-watch-plan-poster",emoji:"🖼️",title:"Your fight-night poster",
+   desc:"Open Cards → Watch Plan → Fight-night poster to share or save a spoiler-free main-event graphic with the remaining Eastern start times."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -9173,6 +9180,60 @@ function watchPlanText(ev,slots){
     return slot.label+": "+to12hr(slot.et)+" ET";
   }),ev.tv?["Watch: "+ev.tv]:[],["https://andyrbrett.github.io/ufc-dashboard/"]).join("\n");
 }
+// The poster reads only the Watch Plan's public inputs, never results or picks.
+function drawWatchPlanPoster(canvas,ev,slots){
+  canvas.width=1080;canvas.height=1350;
+  var c=canvas.getContext("2d");
+  if(!c)return null;
+  var h=1350,main=(ev.fights||[]).find(function(f){return f.lbl==="Main Event"&&f.f1&&f.f2&&f.f1.n&&f.f2.n;});
+  var number=/^UFC\s+(\d+)/i.exec(ev.name||""),title=number?"UFC "+number[1]:/^UFC Fight Night/i.test(ev.name||"")?"UFC FIGHT NIGHT":"FIGHT NIGHT";
+  var paper="#f2ecde",ink="#121217",red="#c52e42",accent="#ff6975",muted="#bcb3ac";
+  function poly(pts,color){
+    c.fillStyle=color;c.beginPath();
+    pts.forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});
+    c.closePath();c.fill();
+  }
+  function text(t,x,y,size,color,max,weight){
+    c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=color;
+    c.font=(weight||700)+" "+size+"px system-ui, sans-serif";c.fillText(String(t),x,y,max||924);
+  }
+  function rule(x,y,w,color){c.fillStyle=color;c.fillRect(x,y,w,2);}
+  c.fillStyle=ink;c.fillRect(0,0,1080,h);
+  poly([[1080,0],[834,0],[578,820],[1080,820]],"#281521");
+  poly([[1080,0],[1057,0],[799,820],[822,820]],red);
+  c.strokeStyle="#52303c";c.lineWidth=3;c.beginPath();
+  [[805,176],[944,176],[1038,270],[1038,409],[944,503],[805,503],[711,409],[711,270]].forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.closePath();c.stroke();
+  c.fillStyle=accent;c.fillRect(78,62,22,22);
+  text("PICKED FIGHT",116,84,29,paper);
+  text("WATCH PLAN",78,181,78,paper,810,900);
+  rule(78,213,924,"#50454c");
+  text(title,78,273,41,accent,900,900);
+  text(fmtDate(ev.date).toUpperCase(),78,326,28,muted);
+  if(main){
+    text("MAIN EVENT",78,423,29,muted);
+    text(String(main.f1.n).toUpperCase(),78,542,112,paper,924,900);
+    c.fillStyle=red;c.fillRect(78,568,102,54);
+    text("VS",101,608,35,"#fff",58,900);
+    text(String(main.f2.n).toUpperCase(),78,739,112,paper,924,900);
+  }else{
+    text("ON THE CARD",78,428,29,muted);
+    text(String(ev.name||"UFC").toUpperCase(),78,597,86,paper,924,900);
+  }
+  c.fillStyle=paper;c.fillRect(0,820,1080,530);
+  text("BROADCAST WINDOWS",78,900,36,ink);
+  c.textAlign="right";c.fillStyle=ink;c.font="700 24px system-ui, sans-serif";c.fillText("EASTERN TIME",1002,900);
+  rule(78,931,924,"#a99f98");
+  slots.forEach(function(slot,i){
+    var y=994+i*72;
+    text(slot.label,78,y,36,ink,480,700);
+    c.textAlign="right";c.font="800 43px system-ui, sans-serif";c.fillText(to12hr(slot.et)+" ET",1002,y,430);
+    rule(78,y+21,924,"#c9c0b7");
+  });
+  var watch=[ev.tv,[ev.venue,ev.loc].filter(Boolean).join(", ")].filter(Boolean).join("  •  ");
+  if(watch)text(watch,78,1244,27,ink,924,700);
+  text("TIMES MAY CHANGE  /  CHECK PICKED FIGHT",78,1308,23,"#594d53",924,700);
+  return canvas;
+}
 function makeWatchPlan(ev){
   var slots=watchPlanSlots(ev,Date.now());
   if(!slots.length)return null;
@@ -9218,11 +9279,39 @@ function makeWatchPlan(ev){
     if(navigator.share){navigator.share({title:ev.name,text:text}).catch(function(e){if(!e||e.name!=="AbortError")copy();});}
     else copy();
   });
+  var poster=_spEl("div","ev-watch-poster");
+  poster.hidden=true;
+  var posterCanvas=document.createElement("canvas");
+  posterCanvas.setAttribute("role","img");
+  var posterShare=_spEl("button","ai-event-btn","Share or save PNG");
+  posterShare.type="button";posterShare.disabled=true;
+  var posterFile=null,posterDraw=0;
+  poster.append(posterCanvas,posterShare);
+  posterShare.onclick=function(){
+    if(posterFile)_shareImageFile(posterFile,ev.name+" Watch Plan","fight-night poster");
+  };
+  control("Fight-night poster",function(){
+    var upcoming=remaining();if(!upcoming.length)return;
+    if(typeof posterCanvas.toBlob!=="function"||!drawWatchPlanPoster(posterCanvas,ev,upcoming)){
+      note.textContent="Poster export isn’t available here. You can still share the schedule.";
+      return;
+    }
+    posterCanvas.setAttribute("aria-label",watchPlanText(ev,upcoming));
+    poster.hidden=false;posterShare.disabled=true;posterFile=null;
+    note.textContent="Preparing spoiler-free poster…";
+    var draw=++posterDraw;
+    posterCanvas.toBlob(function(blob){
+      if(draw!==posterDraw)return;
+      if(!blob){note.textContent="Couldn’t export the poster. You can still share the schedule.";return;}
+      posterFile=new File([blob],"picked-fight-"+ev.date+"-watch-plan.png",{type:"image/png"});
+      posterShare.disabled=false;note.textContent="Poster ready to share or save.";
+    },"image/png");
+  });
   var openMissing=ev.fights.filter(function(f){return !preds[pk(ev,f)]&&!fightLocked(ev,f);}).length;
   if(openMissing){
     control("Quick Pick ("+openMissing+" open)",function(){openFN(ev);});
   }
-  body.append(actions,note,manual);
+  body.append(actions,note,manual,poster);
   el.appendChild(body);
   return el;
 }

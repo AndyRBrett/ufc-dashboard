@@ -86,6 +86,13 @@ check("dismissing the Cards facelift does not show it again",
   !call('unseenWhatsNew(WHATS_NEW, "2026-12-11-cards-editorial")')
     .some(e => e.id === "2026-12-11-cards-editorial"));
 
+check("a player who saw Room Lead Watch sees the fight-night poster announcement",
+  call('unseenWhatsNew(WHATS_NEW.filter(e => e.id <= "2026-12-12-watch-plan-poster"), "2026-12-10-v6-room-lead-watch")')
+    .some(e => e.id === "2026-12-12-watch-plan-poster" && /Watch Plan/.test(e.desc)));
+check("a player who saw the fight-night poster announcement does not get it again",
+  !call('unseenWhatsNew(WHATS_NEW, "2026-12-12-watch-plan-poster")')
+    .some(e => e.id === "2026-12-12-watch-plan-poster"));
+
 // --- unseenWhatsNew(list, seen) --------------------------------------------
 
 const FIX = [
