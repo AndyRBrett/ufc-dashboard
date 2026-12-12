@@ -2,92 +2,92 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
+   "a": "Chico Kwasi",
+   "b": "Mohammed Hamdi",
+   "a_odds": -500,
+   "b_odds": 300,
+   "commence_time": "2026-12-12T17:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
+  },
+  {
    "a": "Dmitry Menshikov",
    "b": "Fikri Sabri",
-   "a_odds": -286,
-   "b_odds": 195,
-   "commence_time": "2026-12-12T14:00:00Z",
-   "seen_at": "2026-12-11T16:40:38Z"
+   "a_odds": -455,
+   "b_odds": 270,
+   "commence_time": "2026-12-12T17:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Jay Overmeer",
    "b": "Antonio Krajinovic",
    "a_odds": -334,
    "b_odds": 215,
-   "commence_time": "2026-12-12T14:00:00Z",
-   "seen_at": "2026-12-11T16:40:38Z"
+   "commence_time": "2026-12-12T17:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Mohamed Mezouari",
    "b": "Nikola Todorovic",
-   "a_odds": -400,
-   "b_odds": 250,
-   "commence_time": "2026-12-12T14:00:00Z",
-   "seen_at": "2026-12-11T16:40:38Z"
+   "a_odds": -500,
+   "b_odds": 300,
+   "commence_time": "2026-12-12T17:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Teodor Hristov",
    "b": "Anwar Ouled-Chaib",
    "a_odds": -304,
    "b_odds": 200,
-   "commence_time": "2026-12-12T14:00:00Z",
-   "seen_at": "2026-12-12T07:50:36Z"
+   "commence_time": "2026-12-12T17:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Bahram Rajabzadeh",
    "b": "Sina Karimian",
    "a_odds": -1000,
    "b_odds": 450,
-   "commence_time": "2026-12-12T16:00:00Z",
-   "seen_at": "2026-12-10T20:20:28Z"
-  },
-  {
-   "a": "Chico Kwasi",
-   "b": "Mohammed Hamdi",
-   "a_odds": -500,
-   "b_odds": 300,
-   "commence_time": "2026-12-12T16:00:00Z",
-   "seen_at": "2026-12-10T20:20:28Z"
+   "commence_time": "2026-12-12T19:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Donovan Wisse",
    "b": "Stefan Latescu",
    "a_odds": -500,
    "b_odds": 300,
-   "commence_time": "2026-12-12T16:00:00Z",
-   "seen_at": "2026-12-11T14:40:30Z"
-  },
-  {
-   "a": "Mohamed Touchassie",
-   "b": "Tarik Khbabez",
-   "a_odds": -200,
-   "b_odds": 140,
-   "commence_time": "2026-12-12T19:00:00Z",
-   "seen_at": "2026-12-11T14:40:30Z"
-  },
-  {
-   "a": "Mory Kromah",
-   "b": "Antonio Plazibat",
-   "a_odds": -250,
-   "b_odds": 170,
-   "commence_time": "2026-12-12T19:00:00Z",
-   "seen_at": "2026-12-11T14:40:30Z"
+   "commence_time": "2026-12-12T19:15:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Juliet Ukah",
    "b": "Benita van Rooij",
-   "a_odds": -110,
-   "b_odds": -110,
+   "a_odds": 102,
+   "b_odds": -122,
    "commence_time": "2026-12-12T19:55:00Z",
-   "seen_at": "2026-12-12T01:50:27Z"
+   "seen_at": "2026-12-12T10:55:25Z"
+  },
+  {
+   "a": "Mohamed Touchassie",
+   "b": "Tarik Khbabez",
+   "a_odds": -190,
+   "b_odds": 145,
+   "commence_time": "2026-12-12T20:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Dwight Joseph",
    "b": "Raphael Uchegbu",
-   "a_odds": 106,
-   "b_odds": -125,
+   "a_odds": 108,
+   "b_odds": -127,
    "commence_time": "2026-12-12T20:20:00Z",
-   "seen_at": "2026-12-12T07:50:36Z"
+   "seen_at": "2026-12-12T10:55:25Z"
+  },
+  {
+   "a": "Mory Kromah",
+   "b": "Antonio Plazibat",
+   "a_odds": -234,
+   "b_odds": 180,
+   "commence_time": "2026-12-12T21:00:00Z",
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Roque Conceicao",
@@ -132,10 +132,10 @@
   {
    "a": "Chris Gutierrez",
    "b": "Cody Haddon",
-   "a_odds": 278,
-   "b_odds": -355,
+   "a_odds": 288,
+   "b_odds": -373,
    "commence_time": "2026-12-13T00:45:00Z",
-   "seen_at": "2026-12-12T07:50:36Z"
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Chris Padilla",
@@ -148,10 +148,10 @@
   {
    "a": "Kyler Phillips",
    "b": "Ethyn Ewing",
-   "a_odds": 228,
-   "b_odds": -286,
+   "a_odds": 227,
+   "b_odds": -284,
    "commence_time": "2026-12-13T01:45:00Z",
-   "seen_at": "2026-12-12T01:50:27Z"
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Joseph Pyfer",
@@ -196,10 +196,10 @@
   {
    "a": "Charles Oliveira",
    "b": "Diego Lopes",
-   "a_odds": -153,
-   "b_odds": 126,
+   "a_odds": -155,
+   "b_odds": 128,
    "commence_time": "2026-12-13T04:15:00Z",
-   "seen_at": "2026-12-12T07:50:36Z"
+   "seen_at": "2026-12-12T10:55:25Z"
   },
   {
    "a": "Justin Gaethje",

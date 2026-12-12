@@ -1,8 +1,8 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
+  "last_fetch_at": "2026-12-12T10:55:25.843323+00:00",
   "last_status": 200,
-  "lines_digest": "8e81d101600679297b19ba07c237e2e0d915e9aa",
+  "lines_digest": "bdcbac0e270e68317c84f621287cd93dcb31cb0b",
   "markets": {
     "2026-12-12": {
       "fighters": [
@@ -40,20 +40,20 @@
         "krajinovic",
         "hristov",
         "ouled-chaib",
+        "kwasi",
+        "hamdi",
         "menshikov",
         "sabri",
         "mezouari",
         "todorovic",
         "rajabzadeh",
         "karimian",
-        "kwasi",
-        "hamdi",
         "wisse",
         "latescu",
-        "kromah",
-        "plazibat",
         "touchassie",
-        "khbabez"
+        "khbabez",
+        "kromah",
+        "plazibat"
       ],
       "listed": 24,
       "priced": 24
@@ -193,25 +193,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-12T07:50:36.169251+00:00",
+  "markets_at": "2026-12-12T10:55:25.843323+00:00",
   "next_event_days_out": 0,
   "providers": {
     "the-odds-api": {
-      "bouts": 50,
-      "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
-      "last_ok_at": "2026-12-12T07:50:36.169251+00:00",
+      "bouts": 49,
+      "last_fetch_at": "2026-12-12T10:55:25.843323+00:00",
+      "last_ok_at": "2026-12-12T10:55:25.843323+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 135
+      "requests_remaining": 130
     },
     "the-odds-api-backup": {
       "bouts": 42,
-      "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
-      "last_ok_at": "2026-12-12T07:50:36.169251+00:00",
+      "last_fetch_at": "2026-12-12T10:55:25.843323+00:00",
+      "last_ok_at": "2026-12-12T10:55:25.843323+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 427
+      "requests_remaining": 426
     }
   },
-  "requests_remaining": 135
+  "requests_remaining": 130
 }
