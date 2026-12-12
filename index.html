@@ -2022,6 +2022,51 @@ body[data-theme="silver"] .flive{background:linear-gradient(180deg,#e4f2fd,#cbe6
    !important, so no later rule or inline style can bring one back under. */
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),textarea,select{font-size:max(16px,1em)!important}
 
+/* Cards editorial pass: UFC home only, not live/TV or alternate promotions. */
+.hero #cd-wrap{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:22px clamp(16px,4.8vw,28px) 17px;
+  border:1px solid var(--border2);border-radius:10px;
+  border-inline-start:4px solid var(--red);background:var(--card)
+}
+.hero #cd-wrap::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--btn-bg);clip-path:polygon(100% 0,80% 0,54% 100%,62% 100%)
+}
+.hero #cd-wrap .cd-label{font:750 11px/1.2 var(--font-body);letter-spacing:.18em;color:var(--muted2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.hero #cd-wrap .cd-label::before{content:"";width:8px;height:8px;background:var(--red);flex-shrink:0}
+.hero #cd-wrap .cd-event{
+  display:block;overflow:visible;overflow-wrap:anywhere;
+  font-size:clamp(34px,8.5vw,49px);line-height:.99;letter-spacing:.015em;
+  margin:0 0 8px;max-width:18ch
+}
+.hero #cd-wrap .cd-when{font-size:13px;color:var(--muted2);margin-top:3px}
+.hero #cd-wrap .cd-timer{gap:0;margin-top:15px}
+.hero #cd-wrap .cd-timer>.cd-unit{flex:1;background:none;border-block:1px solid var(--border2);border-radius:0;padding:7px 4px;min-width:0}
+.hero #cd-wrap .cd-timer>.cd-unit~.cd-unit{border-inline-start:1px solid var(--border2)}
+.hero #cd-wrap .cd-num{font-size:30px}
+.hero #cd-wrap .cd-lbl{color:var(--muted2)}
+.hero #cd-wrap .cd-picks:not([hidden]){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:13px;row-gap:4px;margin-top:14px
+}
+.hero #cd-wrap .cd-picks-row{display:flex;flex-wrap:wrap;gap:1px 5px;justify-content:space-between;margin:0;align-items:baseline;font-size:11px;min-width:0}
+.hero #cd-wrap .cd-picks-row>span:first-child{font-weight:650;color:var(--text)}
+.hero #cd-wrap .cd-picks-row>span:last-child{color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero #cd-wrap .cd-bar{margin:0;grid-row:2;min-width:0}
+.hero #cd-wrap .cd-picks-row[hidden],.hero #cd-wrap .cd-bar[hidden]{display:none}
+.hero #cd-wrap .cd-cta{grid-column:1/-1;margin-top:7px;min-height:44px;border-radius:5px}
+.hero #cd-wrap .cd-cta:focus-visible,.ev-editorial .ev-qp:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.ev-editorial.ev-band{border-radius:8px 8px 0 0;border-top-width:2px;background:var(--card);padding-block:14px 11px}
+.ev-editorial .ev-num{padding-inline-end:26px;color:var(--muted2)}
+.ev-editorial .ev-name{font-size:clamp(25px,6.6vw,34px);letter-spacing:.018em;line-height:1.02;overflow-wrap:anywhere}
+.ev-editorial .ev-row{gap:5px 11px}
+.ev-editorial .ev-badges{align-items:center}
+.ev-editorial .ev-qp{font-size:11px;min-height:44px;padding-inline:12px;color:var(--text);margin-inline-start:auto}
+@media(prefers-reduced-motion:reduce){
+  .hero #cd-wrap .cd-cta,.ev-editorial .ev-qp,.ev-editorial .ev-collapse-btn{transition:none}
+  .hero #cd-wrap .cd-bar-fill{transition:none}
+  .ev-editorial.ev-reveal{animation:none}
+}
 </style>
 </head>
 <body>
@@ -8870,6 +8915,8 @@ var WHATS_NEW=[
    desc:"When a fight ends, your result now lands as a card: NAILED IT or MISSED IT, every point you earned (winner, method, underdog, lock) dropping in one by one, and the total counting up. Hits get confetti."}
   ,{id:"2026-12-10-v6-room-lead-watch",emoji:"🏁",title:"Room Lead Watch",
    desc:"Open TV Party Mode with your room selected. Once picks are revealed on a split bout, League tonight shows who would lead if either fighter wins, or when the method of victory could change the lead."}
+  ,{id:"2026-12-11-cards-editorial",emoji:"🥊",title:"A new look for Cards",
+   desc:"Open Cards to see a sharper fight-night headline, a compact countdown, and your picks, methods and locks together at a glance."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -9188,7 +9235,7 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var titleCount=ev.fights.filter(function(f){return f.title;}).length;
   var isPPV=/ufc \d/i.test(ev.name);
   if(evNum>0){var div=document.createElement("div");div.className="ev-divider";div.textContent="Event "+(evNum+1)+" of "+visTotal;frag.appendChild(div);}
-  var band=document.createElement("div");band.className="ev-band"+(isFeat?"":" ev-future");
+  var band=document.createElement("div");band.className="ev-band"+(isFeat?" ev-editorial":" ev-future");
   if(_animRender){band.classList.add("ev-reveal");band.style.animationDelay=Math.min(evNum,6)*70+"ms";}
   var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent="Event "+(evNum+1)+" of "+visTotal+" - "+fmtDate(ev.date)+" - "+duLabel;band.appendChild(evnum);
   var evname=document.createElement("div");evname.className="ev-name";evname.textContent=ev.name;band.appendChild(evname);
