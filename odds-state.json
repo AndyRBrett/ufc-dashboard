@@ -1,8 +1,8 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-12T04:50:32.758117+00:00",
+  "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
   "last_status": 200,
-  "lines_digest": "9ab4f41c3540c3b64cc2f2a07ab54cdc689f85a7",
+  "lines_digest": "8e81d101600679297b19ba07c237e2e0d915e9aa",
   "markets": {
     "2026-12-12": {
       "fighters": [
@@ -38,6 +38,8 @@
         "lopes",
         "overmeer",
         "krajinovic",
+        "hristov",
+        "ouled-chaib",
         "menshikov",
         "sabri",
         "mezouari",
@@ -53,8 +55,8 @@
         "touchassie",
         "khbabez"
       ],
-      "listed": 23,
-      "priced": 23
+      "listed": 24,
+      "priced": 24
     },
     "2026-12-31": {
       "fighters": [
@@ -191,25 +193,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-12T04:50:32.758117+00:00",
+  "markets_at": "2026-12-12T07:50:36.169251+00:00",
   "next_event_days_out": 0,
   "providers": {
     "the-odds-api": {
-      "bouts": 49,
-      "last_fetch_at": "2026-12-12T04:50:32.758117+00:00",
-      "last_ok_at": "2026-12-12T04:50:32.758117+00:00",
+      "bouts": 50,
+      "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
+      "last_ok_at": "2026-12-12T07:50:36.169251+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 140
+      "requests_remaining": 135
     },
     "the-odds-api-backup": {
       "bouts": 42,
-      "last_fetch_at": "2026-12-12T04:50:32.758117+00:00",
-      "last_ok_at": "2026-12-12T04:50:32.758117+00:00",
+      "last_fetch_at": "2026-12-12T07:50:36.169251+00:00",
+      "last_ok_at": "2026-12-12T07:50:36.169251+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 428
+      "requests_remaining": 427
     }
   },
-  "requests_remaining": 140
+  "requests_remaining": 135
 }

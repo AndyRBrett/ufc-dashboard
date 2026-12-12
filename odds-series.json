@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T07:45:53Z",
+  "generated_at": "2026-12-12T07:51:03Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26254,7 +26254,7 @@
           "f1": "Charles Oliveira",
           "f2": "Diego Lopes",
           "lbl": "Main Event",
-          "points": 21,
+          "points": 22,
           "series": [
             {
               "at": "2026-10-06T03:01:07Z",
@@ -26360,6 +26360,11 @@
               "at": "2026-12-12T04:50:59Z",
               "f1_odds": -151,
               "f2_odds": 125
+            },
+            {
+              "at": "2026-12-12T07:51:02Z",
+              "f1_odds": -153,
+              "f2_odds": 126
             }
           ],
           "open": {
@@ -26589,7 +26594,7 @@
           "f1": "Brandon Moreno",
           "f2": "Charles Johnson",
           "lbl": "Main Card",
-          "points": 16,
+          "points": 17,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26670,6 +26675,11 @@
               "at": "2026-12-12T04:50:59Z",
               "f1_odds": -245,
               "f2_odds": 198
+            },
+            {
+              "at": "2026-12-12T07:51:02Z",
+              "f1_odds": -253,
+              "f2_odds": 203
             }
           ],
           "open": {
@@ -27059,7 +27069,7 @@
           "f1": "Chris Gutierrez",
           "f2": "Cody Haddon",
           "lbl": "Prelim",
-          "points": 17,
+          "points": 18,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27144,6 +27154,11 @@
             {
               "at": "2026-12-12T01:50:53Z",
               "f1_odds": 277,
+              "f2_odds": -355
+            },
+            {
+              "at": "2026-12-12T07:51:02Z",
+              "f1_odds": 278,
               "f2_odds": -355
             }
           ],
@@ -27506,6 +27521,26 @@
             "at": "2026-12-08T04:05:56Z",
             "f1_odds": 202,
             "f2_odds": -258
+          },
+          "close": null,
+          "clv": null
+        },
+        {
+          "f1": "Roque Conceicao",
+          "f2": "Nilson Rojas",
+          "lbl": "Early Prelim",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-12T07:51:02Z",
+              "f1_odds": -219,
+              "f2_odds": 179
+            }
+          ],
+          "open": {
+            "at": "2026-12-12T07:51:02Z",
+            "f1_odds": -219,
+            "f2_odds": 179
           },
           "close": null,
           "clv": null
@@ -27985,7 +28020,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Gutierrez",
         "side": "f2",
-        "points": 17,
+        "points": 18,
         "open": -330,
         "close": null,
         "clv": null
@@ -28762,7 +28797,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Oliveira",
         "side": "f2",
-        "points": 21,
+        "points": 22,
         "open": 137,
         "close": null,
         "clv": null
@@ -31245,7 +31280,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Brandon Moreno",
         "side": "f2",
-        "points": 16,
+        "points": 17,
         "open": 169,
         "close": null,
         "clv": null
@@ -31649,6 +31684,15 @@
         "side": "f2",
         "points": 17,
         "open": 161,
+        "close": null,
+        "clv": null
+      },
+      {
+        "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
+        "opponent": "Roque Conceicao",
+        "side": "f2",
+        "points": 1,
+        "open": 179,
         "close": null,
         "clv": null
       }
@@ -32144,7 +32188,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Johnson",
         "side": "f1",
-        "points": 16,
+        "points": 17,
         "open": -200,
         "close": null,
         "clv": null
@@ -35438,7 +35482,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Diego Lopes",
         "side": "f1",
-        "points": 21,
+        "points": 22,
         "open": -166,
         "close": null,
         "clv": null
@@ -35515,7 +35559,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Cody Haddon",
         "side": "f1",
-        "points": 17,
+        "points": 18,
         "open": 269,
         "close": null,
         "clv": null
@@ -35539,6 +35583,17 @@
         "side": "f2",
         "points": 11,
         "open": 557,
+        "close": null,
+        "clv": null
+      }
+    ],
+    "Roque Conceicao": [
+      {
+        "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
+        "opponent": "Nilson Rojas",
+        "side": "f1",
+        "points": 1,
+        "open": -219,
         "close": null,
         "clv": null
       }
