@@ -1,9 +1,36 @@
 {
-  "generated_at": "2026-12-12T07:11:04Z",
+  "generated_at": "2026-12-12T07:15:51Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 0
+    "warn": 3
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "odds-missing-some",
+      "message": "UFC 335: Oliveira vs. Lopes (0d out): 1 of 13 bouts have no odds",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12",
+      "days_out": 0
+    },
+    {
+      "severity": "WARN",
+      "check": "record-blank",
+      "message": "UFC 335: Oliveira vs. Lopes (0d out): Roque Conceicao has no record",
+      "fighter": "Roque Conceicao",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12",
+      "days_out": 0
+    },
+    {
+      "severity": "WARN",
+      "check": "stats-fetch-failed",
+      "message": "UFC 335: Oliveira vs. Lopes (0d out): Roque Conceicao stats lookup failed (2026-12-12)",
+      "fighter": "Roque Conceicao",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12",
+      "days_out": 0
+    }
+  ]
 }
