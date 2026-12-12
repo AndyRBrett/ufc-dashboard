@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T04:45:51Z",
+  "generated_at": "2026-12-12T04:51:00Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26254,7 +26254,7 @@
           "f1": "Charles Oliveira",
           "f2": "Diego Lopes",
           "lbl": "Main Event",
-          "points": 20,
+          "points": 21,
           "series": [
             {
               "at": "2026-10-06T03:01:07Z",
@@ -26355,6 +26355,11 @@
               "at": "2026-12-11T06:30:52Z",
               "f1_odds": -153,
               "f2_odds": 124
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -151,
+              "f2_odds": 125
             }
           ],
           "open": {
@@ -26369,7 +26374,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 32,
+          "points": 33,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -26530,6 +26535,11 @@
               "at": "2026-12-11T04:30:54Z",
               "f1_odds": -184,
               "f2_odds": 150
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -183,
+              "f2_odds": 150
             }
           ],
           "open": {
@@ -26579,7 +26589,7 @@
           "f1": "Brandon Moreno",
           "f2": "Charles Johnson",
           "lbl": "Main Card",
-          "points": 15,
+          "points": 16,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26654,6 +26664,11 @@
             {
               "at": "2026-12-11T22:50:51Z",
               "f1_odds": -248,
+              "f2_odds": 198
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -245,
               "f2_odds": 198
             }
           ],
@@ -27244,7 +27259,7 @@
           "f1": "King Green",
           "f2": "Jared Gordon",
           "lbl": "Main Card",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-12-06T12:11:05Z",
@@ -27280,6 +27295,11 @@
               "at": "2026-12-11T20:46:06Z",
               "f1_odds": -240,
               "f2_odds": 192
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -232,
+              "f2_odds": 189
             }
           ],
           "open": {
@@ -27294,7 +27314,7 @@
           "f1": "Damian Pinas",
           "f2": "Christopher Ewert",
           "lbl": "Main Card",
-          "points": 10,
+          "points": 11,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27345,6 +27365,11 @@
               "at": "2026-12-11T12:35:55Z",
               "f1_odds": -1227,
               "f2_odds": 707
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -1177,
+              "f2_odds": 703
             }
           ],
           "open": {
@@ -27359,7 +27384,7 @@
           "f1": "Malcolm Wellmaker",
           "f2": "John Yannis",
           "lbl": "Early Prelim",
-          "points": 10,
+          "points": 11,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27410,6 +27435,11 @@
               "at": "2026-12-12T01:50:53Z",
               "f1_odds": -162,
               "f2_odds": 134
+            },
+            {
+              "at": "2026-12-12T04:50:59Z",
+              "f1_odds": -160,
+              "f2_odds": 132
             }
           ],
           "open": {
@@ -27813,7 +27843,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 32,
+        "points": 33,
         "open": -166,
         "close": null,
         "clv": null
@@ -28348,7 +28378,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Malcolm Wellmaker",
         "side": "f2",
-        "points": 10,
+        "points": 11,
         "open": 149,
         "close": null,
         "clv": null
@@ -28619,7 +28649,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 32,
+        "points": 33,
         "open": 140,
         "close": null,
         "clv": null
@@ -28732,7 +28762,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Oliveira",
         "side": "f2",
-        "points": 20,
+        "points": 21,
         "open": 137,
         "close": null,
         "clv": null
@@ -29790,7 +29820,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jared Gordon",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -260,
         "close": null,
         "clv": null
@@ -29999,7 +30029,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Christopher Ewert",
         "side": "f1",
-        "points": 10,
+        "points": 11,
         "open": -895,
         "close": null,
         "clv": null
@@ -31215,7 +31245,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Brandon Moreno",
         "side": "f2",
-        "points": 15,
+        "points": 16,
         "open": 169,
         "close": null,
         "clv": null
@@ -32114,7 +32144,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Charles Johnson",
         "side": "f1",
-        "points": 15,
+        "points": 16,
         "open": -200,
         "close": null,
         "clv": null
@@ -33280,7 +33310,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "John Yannis",
         "side": "f1",
-        "points": 10,
+        "points": 11,
         "open": -183,
         "close": null,
         "clv": null
@@ -34722,7 +34752,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "King Green",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 216,
         "close": null,
         "clv": null
@@ -35408,7 +35438,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Diego Lopes",
         "side": "f1",
-        "points": 20,
+        "points": 21,
         "open": -166,
         "close": null,
         "clv": null
@@ -35507,7 +35537,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Damian Pinas",
         "side": "f2",
-        "points": 10,
+        "points": 11,
         "open": 557,
         "close": null,
         "clv": null
