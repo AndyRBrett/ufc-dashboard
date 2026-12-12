@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T01:01:08Z",
+  "generated_at": "2026-12-12T01:55:48Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26669,7 +26669,7 @@
           "f1": "Kyler Phillips",
           "f2": "Ethyn Ewing",
           "lbl": "Prelim",
-          "points": 11,
+          "points": 12,
           "series": [
             {
               "at": "2026-12-02T02:06:22Z",
@@ -26725,6 +26725,11 @@
               "at": "2026-12-11T22:50:51Z",
               "f1_odds": 227,
               "f2_odds": -288
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": 228,
+              "f2_odds": -286
             }
           ],
           "open": {
@@ -26739,7 +26744,7 @@
           "f1": "Jacqueline Cavalcanti",
           "f2": "Michelle Montague",
           "lbl": "Early Prelim",
-          "points": 19,
+          "points": 20,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26835,6 +26840,11 @@
               "at": "2026-12-11T00:25:59Z",
               "f1_odds": 132,
               "f2_odds": -161
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": 132,
+              "f2_odds": -160
             }
           ],
           "open": {
@@ -26849,7 +26859,7 @@
           "f1": "Quentin Pasley",
           "f2": "Junior Tafa",
           "lbl": "Prelim",
-          "points": 12,
+          "points": 13,
           "series": [
             {
               "at": "2026-12-02T21:36:27Z",
@@ -26910,6 +26920,11 @@
               "at": "2026-12-11T00:25:59Z",
               "f1_odds": -348,
               "f2_odds": 268
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": -342,
+              "f2_odds": 268
             }
           ],
           "open": {
@@ -26924,7 +26939,7 @@
           "f1": "Chase Hooper",
           "f2": "Chris Padilla",
           "lbl": "Prelim",
-          "points": 17,
+          "points": 18,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27010,6 +27025,11 @@
               "at": "2026-12-11T22:50:51Z",
               "f1_odds": 151,
               "f2_odds": -185
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": 151,
+              "f2_odds": -182
             }
           ],
           "open": {
@@ -27024,7 +27044,7 @@
           "f1": "Chris Gutierrez",
           "f2": "Cody Haddon",
           "lbl": "Prelim",
-          "points": 16,
+          "points": 17,
           "series": [
             {
               "at": "2026-12-03T22:51:46Z",
@@ -27105,6 +27125,11 @@
               "at": "2026-12-11T22:50:51Z",
               "f1_odds": 275,
               "f2_odds": -360
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": 277,
+              "f2_odds": -355
             }
           ],
           "open": {
@@ -27334,7 +27359,7 @@
           "f1": "Malcolm Wellmaker",
           "f2": "John Yannis",
           "lbl": "Early Prelim",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27380,6 +27405,11 @@
               "at": "2026-12-11T00:25:59Z",
               "f1_odds": -163,
               "f2_odds": 133
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": -162,
+              "f2_odds": 134
             }
           ],
           "open": {
@@ -27394,7 +27424,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 8,
+          "points": 9,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27435,6 +27465,11 @@
               "at": "2026-12-11T22:50:51Z",
               "f1_odds": 220,
               "f2_odds": -275
+            },
+            {
+              "at": "2026-12-12T01:50:53Z",
+              "f1_odds": 223,
+              "f2_odds": -280
             }
           ],
           "open": {
@@ -27920,7 +27955,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Gutierrez",
         "side": "f2",
-        "points": 16,
+        "points": 17,
         "open": -330,
         "close": null,
         "clv": null
@@ -28000,7 +28035,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 8,
+        "points": 9,
         "open": 202,
         "close": null,
         "clv": null
@@ -28224,7 +28259,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Quentin Pasley",
         "side": "f2",
-        "points": 12,
+        "points": 13,
         "open": 319,
         "close": null,
         "clv": null
@@ -28313,7 +28348,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Malcolm Wellmaker",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": 149,
         "close": null,
         "clv": null
@@ -30219,7 +30254,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chris Padilla",
         "side": "f1",
-        "points": 17,
+        "points": 18,
         "open": 169,
         "close": null,
         "clv": null
@@ -31394,7 +31429,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Chase Hooper",
         "side": "f2",
-        "points": 17,
+        "points": 18,
         "open": -200,
         "close": null,
         "clv": null
@@ -31469,7 +31504,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 8,
+        "points": 9,
         "open": -258,
         "close": null,
         "clv": null
@@ -33245,7 +33280,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "John Yannis",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": -183,
         "close": null,
         "clv": null
@@ -35395,7 +35430,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Ethyn Ewing",
         "side": "f1",
-        "points": 11,
+        "points": 12,
         "open": 228,
         "close": null,
         "clv": null
@@ -35406,7 +35441,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Kyler Phillips",
         "side": "f2",
-        "points": 11,
+        "points": 12,
         "open": -275,
         "close": null,
         "clv": null
@@ -35417,7 +35452,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Michelle Montague",
         "side": "f1",
-        "points": 19,
+        "points": 20,
         "open": 130,
         "close": null,
         "clv": null
@@ -35428,7 +35463,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Jacqueline Cavalcanti",
         "side": "f2",
-        "points": 19,
+        "points": 20,
         "open": -152,
         "close": null,
         "clv": null
@@ -35439,7 +35474,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Junior Tafa",
         "side": "f1",
-        "points": 12,
+        "points": 13,
         "open": -400,
         "close": null,
         "clv": null
@@ -35450,7 +35485,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Cody Haddon",
         "side": "f1",
-        "points": 16,
+        "points": 17,
         "open": 269,
         "close": null,
         "clv": null
